@@ -473,6 +473,13 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
 .menu-row .ml { flex: 1; }
 .menu-row .chev { color: var(--text-faint); width: 18px; height: 18px; }
 
+/* Watches */
+.wearable-row { display: flex; align-items: center; gap: .75rem; padding: .7rem .8rem; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); flex-wrap: wrap; }
+.wr-logo { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, #d10027 18%, transparent); font-size: 1.1rem; flex: none; }
+.wr-main { flex: 1; min-width: 140px; }
+.wr-main b { font-size: .95rem; }
+.wr-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+
 /* Coach */
 .modal .cross-only { display: none; }
 .modal.is-cross .cross-only { display: flex; }
@@ -924,6 +931,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
       <button class="menu-row" data-action="pdf"><span class="mi"><svg class="icon"><use href="#i-download"/></svg></span><span class="ml">Month report (PDF)</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
     </div>
     <div class="card menu-list">
+      <button class="menu-row" data-action="watches"><span class="mi"><svg class="icon"><use href="#i-next"/></svg></span><span class="ml">Watches & apps</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-action="settings"><span class="mi"><svg class="icon"><use href="#i-sliders"/></svg></span><span class="ml">Settings</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-action="account"><span class="mi"><svg class="icon"><use href="#i-users"/></svg></span><span class="ml">Account</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
     </div>
@@ -1224,6 +1232,19 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
           <button type="button" class="btn btn-ghost" id="weatherCityBtn">Set</button>
           <button type="button" class="btn btn-ghost hidden" id="weatherOffBtn">Turn off</button>
         </div>
+      </div>
+      <div class="section" id="watchesSection">
+        <div class="section-label">Watches & apps</div>
+        <div class="wearable-row">
+          <div class="wr-logo">⌚</div>
+          <div class="wr-main"><b>Polar</b><div class="hint" id="polarStatus" data-i18n-skip>Not connected</div></div>
+          <div class="wr-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="polarConnectBtn">Connect</button>
+            <button type="button" class="btn btn-sm btn-soft hidden" id="polarSyncBtn" data-i18n-skip>Sync now</button>
+            <button type="button" class="btn btn-sm btn-ghost hidden" id="polarDisconnectBtn">Disconnect</button>
+          </div>
+        </div>
+        <div class="hint">Your Polar workouts from the last 30 days are imported automatically. Runs you logged yourself are never overwritten.</div>
       </div>
       <div class="section">
         <div class="section-label">Your data</div>
@@ -1730,6 +1751,12 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
           c.textContent = '📋';
           c.title = tf('From your coach: {name}', { name: run.assignedBy });
           icons.appendChild(c);
+        }
+        if (run && run.source === 'polar') {
+          const w = document.createElement('span');
+          w.textContent = '⌚';
+          w.title = t('Imported from Polar');
+          icons.appendChild(w);
         }
         if (run && run.painLevel >= 4) {
           const p = document.createElement('span');
@@ -3815,6 +3842,38 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     'Read more': 'Περισσότερα',
     'Show less': 'Λιγότερα',
 
+    // --- watches
+    'Watches & apps': 'Ρολόγια & εφαρμογές',
+    'Connect': 'Σύνδεση',
+    'Disconnect': 'Αποσύνδεση',
+    'Sync now': 'Συγχρονισμός τώρα',
+    'Syncing…': 'Συγχρονισμός…',
+    'Connected': 'Συνδέθηκε',
+    'Not connected': 'Δεν έχει συνδεθεί',
+    'last sync {when}': 'τελευταίος συγχρονισμός {when}',
+    'just now': 'μόλις τώρα',
+    '{n} min ago': 'πριν {n} λεπτά',
+    '{n} h ago': 'πριν {n} ώρες',
+    'Log in to connect your watch.': 'Συνδέσου για να συνδέσεις το ρολόι σου.',
+    "You're offline. Connect when you're back online.": 'Είσαι εκτός σύνδεσης. Σύνδεσε το ρολόι όταν έχεις ίντερνετ.',
+    'Could not start the Polar connection. Try again.': 'Δεν ξεκίνησε η σύνδεση με Polar. Δοκίμασε ξανά.',
+    'Imported {n} workout from Polar ⌚': 'Εισήχθη {n} προπόνηση από Polar ⌚',
+    'Imported {n} workouts from Polar ⌚': 'Εισήχθησαν {n} προπονήσεις από Polar ⌚',
+    'Polar is up to date. No new workouts.': 'Το Polar είναι ενημερωμένο. Καμία νέα προπόνηση.',
+    '{n} day(s) you logged yourself were kept as they are.': '{n} μέρα/ες που κατέγραψες μόνος σου έμειναν όπως ήταν.',
+    'Polar needs to be reconnected. Tap Disconnect, then Connect again.': 'Το Polar χρειάζεται νέα σύνδεση. Πάτα Αποσύνδεση και μετά Σύνδεση.',
+    'Could not sync with Polar right now. Try again later.': 'Δεν έγινε συγχρονισμός με Polar τώρα. Δοκίμασε αργότερα.',
+    'Disconnect Polar? Workouts already imported stay in your calendar.': 'Αποσύνδεση Polar; Οι προπονήσεις που εισήχθησαν μένουν στο ημερολόγιο.',
+    'Polar disconnected': 'Το Polar αποσυνδέθηκε',
+    'Could not disconnect. Try again.': 'Δεν έγινε αποσύνδεση. Δοκίμασε ξανά.',
+    'Polar connected! Importing your workouts…': 'Το Polar συνδέθηκε! Εισαγωγή προπονήσεων…',
+    'Polar connection cancelled.': 'Η σύνδεση με Polar ακυρώθηκε.',
+    'The Polar connection took too long. Please try again.': 'Η σύνδεση με Polar άργησε πολύ. Δοκίμασε ξανά.',
+    'Polar is not set up on the server yet.': 'Το Polar δεν έχει ρυθμιστεί ακόμα στον server.',
+    'Could not connect Polar. Please try again.': 'Δεν έγινε σύνδεση με Polar. Δοκίμασε ξανά.',
+    'Imported from Polar': 'Από Polar',
+    'Your Polar workouts from the last 30 days are imported automatically. Runs you logged yourself are never overwritten.': 'Οι προπονήσεις Polar των τελευταίων 30 ημερών εισάγονται αυτόματα. Ό,τι κατέγραψες μόνος σου δεν αλλάζει ποτέ.',
+
     // --- misc (orig code)
     'PDF library not loaded.': 'Η βιβλιοθήκη PDF δεν φόρτωσε.',
     'Log in to start logging runs.': 'Συνδέσου για να καταγράφεις προπονήσεις.'
@@ -3899,6 +3958,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     renderCalendar();
     syncSettingsUI();
     renderFriendList();
+    renderWearables();
     if ($('planModal').classList.contains('show')) updatePlanPreview();
   }
   document.getElementById('langSeg').addEventListener('click', (e) => {
@@ -4013,6 +4073,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
       $('shareCodeValue').textContent = t('Log in to get a code');
     }
     rememberUser();
+    afterAuthWearables();
     myKudos.ts = 0; myKudos.byDate = {}; myKudos.missing = false;
     lbCache = null;
     syncFeatureSettings();
@@ -4668,10 +4729,11 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     // Workout sent by a coach
     const cl = $('coachLine');
     const cur = getStorage()[selectedDateKey];
-    if (cur && cur.assignedBy) {
-      cl.textContent = '📋 ' + tf('From your coach: {name}', { name: cur.assignedBy }) + (cur.plannedDuration ? ` · ${Math.round(cur.plannedDuration)} min` : '');
-      cl.classList.remove('hidden');
-    } else cl.classList.add('hidden');
+    const lines = [];
+    if (cur && cur.assignedBy) lines.push('📋 ' + tf('From your coach: {name}', { name: cur.assignedBy }) + (cur.plannedDuration ? ` · ${Math.round(cur.plannedDuration)} min` : ''));
+    if (cur && cur.source === 'polar') lines.push('⌚ ' + t('Imported from Polar'));
+    cl.textContent = lines.join('  ·  ');
+    cl.classList.toggle('hidden', !lines.length);
 
     // Kudos on my own runs
     const kl = $('kudosLine');
@@ -6116,6 +6178,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     ics: () => $('exportICSBtn').click(),
     pdf: () => $('pdfBtn').click(),
     settings: () => $('openSettingsBtn').click(),
+    watches: () => { $('openSettingsBtn').click(); setTimeout(() => $('watchesSection').scrollIntoView({ block: 'start', behavior: 'smooth' }), 120); },
     account: () => { if (currentUser) accountChipEl.click(); else { setTab('today'); loginEmailEl.focus(); toast(t('Log in or create an account to start logging runs.')); } }
   };
   document.querySelectorAll('.menu-row[data-action]').forEach(b => b.addEventListener('click', () => MENU_ACTIONS[b.dataset.action]()));
@@ -6268,6 +6331,160 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     try { renderWeekStrip(runs); } catch (e) { console.error('week strip', e); }
     try { renderUpcoming(runs); } catch (e) { console.error('upcoming', e); }
     syncReadMore();
+  }
+
+
+  // =====================================================================
+  //  Watches: Polar connection (server functions do the OAuth + import)
+  // =====================================================================
+  // Coming back from Polar's login page: read ?polar=... once and clean the address bar.
+  let pendingPolar = null;
+  try {
+    const qp = new URLSearchParams(location.search);
+    if (qp.get('polar')) {
+      pendingPolar = qp.get('polar');
+      history.replaceState(null, '', location.pathname + location.hash);
+    }
+  } catch (e) {}
+
+  const wearState = { polar: null, loaded: false, syncing: false, lastAuto: 0 };
+
+  function timeAgo(iso) {
+    if (!iso) return '';
+    const mins = Math.round((Date.now() - Date.parse(iso)) / 60000);
+    if (mins < 1) return t('just now');
+    if (mins < 60) return tf('{n} min ago', { n: mins });
+    const h = Math.round(mins / 60);
+    if (h < 24) return tf('{n} h ago', { n: h });
+    return niceDate(iso.slice(0, 10), { day: 'numeric', month: 'short' });
+  }
+
+  async function callFn(name) {
+    const { data, error } = await supabase.functions.invoke(name, { body: {} });
+    if (error) {
+      let status = error.context && error.context.status;
+      let body = null;
+      try { body = error.context && typeof error.context.json === 'function' ? await error.context.json() : null; } catch (e) {}
+      const err = new Error((body && body.error) || error.message || 'failed');
+      err.status = status;
+      throw err;
+    }
+    return data;
+  }
+
+  async function loadWearables() {
+    if (!currentUser) { wearState.polar = null; wearState.loaded = true; renderWearables(); return; }
+    try {
+      const { data, error } = await supabase.rpc('my_wearables');
+      if (error) throw error;
+      wearState.polar = (data || []).find(w => w.provider === 'polar') || null;
+    } catch (e) {
+      console.warn('Watches not available:', e.message || e);
+      wearState.polar = null;
+    }
+    wearState.loaded = true;
+    renderWearables();
+  }
+
+  function renderWearables() {
+    const st = $('polarStatus');
+    const c = $('polarConnectBtn'), s = $('polarSyncBtn'), d = $('polarDisconnectBtn');
+    if (!st) return;
+    if (!currentUser) {
+      st.textContent = t('Log in to connect your watch.');
+      c.classList.remove('hidden'); c.disabled = true; s.classList.add('hidden'); d.classList.add('hidden');
+      return;
+    }
+    c.disabled = false;
+    const p = wearState.polar;
+    if (p) {
+      st.textContent = '✅ ' + t('Connected') + (p.last_sync ? ' · ' + tf('last sync {when}', { when: timeAgo(p.last_sync) }) : '');
+      c.classList.add('hidden'); s.classList.remove('hidden'); d.classList.remove('hidden');
+    } else {
+      st.textContent = t('Not connected');
+      c.classList.remove('hidden'); s.classList.add('hidden'); d.classList.add('hidden');
+    }
+    s.disabled = wearState.syncing;
+    s.textContent = wearState.syncing ? t('Syncing…') : t('Sync now');
+  }
+
+  async function connectPolar() {
+    if (!currentUser) { toast(t('Log in to connect your watch.')); return; }
+    if (!navigator.onLine) { toast(t("You're offline. Connect when you're back online."), 'error'); return; }
+    $('polarConnectBtn').disabled = true;
+    try {
+      const data = await callFn('polar-start');
+      if (!data || !data.url) throw new Error('no url');
+      location.href = data.url; // Polar login page; it sends the runner back here afterwards
+    } catch (e) {
+      console.error('polar connect', e);
+      $('polarConnectBtn').disabled = false;
+      toast(t('Could not start the Polar connection. Try again.'), 'error');
+    }
+  }
+
+  async function syncPolar(silent) {
+    if (!currentUser || friendMode || wearState.syncing) return;
+    wearState.syncing = true;
+    renderWearables();
+    try {
+      const r = await callFn('polar-sync');
+      if (r.imported > 0) {
+        await loadFromSupabase(currentUser.id);
+        toast(tf(r.imported === 1 ? 'Imported {n} workout from Polar ⌚' : 'Imported {n} workouts from Polar ⌚', { n: r.imported }), 'success');
+      } else if (!silent) {
+        toast(t('Polar is up to date. No new workouts.'));
+      }
+      if (r.skipped && !silent) toast(tf('{n} day(s) you logged yourself were kept as they are.', { n: r.skipped }));
+    } catch (e) {
+      console.warn('polar sync', e.status, e.message);
+      if (e.status === 409) toast(t('Polar needs to be reconnected. Tap Disconnect, then Connect again.'), 'error');
+      else if (e.status === 404) { wearState.polar = null; }
+      else if (!silent) toast(t('Could not sync with Polar right now. Try again later.'), 'error');
+    } finally {
+      wearState.syncing = false;
+      await loadWearables();
+    }
+  }
+
+  async function disconnectPolar() {
+    if (!window.confirm(t('Disconnect Polar? Workouts already imported stay in your calendar.'))) return;
+    try {
+      await callFn('polar-disconnect');
+      toast(t('Polar disconnected'), 'success');
+    } catch (e) {
+      console.error(e);
+      toast(t('Could not disconnect. Try again.'), 'error');
+    }
+    loadWearables();
+  }
+
+  $('polarConnectBtn').addEventListener('click', connectPolar);
+  $('polarSyncBtn').addEventListener('click', () => syncPolar(false));
+  $('polarDisconnectBtn').addEventListener('click', disconnectPolar);
+
+  // Called from updateAuthUI(): show the result of a Polar login, and auto-sync now and then.
+  function afterAuthWearables() {
+    if (pendingPolar) {
+      const result = pendingPolar;
+      pendingPolar = null;
+      const msg = {
+        connected: t('Polar connected! Importing your workouts…'),
+        cancelled: t('Polar connection cancelled.'),
+        expired: t('The Polar connection took too long. Please try again.'),
+        not_configured: t('Polar is not set up on the server yet.'),
+        error: t('Could not connect Polar. Please try again.')
+      }[result] || t('Could not connect Polar. Please try again.');
+      toast(msg, result === 'connected' ? 'success' : 'error');
+      if (result === 'connected' && currentUser) { wearState.lastAuto = Date.now(); loadWearables().then(() => syncPolar(true)); return; }
+    }
+    if (!currentUser || friendMode) { renderWearables(); return; }
+    if (Date.now() - wearState.lastAuto < 10 * 60 * 1000) { if (!wearState.loaded) loadWearables(); return; }
+    wearState.lastAuto = Date.now();
+    loadWearables().then(() => {
+      const p = wearState.polar;
+      if (p && navigator.onLine && (!p.last_sync || Date.now() - Date.parse(p.last_sync) > 60 * 60 * 1000)) syncPolar(true);
+    });
   }
 
   // ---------- start-up ----------
