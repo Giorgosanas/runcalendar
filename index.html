@@ -51,6 +51,8 @@
   --t-intervals: #eab308;
   --t-long: #22c55e;
   --t-race: #f43f5e;
+  --t-strength: #14b8a6;
+  --t-cross: #8b5cf6;
 
   --radius-lg: 18px;
   --radius: 14px;
@@ -293,6 +295,8 @@ main { max-width: 1240px; margin: 0 auto; padding: 1.1rem 1rem 5rem; }
 .type-Intervals { --c: var(--t-intervals); }
 .type-Long { --c: var(--t-long); }
 .type-Race { --c: var(--t-race); }
+.type-Strength { --c: var(--t-strength); }
+.type-Cross { --c: var(--t-cross); }
 .day.is-race { background: color-mix(in srgb, var(--t-race) 9%, var(--surface-2)); border-color: color-mix(in srgb, var(--t-race) 45%, transparent); }
 
 .day-distance { font-size: .72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -346,6 +350,75 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
 .chart-empty { height: 210px; display: grid; place-items: center; text-align: center; color: var(--text-faint); font-size: .8rem; padding: 1rem; }
 .chart-panel.wide { grid-column: 1 / -1; }
 
+/* Run-modal extras */
+.modal.is-cross .run-only { display: none !important; }
+.inline-actions { display: flex; gap: .4rem; align-items: center; }
+.kudos-line { font-size: .82rem; padding: .55rem .75rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--warning) 12%, transparent); border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent); }
+.cell-icons { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; font-size: .68rem; line-height: 1; }
+.cell-icons + .done-check, .cell-icons + .missed-dot { margin-left: 3px; }
+.wx { font-size: .66rem; color: var(--text-muted); white-space: nowrap; }
+.wx.hot { color: var(--danger); font-weight: 700; }
+.day.drag-over { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--surface-2)); }
+.day[draggable="true"] { cursor: grab; }
+
+/* Training load */
+.load-meter { position: relative; height: 10px; border-radius: 999px; margin: .6rem 0 .35rem;
+  background: linear-gradient(90deg, #64748b 0 26%, #22c55e 26% 63%, #f59e0b 63% 77%, #f43f5e 77% 100%); opacity: .9; }
+.load-meter i { position: absolute; top: -4px; width: 4px; height: 18px; border-radius: 3px; background: var(--text); box-shadow: 0 0 0 2px var(--surface); transform: translateX(-50%); }
+.load-scale { display: flex; justify-content: space-between; font-size: .66rem; color: var(--text-faint); }
+.load-status { font-weight: 800; font-size: 1.05rem; }
+.alert-box { margin-top: .7rem; padding: .6rem .75rem; border-radius: var(--radius-sm); font-size: .8rem; line-height: 1.45;
+  background: color-mix(in srgb, var(--danger) 10%, transparent); border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); }
+.alert-box.info { background: color-mix(in srgb, var(--primary) 10%, transparent); border-color: color-mix(in srgb, var(--primary) 28%, transparent); }
+
+/* Goals & badges */
+.goal-wrap { display: flex; align-items: center; gap: 1rem; }
+.ring { width: 84px; height: 84px; flex: none; position: relative; }
+.ring svg { width: 84px; height: 84px; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 9; }
+.ring .bg { stroke: var(--surface-2); }
+.ring .fg { stroke: var(--primary); stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+.ring .lbl { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: .95rem; }
+.badges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; margin-top: 1rem; }
+.badge { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .5rem .2rem; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); text-align: center; font-size: .62rem; font-weight: 700; color: var(--text-muted); line-height: 1.2; }
+.badge .em { font-size: 1.35rem; line-height: 1; }
+.badge.locked { opacity: .38; filter: grayscale(1); }
+.badge.earned { border-color: color-mix(in srgb, var(--primary) 40%, transparent); color: var(--text); }
+
+/* Leaderboard */
+.lb-row { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: .55rem; font-size: .85rem; padding: .35rem 0; }
+.lb-row + .lb-row { border-top: 1px solid var(--border); }
+.lb-rank { font-weight: 800; color: var(--text-faint); text-align: center; }
+.lb-row.me { color: var(--primary); font-weight: 700; }
+.lb-bar { height: 4px; border-radius: 999px; background: var(--surface-2); margin-top: .2rem; overflow: hidden; }
+.lb-bar span { display: block; height: 100%; background: var(--primary); }
+.friend-item { display: flex; align-items: center; gap: .5rem; padding: .45rem 0; }
+.friend-item + .friend-item { border-top: 1px solid var(--border); }
+.friend-item .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.friend-item code { color: var(--text-faint); font-size: .75rem; }
+
+/* History */
+.history-filters { display: grid; grid-template-columns: 1fr 140px 150px; gap: .5rem; }
+.history-list { display: grid; gap: .4rem; max-height: 55vh; overflow-y: auto; }
+.h-item { display: grid; grid-template-columns: 92px 1fr auto; gap: .6rem; align-items: center; text-align: left; width: 100%;
+  padding: .6rem .7rem; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
+.h-item:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+.h-date { font-size: .76rem; color: var(--text-muted); font-weight: 600; }
+.h-notes { font-size: .76rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-val { font-weight: 700; font-size: .85rem; white-space: nowrap; }
+mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+/* Year in review */
+.yr-hero { text-align: center; padding: 1rem; border-radius: var(--radius); background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 30%, var(--surface-2)), var(--surface-2)); }
+.yr-hero .big { font-size: 2.6rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.yr-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.yr-stat { padding: .7rem; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+.yr-stat b { display: block; font-size: 1.05rem; }
+.yr-stat span { font-size: .72rem; color: var(--text-muted); }
+.yr-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; align-items: end; height: 110px; }
+.yr-months div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; font-size: .6rem; color: var(--text-faint); }
+.yr-months i { display: block; width: 100%; border-radius: 4px 4px 2px 2px; background: var(--primary); min-height: 2px; }
+
 /* Footer actions */
 .footer-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; justify-content: flex-end; }
 
@@ -371,7 +444,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
 .section { display: grid; gap: .75rem; }
 .section + .section { padding-top: 1rem; border-top: 1px solid var(--border); }
 
-.type-picker { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .4rem; }
+.type-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
 .type-picker button {
   --c: var(--t-rest);
   height: 36px; border-radius: 10px; font-size: .74rem; font-weight: 700;
@@ -445,7 +518,13 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
   .weekday.wk-col, .week-total { display: none; }
   .day { min-height: 64px; padding: .3rem .25rem; border-radius: 9px; gap: .2rem; align-items: center; text-align: center; }
   .day-top { justify-content: center; }
-  .pr-badge { position: absolute; bottom: 3px; right: 3px; margin: 0; font-size: .6rem; }
+  .cell-icons { position: absolute; top: 2px; left: 2px; margin: 0; font-size: .55rem; gap: 0; }
+  .cell-icons > :not(:first-child) { display: none; }
+  .cell-icons .wx-t { display: none; }
+  .cell-icons .pr-badge { position: static; font-size: .55rem; margin: 0; }
+  .history-filters { grid-template-columns: 1fr 1fr; }
+  .history-filters #historySearch { grid-column: 1 / -1; }
+  .h-item { grid-template-columns: 70px 1fr auto; }
   .done-check, .missed-dot { position: absolute; top: 3px; right: 3px; width: 14px; height: 14px; }
   .missed-dot { width: 6px; height: 6px; top: 5px; right: 5px; }
   .done-check svg { width: 9px; height: 9px; }
@@ -458,7 +537,10 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
   .hero h2 { font-size: 1.35rem; }
   .modal-backdrop { align-items: flex-end; padding: 0; }
   .modal { max-width: none; border-radius: 22px 22px 0 0; max-height: 94vh; }
-  .type-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .type-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .type-picker button { font-size: .68rem; }
+  .badges { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .yr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scale button { height: 30px; font-size: .72rem; }
   .fab-today { display: inline-flex; }
   .footer-actions { justify-content: stretch; }
@@ -491,6 +573,11 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></symbol>
+    <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="15" r="6"/><path d="M8.2 10.4L6 2h4l2 5 2-5h4l-2.2 8.4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
   </defs>
 </svg>
@@ -504,6 +591,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     <div class="appbar-spacer"></div>
     <span id="syncStatus" class="sync-pill" aria-live="polite"></span>
     <div class="appbar-actions">
+      <button class="icon-btn" id="openHistoryBtn" title="Search runs" aria-label="Search runs"><svg class="icon"><use href="#i-search"/></svg></button>
       <button class="icon-btn" id="openPlanBtn" title="Training plan" aria-label="Training plan"><svg class="icon"><use href="#i-plan"/></svg></button>
       <button class="icon-btn" id="openFriendsBtn" title="Friends" aria-label="Friends"><svg class="icon"><use href="#i-users"/></svg></button>
       <button class="icon-btn" id="openSettingsBtn" title="Settings" aria-label="Settings"><svg class="icon"><use href="#i-sliders"/></svg></button>
@@ -546,26 +634,26 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     <div class="card kpi">
       <div class="kpi-label"><svg class="icon"><use href="#i-bolt"/></svg>This week</div>
       <div class="kpi-value"><span id="statsDoneKm">0</span> <small>/ <span id="statsPlannedKm">0</span> km</small></div>
-      <div class="kpi-meta"><b id="statsRuns">0</b> <span id="statsRunsLabel">runs</span> logged · <span id="weekPct">0% of plan</span></div>
+      <div class="kpi-meta" id="weekMeta" data-i18n-skip></div><span id="statsRuns" class="hidden">0</span>
       <div class="progress"><span id="weekProgress"></span></div>
     </div>
     <div class="card kpi">
       <div class="kpi-label"><svg class="icon"><use href="#i-fire"/></svg>Streak</div>
-      <div class="kpi-value" id="streakCurrent">0 days</div>
-      <div class="kpi-meta">Best: <b id="streakBest">0 days</b></div>
-      <div class="kpi-meta" id="monthKmMeta" style="margin-top:auto;"></div>
+      <div class="kpi-value" id="streakCurrent" data-i18n-skip>0 days</div>
+      <div class="kpi-meta">Best: <b id="streakBest" data-i18n-skip>0 days</b></div>
+      <div class="kpi-meta" id="monthKmMeta" style="margin-top:auto;" data-i18n-skip></div>
     </div>
     <div class="card kpi">
       <div class="kpi-label"><svg class="icon"><use href="#i-next"/></svg>Next run</div>
-      <div class="kpi-value" id="nextRunTitle">—</div>
-      <div class="kpi-meta" id="nextRunMeta">Nothing planned yet</div>
+      <div class="kpi-value" id="nextRunTitle" data-i18n-skip>—</div>
+      <div class="kpi-meta" id="nextRunMeta" data-i18n-skip>Nothing planned yet</div>
       <div class="kpi-row"><span class="kpi-meta" id="nextRunWhen"></span><button class="btn btn-sm btn-soft hidden" id="nextRunLogBtn">Log it</button></div>
     </div>
     <div class="card kpi">
       <div class="kpi-label"><svg class="icon"><use href="#i-flag"/></svg>Race day</div>
-      <div class="kpi-value" id="raceCountdown">—</div>
-      <div class="kpi-meta" id="raceMeta">No race planned</div>
-      <div class="kpi-meta" id="racePrediction" style="margin-top:auto;"></div>
+      <div class="kpi-value" id="raceCountdown" data-i18n-skip>—</div>
+      <div class="kpi-meta" id="raceMeta" data-i18n-skip>No race planned</div>
+      <div class="kpi-meta" id="racePrediction" style="margin-top:auto;" data-i18n-skip></div>
     </div>
   </section>
 
@@ -589,6 +677,8 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
         <span><i style="background:var(--t-intervals)"></i>Intervals</span>
         <span><i style="background:var(--t-long)"></i>Long</span>
         <span><i style="background:var(--t-race)"></i>Race</span>
+        <span><i style="background:var(--t-strength)"></i>Strength</span>
+        <span><i style="background:var(--t-cross)"></i>Cross-training</span>
         <span><i style="background:var(--t-rest)"></i>Rest</span>
         <span class="shortcut-hint"><kbd>←</kbd> <kbd>→</kbd> month · <kbd>T</kbd> today</span>
       </div>
@@ -626,6 +716,11 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
         <div class="analysis" id="runningAnalysis"></div>
       </section>
 
+      <section class="card card-pad" id="loadCard">
+        <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-gauge"/></svg>Training load</h3><p class="card-sub">Last 7 days vs your 4-week average</p></div></div>
+        <div id="loadBody"></div>
+      </section>
+
       <section class="card card-pad">
         <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-heart"/></svg>Recovery</h3><p class="card-sub">Sleep & fatigue, last 7 days</p></div></div>
         <div id="sleepFatigueSummary" class="hidden"></div>
@@ -638,14 +733,31 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       </section>
 
       <section class="card card-pad">
+        <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-medal"/></svg>Goals & badges</h3><p class="card-sub" id="goalSub">This month</p></div>
+          <button class="btn btn-sm btn-ghost" id="editGoalBtn">Set goal</button></div>
+        <div class="goal-wrap">
+          <div class="ring"><svg viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" id="goalRing" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2"/></svg><div class="lbl" id="goalPct">0%</div></div>
+          <div class="stat-list" style="flex:1;" id="goalText"></div>
+        </div>
+        <div class="badges" id="badgeGrid"></div>
+      </section>
+
+      <section class="card card-pad">
         <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-shoe"/></svg>Shoes</h3><p class="card-sub">Replace around 600–800 km</p></div></div>
         <div id="shoeSummary" class="hidden"></div>
         <div id="shoeList"></div>
+      </section>
+
+      <section class="card card-pad" id="leaderboardCard">
+        <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-users"/></svg>Friends this week</h3><p class="card-sub">Kilometres run, Monday to today</p></div>
+          <button class="btn btn-sm btn-ghost" id="manageFriendsBtn">Friends</button></div>
+        <div id="leaderboard"></div>
       </section>
     </aside>
   </div>
 
   <div class="footer-actions">
+    <button class="btn btn-ghost" id="yearReviewBtn"><svg class="icon"><use href="#i-star"/></svg>Year in review</button>
     <button class="btn btn-ghost" id="exportICSBtn"><svg class="icon"><use href="#i-calendar"/></svg>Export to calendar (.ics)</button>
     <button class="btn btn-ghost" id="pdfBtn"><svg class="icon"><use href="#i-download"/></svg>Month report (PDF)</button>
   </div>
@@ -670,10 +782,13 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
           <button type="button" data-type="Intervals" style="--c:var(--t-intervals)">Intervals</button>
           <button type="button" data-type="Long" style="--c:var(--t-long)">Long</button>
           <button type="button" data-type="Race" style="--c:var(--t-race)">Race</button>
+          <button type="button" data-type="Strength" style="--c:var(--t-strength)">Strength</button>
+          <button type="button" data-type="Cross" style="--c:var(--t-cross)" title="Cross-training">Cross</button>
         </div>
         <select id="runType" class="hidden">
           <option value="Rest">Rest</option><option value="Easy">Easy</option><option value="Tempo">Tempo</option>
           <option value="Intervals">Intervals</option><option value="Long">Long</option><option value="Race">Race</option>
+          <option value="Strength">Strength</option><option value="Cross">Cross</option>
         </select>
         <div class="field">
           <label for="workoutTemplate">Workout template (optional)</label>
@@ -682,12 +797,15 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
             <option value="4x400_1k_tempo">4×400m + 1 km tempo</option>
             <option value="6x800_vo2">6×800m VO₂</option>
             <option value="tempo20">20 min tempo</option>
+            <option value="strength_a">Runner strength A (30 min)</option>
+            <option value="strength_b">Core & hips (20 min)</option>
+            <option value="cross_bike">Easy bike or swim (45 min)</option>
           </select>
           <div class="hint" id="templateHint"></div>
         </div>
       </div>
 
-      <div class="section">
+      <div class="section run-only">
         <div class="section-label">Plan</div>
         <div class="field-row">
           <div class="field"><label for="plannedDistance">Distance (km)</label><input class="input" type="number" inputmode="decimal" step="0.1" min="0" id="plannedDistance" /></div>
@@ -697,18 +815,29 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       </div>
 
       <div class="section">
-        <div class="section-label">Actual <button type="button" class="btn btn-sm btn-soft" id="markDoneBtn"><svg class="icon" style="width:14px;height:14px"><use href="#i-check"/></svg>Done as planned</button></div>
-        <div class="field-row">
+        <div class="section-label">Actual
+          <span class="inline-actions">
+            <button type="button" class="btn btn-sm btn-ghost run-only" id="importFileBtn" title="GPX, TCX or FIT file from your watch"><svg class="icon" style="width:14px;height:14px"><use href="#i-upload"/></svg>Import file</button>
+            <button type="button" class="btn btn-sm btn-soft run-only" id="markDoneBtn"><svg class="icon" style="width:14px;height:14px"><use href="#i-check"/></svg>Done as planned</button>
+          </span>
+          <input type="file" id="importFileInput" accept=".gpx,.tcx,.fit" class="hidden" />
+        </div>
+        <div class="field-row run-only">
           <div class="field"><label for="actualDistance">Distance (km)</label><input class="input" type="number" inputmode="decimal" step="0.01" min="0" id="actualDistance" /></div>
           <div class="field"><label for="actualPace">Pace (min/km)</label><input class="input" type="text" id="actualPace" placeholder="5:50" /></div>
         </div>
-        <div class="hint" id="actualDuration"></div>
+        <div class="hint run-only" id="actualDuration"></div>
+        <div class="field-row">
+          <div class="field"><label for="durationMin">Duration (min)</label><input class="input" type="number" inputmode="decimal" step="1" min="0" id="durationMin" placeholder="optional" /></div>
+          <div class="field"><label for="avgHR">Avg heart rate (bpm)</label><input class="input" type="number" inputmode="numeric" step="1" min="30" max="230" id="avgHR" placeholder="optional" /></div>
+        </div>
+        <div class="hint" id="hrZoneHint"></div>
         <div class="field">
           <label>How it felt (RPE 1–10)</label>
           <div class="scale" data-target="rpe"></div>
           <input type="number" min="1" max="10" id="rpe" class="hidden" />
         </div>
-        <div class="field">
+        <div class="field run-only">
           <label for="shoe">Shoe</label>
           <input class="input" type="text" id="shoe" placeholder="e.g. Pegasus 41" list="shoeOptions" />
           <datalist id="shoeOptions"></datalist>
@@ -719,10 +848,27 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
         <div class="section-label">Wellness</div>
         <div class="field"><label>Sleep quality (1–10)</label><div class="scale" data-target="sleep"></div><input type="number" min="1" max="10" id="sleep" class="hidden" /></div>
         <div class="field"><label>Fatigue (1–10)</label><div class="scale" data-target="fatigue"></div><input type="number" min="1" max="10" id="fatigue" class="hidden" /></div>
+        <div class="field">
+          <label for="painArea">Pain or niggle</label>
+          <select class="input" id="painArea">
+            <option value="">None</option>
+            <option value="Foot">Foot</option><option value="Ankle">Ankle</option><option value="Achilles">Achilles</option>
+            <option value="Shin">Shin</option><option value="Calf">Calf</option><option value="Knee">Knee</option>
+            <option value="Hamstring">Hamstring</option><option value="Quad">Quad</option><option value="Hip">Hip</option>
+            <option value="Lower back">Lower back</option><option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field" id="painLevelField"><label>How bad (1–10)</label><div class="scale" data-target="painLevel"></div><input type="number" min="1" max="10" id="painLevel" class="hidden" /></div>
       </div>
 
       <div class="section">
         <div class="field"><label for="notes">Notes</label><textarea class="input" id="notes" rows="3" placeholder="Route, weather, splits…"></textarea></div>
+        <div class="kudos-line hidden" id="kudosLine"></div>
+        <div class="field" id="moveField">
+          <label for="moveDate">Move this workout to another day</label>
+          <div style="display:flex;gap:.5rem;"><input class="input" type="date" id="moveDate" /><button type="button" class="btn btn-ghost" id="moveBtn">Move</button></div>
+          <div class="hint">On a computer you can also drag a workout to another day in the calendar.</div>
+        </div>
       </div>
     </div>
     <div class="modal-foot">
@@ -809,13 +955,22 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
         </div>
         <span id="shareCode" class="hidden"></span>
         <div class="hint">Anyone with this code can see your runs. Don't post it publicly.</div>
+        <div class="field"><label for="displayName">Your name (shown when you give 👏)</label><input class="input" id="displayName" maxlength="40" placeholder="e.g. Giorgos" /></div>
       </div>
       <div class="section">
-        <div class="section-label">View a friend</div>
-        <div style="display:flex;gap:.5rem;">
-          <input class="input" id="friendCodeInput" type="text" placeholder="Paste their code" autocomplete="off" />
-          <button class="btn btn-primary" id="viewFriendBtn">View</button>
+        <div class="section-label">Add a friend</div>
+        <div class="field-row">
+          <input class="input" id="friendNameInput" type="text" placeholder="Their name" maxlength="40" autocomplete="off" />
+          <input class="input" id="friendCodeInput" type="text" placeholder="Their share code" autocomplete="off" />
         </div>
+        <div style="display:flex;gap:.5rem;">
+          <button class="btn btn-primary" id="addFriendBtn">Add friend</button>
+          <button class="btn btn-ghost" id="viewFriendBtn">Just view once</button>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-label">Your friends</div>
+        <div id="friendList"></div>
       </div>
     </div>
   </div>
@@ -851,10 +1006,92 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
         </div>
       </div>
       <div class="section">
+        <div class="section-label">Language</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;">
+          <span>App language</span>
+          <div class="seg" id="langSeg"><button data-lang="en">English</button><button data-lang="gr">Ελληνικά</button></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-label">Training</div>
+        <div class="field-row">
+          <div class="field"><label for="goalKmInput">Monthly goal (km)</label><input class="input" type="number" min="0" step="5" id="goalKmInput" placeholder="e.g. 120" /></div>
+          <div class="field"><label for="maxHRInput">Max heart rate (bpm)</label><input class="input" type="number" min="120" max="230" step="1" id="maxHRInput" placeholder="e.g. 190" /></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="ageInput">Don't know your max HR? Your age</label><input class="input" type="number" min="10" max="99" id="ageInput" placeholder="e.g. 30" /></div>
+          <div class="field"><label>&nbsp;</label><button type="button" class="btn btn-ghost" id="estimateHRBtn">Estimate max HR</button></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-label">Weather</div>
+        <div class="muted" id="weatherLocLabel">Show the forecast on your next 7 days.</div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost" id="weatherGeoBtn">Use my location</button>
+          <input class="input" id="weatherCity" placeholder="or type a city, e.g. Athens" style="flex:1;min-width:160px;" />
+          <button type="button" class="btn btn-ghost" id="weatherCityBtn">Set</button>
+          <button type="button" class="btn btn-ghost hidden" id="weatherOffBtn">Turn off</button>
+        </div>
+      </div>
+      <div class="section">
         <div class="section-label">Your data</div>
         <button class="btn btn-ghost" id="backupBtn"><svg class="icon"><use href="#i-download"/></svg>Download backup (JSON)</button>
         <div class="hint">A full copy of all your runs, in case you ever want to move them.</div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== History / search ===== -->
+<div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-head">
+      <div><h2 id="historyModalTitle">Run history</h2><p id="historyCount"></p></div>
+      <button class="icon-btn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="history-filters">
+        <input class="input" id="historySearch" placeholder="Search notes, e.g. rain, hills, park…" autocomplete="off" />
+        <select class="input" id="historyType">
+          <option value="">All types</option><option value="Easy">Easy</option><option value="Tempo">Tempo</option><option value="Intervals">Intervals</option>
+          <option value="Long">Long</option><option value="Race">Race</option><option value="Strength">Strength</option><option value="Cross">Cross-training</option>
+        </select>
+        <select class="input" id="historyShoe"><option value="">All shoes</option></select>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Year in review ===== -->
+<div class="modal-backdrop" id="yearModal" role="dialog" aria-modal="true" aria-labelledby="yearModalTitle">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-head">
+      <div><h2 id="yearModalTitle">Year in review</h2><p>Your running, summed up.</p></div>
+      <div style="display:flex;gap:.5rem;align-items:center;">
+        <select class="input" id="yearSelect" style="width:auto;height:34px;"></select>
+        <button class="icon-btn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+    </div>
+    <div class="modal-body" id="yearBody"></div>
+    <div class="modal-foot">
+      <span class="hint">Share it with your friends!</span>
+      <div class="right"><button class="btn btn-primary" id="yearDownloadBtn"><svg class="icon"><use href="#i-download"/></svg>Download image</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Friend's run (read-only) ===== -->
+<div class="modal-backdrop" id="friendRunModal" role="dialog" aria-modal="true" aria-labelledby="friendRunTitle">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <div><h2 id="friendRunTitle">Run</h2><p id="friendRunDate"></p></div>
+      <button class="icon-btn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="stat-list" id="friendRunBody"></div>
+      <button class="btn btn-primary btn-block" id="kudosBtn">👏 Give kudos</button>
+      <div class="hint" id="kudosHint"></div>
     </div>
   </div>
 </div>
@@ -915,6 +1152,18 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       totalDistance: 1 + 1 + 4,
       pace: 'Tempo effort',
       notes: '1 km easy warmup, then 20 min tempo at comfortably hard pace (can say 1–2 words), then 1 km easy cooldown (~4 km total).'
+    },
+    'strength_a': {
+      name: 'Runner strength A (30 min)', type: 'Strength', totalDistance: 0, pace: null, duration: 30,
+      notes: '3 rounds: 12 squats, 10 lunges per leg, 15 glute bridges, 12 calf raises per leg, 30 s plank, 10 side-plank hip lifts per side. Rest 60 s between rounds.'
+    },
+    'strength_b': {
+      name: 'Core & hips (20 min)', type: 'Strength', totalDistance: 0, pace: null, duration: 20,
+      notes: '2–3 rounds: 40 s plank, 12 dead bugs, 12 clamshells per side, 10 single-leg deadlifts per leg, 30 s side plank per side.'
+    },
+    'cross_bike': {
+      name: 'Easy bike or swim (45 min)', type: 'Cross', totalDistance: 0, pace: null, duration: 45,
+      notes: '45 min easy cycling or swimming at a conversational effort (RPE 3–4). Great on recovery days or when something hurts.'
     }
   };
 
@@ -1144,12 +1393,18 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     return `${y}-${m}-${d}`;
   }
 
+  function monthLabelText(d) {
+    // month + year gives the nominative form in Greek ("Δεκέμβριος 2026")
+    const s = d.toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
   function renderCalendar() {
     calendarEl.innerHTML = '';
 
     ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Week'].forEach((d, i) => {
       const div = document.createElement('div');
-      div.textContent = d;
+      div.textContent = t(d);
       div.className = 'weekday' + (i === 7 ? ' wk-col' : '');
       calendarEl.appendChild(div);
     });
@@ -1164,7 +1419,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     let prKeys = new Set();
     try { prKeys = recordKeys(computeRecords(runs)); } catch (e) { console.error(e); }
 
-    monthLabel.textContent = currentMonth.toLocaleString('en-GB', { month: 'long', year: 'numeric' });
+    monthLabel.textContent = monthLabelText(currentMonth);
     friendBannerEl.classList.toggle('hidden', !friendMode);
     if (friendMode) closeDialog($('friendsModal'));
 
@@ -1204,26 +1459,55 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
         num.textContent = dateObj.getDate();
         top.appendChild(num);
 
-        let label = dateObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+        let label = dateObj.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
 
+        // Small icons: weather (next days), record, kudos, pain
+        const icons = document.createElement('span');
+        icons.className = 'cell-icons';
+        const wx = wxFor(key);
+        if (wx && key >= todayKey) {
+          const w = document.createElement('span');
+          w.className = 'wx' + (wx.tmax >= 30 ? ' hot' : '');
+          const we = document.createElement('span'); we.textContent = wxEmoji(wx.code);
+          const wt = document.createElement('span'); wt.className = 'wx-t'; wt.textContent = `${Math.round(wx.tmax)}°`;
+          w.append(we, wt);
+          w.title = wxWarning(key);
+          icons.appendChild(w);
+          label += ', ' + wxWarning(key);
+        }
         if (prKeys.has(key)) {
           const pr = document.createElement('span');
           pr.className = 'pr-badge';
           pr.textContent = '🏆';
-          pr.title = 'Personal record';
-          top.appendChild(pr);
-          label += ', personal record';
+          pr.title = t('Personal record');
+          icons.appendChild(pr);
+          label += ', ' + t('Personal record');
         }
-        if (run && Number(run.actualDistance) > 0) {
+        const kn = kudosCount(key);
+        if (kn) {
+          const k = document.createElement('span');
+          k.textContent = '👏' + (kn > 1 ? kn : '');
+          k.title = tf('{n} kudos', { n: kn });
+          icons.appendChild(k);
+        }
+        if (run && run.painLevel >= 4) {
+          const p = document.createElement('span');
+          p.textContent = '🩹';
+          p.title = `${t(run.painArea || 'Pain')} ${run.painLevel}/10`;
+          icons.appendChild(p);
+        }
+        if (icons.childNodes.length) top.appendChild(icons);
+
+        if (run && isDone(run)) {
           const chk = document.createElement('span');
           chk.className = 'done-check';
-          chk.title = 'Completed';
+          chk.title = t('Completed');
           chk.innerHTML = '<svg class="icon"><use href="#i-check"/></svg>';
           top.appendChild(chk);
         } else if (run && key < todayKey && run.type !== 'Rest' && Number(run.plannedDistance) > 0) {
           const miss = document.createElement('span');
           miss.className = 'missed-dot';
-          miss.title = 'Planned but not logged';
+          miss.title = t('Planned but not logged');
           top.appendChild(miss);
         }
         cell.appendChild(top);
@@ -1232,7 +1516,8 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
           const type = TYPE_VARS[run.type] ? run.type : 'Rest';
           const tag = document.createElement('span');
           tag.className = 'run-tag type-' + type;
-          tag.textContent = type;
+          tag.textContent = typeLabel(type, true);
+          tag.title = typeLabel(type);
           cell.appendChild(tag);
 
           const dist = document.createElement('div');
@@ -1250,20 +1535,26 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
               of.textContent = ` / ${plan.toFixed(1)}`;
               dist.appendChild(of);
             }
+          } else if (isCrossType(type) && Number(run.duration) > 0) {
+            const doneSpan = document.createElement('span');
+            doneSpan.className = 'done';
+            doneSpan.textContent = `${Math.round(run.duration)} min`;
+            dist.appendChild(doneSpan);
           } else if (plan > 0) {
             dist.textContent = `${plan.toFixed(1)} km`;
           }
           if (dist.childNodes.length) cell.appendChild(dist);
-          label += `, ${type}` + (act > 0 ? `, ${act.toFixed(1)} km done` : plan > 0 ? `, ${plan.toFixed(1)} km planned` : '');
+          label += `, ${typeLabel(type)}` + (act > 0 ? `, ${act.toFixed(1)} km ${t('done')}` : plan > 0 ? `, ${plan.toFixed(1)} km ${t('planned')}` : '');
         }
         cell.setAttribute('aria-label', label);
 
         const open = () => {
-          if (friendMode) { toast("You're viewing a friend's calendar (read-only)."); return; }
+          if (friendMode) { if (run) openFriendRun(key); else toast(t("You're viewing a friend's calendar (read-only).")); return; }
           openModal(key);
         };
         cell.addEventListener('click', open);
         cell.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+        attachDrag(cell, key, run);
         calendarEl.appendChild(cell);
       }
 
@@ -1275,7 +1566,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       wd.textContent = weekDone ? weekDone.toFixed(1) : '0';
       const wp = document.createElement('div');
       wp.className = 'wk-plan';
-      wp.textContent = weekPlanned ? `of ${weekPlanned.toFixed(0)} km` : 'km';
+      wp.textContent = weekPlanned ? tf('of {km} km', { km: weekPlanned.toFixed(0) }) : 'km';
       wk.append(wd, wp);
       if (weekPlanned > 0) {
         const bar = document.createElement('div');
@@ -1289,11 +1580,12 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     }
 
     updateAnalytics(runs);
+    afterRenderHooks();
   }
 
   function openModal(dateKey) {
     if (!currentUser && !friendMode) {
-      toast('Log in or create an account to start logging runs.');
+      toast(t('Log in or create an account to start logging runs.'));
       if (loginEmailEl) loginEmailEl.focus();
       return;
     }
@@ -1331,14 +1623,14 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     const tplId = workoutTemplateEl.value;
     const tpl = WORKOUT_TEMPLATES[tplId];
     if (!tpl) { templateHintEl.textContent = ''; return; }
-    templateHintEl.textContent = tpl.name + ' – auto-filled into this run.';
+    templateHintEl.textContent = t(tpl.name) + ' – ' + t('auto-filled into this workout.');
 
     if (!runTypeEl.value || runTypeEl.value === 'Rest') runTypeEl.value = tpl.type;
     if (!plannedDistanceEl.value && tpl.totalDistance) plannedDistanceEl.value = tpl.totalDistance.toFixed(1);
     if (!plannedPaceEl.value && tpl.pace) plannedPaceEl.value = tpl.pace;
 
-    if (!notesEl.value) notesEl.value = tpl.notes;
-    else notesEl.value += (notesEl.value.endsWith('\n') ? '' : '\n') + tpl.notes;
+    if (!notesEl.value) notesEl.value = t(tpl.notes);
+    else notesEl.value += (notesEl.value.endsWith('\n') ? '' : '\n') + t(tpl.notes);
   });
 
   saveBtn.addEventListener('click', async () => {
@@ -1360,6 +1652,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       sleep: sleepEl.value ? parseInt(sleepEl.value, 10) : null,
       fatigue: fatigueEl.value ? parseInt(fatigueEl.value, 10) : null,
       notes: notesEl.value || '',
+      ...extraRunFields(),
       planId: existing ? existing.planId || null : null
     };
 
@@ -1447,8 +1740,8 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       else break;
     }
 
-    streakCurrentEl.textContent = `${currentStreak} day${currentStreak === 1 ? '' : 's'}`;
-    streakBestEl.textContent = `${bestStreak} day${bestStreak === 1 ? '' : 's'}`;
+    streakCurrentEl.textContent = tf(currentStreak === 1 ? '{n} day' : '{n} days', { n: currentStreak });
+    streakBestEl.textContent = tf(bestStreak === 1 ? '{n} day' : '{n} days', { n: bestStreak });
   }
 
   function paceStringToSeconds(str) {
@@ -1464,9 +1757,9 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
 
   function secondsToPace(sec) {
     if (!sec || !isFinite(sec)) return null;
-    const t = Math.round(sec);
-    const m = Math.floor(t / 60);
-    const s = t % 60;
+    const r = Math.round(sec);
+    const m = Math.floor(r / 60);
+    const s = r % 60;
     return `${m}:${String(s).padStart(2,'0')}`;
   }
 
@@ -1513,7 +1806,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     weekKeys.forEach(k => {
       const monday = new Date(k);
       const short = `${monday.getDate()}/${monday.getMonth() + 1}`;
-      labels.push(["Week", short]);
+      labels.push([t("Week"), short]);
 
       const b = weekMap.get(k);
       distData.push(Number(b.dist.toFixed(1)));
@@ -1553,7 +1846,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
           maintainAspectRatio: false,
           plugins: {
             legend: { display: false },
-            tooltip: { callbacks: { label: (ctx) => ctx.parsed.y ? `Avg pace: ${secondsToPace(ctx.parsed.y)} min/km` : '' } }
+            tooltip: { callbacks: { label: (ctx) => ctx.parsed.y ? `${t('Avg pace:')} ${secondsToPace(ctx.parsed.y)} min/km` : '' } }
           },
           scales: {
             x: weeklyXAxis,
@@ -1592,8 +1885,8 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
             tooltip: { callbacks: { label: (ctx) => `${ctx.raw.label}: ${secondsToPace(ctx.raw.x)} min/km, RPE ${ctx.raw.y}` } }
           },
           scales: {
-            x: { title: { display: true, text: 'Pace (min/km)' }, ticks: { callback: (v) => secondsToPace(v) || '' } },
-            y: { title: { display: true, text: 'RPE (1–10)' }, min: 1, max: 10 }
+            x: { title: { display: true, text: t('Pace (min/km)') }, ticks: { callback: (v) => secondsToPace(v) || '' } },
+            y: { title: { display: true, text: t('RPE (1–10)') }, min: 1, max: 10 }
           }
         }
       });
@@ -1626,7 +1919,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
         typeMixContainer.style.display = "block";
         typeMixChart = new Chart(typeMixCanvas.getContext('2d'), {
           type: 'doughnut',
-          data: { labels: labelsType, datasets: [{ data: dataType, backgroundColor: labelsType.map(t => chartColors().types[t] || chartColors().accent), borderColor: chartColors().surface, borderWidth: 3, hoverOffset: 6 }] },
+          data: { labels: labelsType.map(x => typeLabel(x)), datasets: [{ data: dataType, backgroundColor: labelsType.map(x => chartColors().types[x] || chartColors().accent), borderColor: chartColors().surface, borderWidth: 3, hoverOffset: 6 }] },
           options: { responsive: true, cutout: '64%', plugins: { legend: { display: true, position: 'right', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 12 } }, title: { display: false } } }
         });
       } else typeMixContainer.style.display = "none";
@@ -1660,7 +1953,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
           options: {
             responsive: true,
             plugins: { legend: { display: false }, title: { display: false } },
-            scales: { x: { grid: { display: false }, title: { display: true, text: 'RPE (how hard it felt)' } }, y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Runs' } } }
+            scales: { x: { grid: { display: false }, title: { display: true, text: t('RPE (how hard it felt)') } }, y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: t('Runs') } } }
           }
         });
       } else histContainer.style.display = "none";
@@ -2030,8 +2323,14 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       const { data, error } = await supabase.from('runs').select('date, data').eq('sync_id', userId);
       if (error) {
         console.error('Supabase load error:', error);
-        syncStatus.textContent = 'Error loading';
-        alert('Supabase load error: ' + (error.message || JSON.stringify(error)));
+        renderCalendar();
+        if (navigator.onLine) {
+          syncStatus.textContent = 'Error loading';
+          alert('Supabase load error: ' + (error.message || JSON.stringify(error)));
+        } else {
+          syncStatus.textContent = 'Offline';
+          toast("You're offline. Showing runs saved on this device.");
+        }
         return;
       }
 
@@ -2051,8 +2350,14 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       syncStatus.textContent = stillPending ? `Loaded (${stillPending} change${stillPending === 1 ? '' : 's'} waiting to sync)` : 'Loaded';
     } catch (e) {
       console.error('Unexpected load error:', e);
-      syncStatus.textContent = 'Error';
-      alert('Unexpected load error: ' + e.message);
+      renderCalendar();
+      if (navigator.onLine) {
+        syncStatus.textContent = 'Error';
+        alert('Unexpected load error: ' + e.message);
+      } else {
+        syncStatus.textContent = 'Offline';
+        toast("You're offline. Showing runs saved on this device.");
+      }
     }
   }
 
@@ -2284,8 +2589,8 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
   }
 
   function paceText(sec) {
-    const t = Math.round(sec);
-    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+    const r = Math.round(sec);
+    return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`;
   }
 
   // Returns null if no/invalid input; { error } if implausible; otherwise paces.
@@ -2310,12 +2615,12 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     const dist = distEl ? parseFloat(distEl.value) : NaN;
     const raw = timeEl ? timeEl.value.trim() : '';
     if (!dist && !raw) return { paces: null };
-    if (!dist) return { error: 'Choose which race distance your time is for.' };
-    if (!raw) return { error: 'Enter your finish time (e.g. 25:00 or 1:52:30).' };
+    if (!dist) return { error: t('Choose which race distance your time is for.') };
+    if (!raw) return { error: t('Enter your finish time (e.g. 25:00 or 1:52:30).') };
     const sec = parseRaceTime(raw);
-    if (!sec) return { error: 'Finish time should look like 25:00 or 1:52:30.' };
+    if (!sec) return { error: t('Finish time should look like 25:00 or 1:52:30.') };
     const p = personalPaces(dist, sec);
-    if (p && p.error) return { error: p.error };
+    if (p && p.error) return { error: t(p.error) };
     return { paces: p, dist, raw };
   }
 
@@ -2357,24 +2662,26 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       const isRecovery = !inTaper && buildWeeks >= 6 && week % 4 === 3 && week < buildWeeks - 1;
 
       let { type, dist, pace, notes } = plan.generator(inTaper ? buildWeeks - 1 : week, buildWeeks, dow);
+      notes = t(notes || '');
+      notes = t(notes || '');
       if ((!type || type === 'Rest') && plan.fillerEasy) {
         type = 'Easy';
         dist = plan.fillerEasy.dist;
         pace = plan.fillerEasy.pace;
-        notes = 'Short easy run. Keep it relaxed.';
+        notes = t('Short easy run. Keep it relaxed.');
       }
       if (!type || type === 'Rest' || !dist) continue;
 
       if (inTaper) {
         const base = peakByDow[dow] != null ? peakByDow[dow] : dist;
         dist = roundHalf(base * TAPER_FACTORS[taperWeeks][weeksToRace]);
-        notes = `Taper (${weeksToRace === 0 ? 'race week' : weeksToRace + ' wk to race'}): less volume, keep some intensity. ` + (notes || '');
+        notes = (weeksToRace === 0 ? t('Taper (race week): less volume, keep some intensity.') : tf('Taper ({n} wk to race): less volume, keep some intensity.', { n: weeksToRace })) + ' ' + (notes || '');
       } else {
         const prev = lastByDow[dow];
         if (prev != null) dist = Math.min(dist, Math.max(roundHalf(prev * 1.1), prev + 1));
         if (isRecovery) {
           dist = roundHalf((prev != null ? prev : dist) * 0.75);
-          notes = 'Recovery week: easier volume so your body absorbs the training. ' + (notes || '');
+          notes = t('Recovery week: easier volume so your body absorbs the training.') + ' ' + (notes || '');
           recoveryWeeks.add(week);
         } else {
           lastByDow[dow] = dist;
@@ -2445,12 +2752,12 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     const raceKey = built.raceKey;
     const existingRace = runs[raceKey];
     if (!existingRace || !existingRace.actualDistance) {
-      let raceNotes = `🏁 RACE DAY: ${plan.name}. Good luck!`;
+      let raceNotes = '🏁 ' + tf('RACE DAY: {plan}. Good luck!', { plan: t(plan.name) });
       let racePace = null;
       if (fitness.paces && plan.raceDistance) {
-        const t = fitness.paces.predict(plan.raceDistance);
-        racePace = paceText(t / plan.raceDistance);
-        raceNotes += ` Predicted finish from your current fitness: ${formatDuration(t)} (${racePace}/km). Start a little slower than this and finish strong.`;
+        const predicted = fitness.paces.predict(plan.raceDistance);
+        racePace = paceText(predicted / plan.raceDistance);
+        raceNotes += ' ' + tf('Predicted finish from your current fitness: {time} ({pace}/km). Start a little slower than this and finish strong.', { time: formatDuration(predicted), pace: racePace });
       }
       runs[raceKey] = {
         type: 'Race',
@@ -2615,9 +2922,9 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       const end = `${next.getFullYear()}${p2(next.getMonth() + 1)}${p2(next.getDate())}`;
 
       const dist = r.plannedDistance ? ` – ${Number(r.plannedDistance).toFixed(1)} km` : '';
-      const title = r.type === 'Race' ? `🏁 Race${dist}` : `${r.type} run${dist}`;
+      const title = icsTitle(r);
       const descParts = [];
-      if (r.plannedPace) descParts.push(`Pace: ${r.plannedPace} min/km`);
+      if (r.plannedPace) descParts.push(`${t('Pace:')} ${r.plannedPace} min/km`);
       if (r.notes) descParts.push(r.notes);
 
       lines.push(
@@ -2628,6 +2935,11 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
         `DTEND;VALUE=DATE:${end}`,
         `SUMMARY:${escapeICS(title)}`,
         `DESCRIPTION:${escapeICS(descParts.join('\n'))}`,
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${escapeICS(title)}`,
+        'TRIGGER;RELATED=START:PT7H',
+        'END:VALARM',
         'END:VEVENT'
       );
       count++;
@@ -2665,13 +2977,606 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
 
 
   // =====================================================================
+  //  Language (English / Ελληνικά)
+  // =====================================================================
+  const GR = {
+    // --- navigation & general
+    'RunCalendar': 'RunCalendar',
+    'Search runs': 'Αναζήτηση προπονήσεων',
+    'Training plan': 'Πρόγραμμα προπόνησης',
+    'Friends': 'Φίλοι',
+    'Settings': 'Ρυθμίσεις',
+    'Account': 'Λογαριασμός',
+    'Close': 'Κλείσιμο',
+    'Previous month': 'Προηγούμενος μήνας',
+    'Next month': 'Επόμενος μήνας',
+    'Today': 'Σήμερα',
+    'Tomorrow': 'Αύριο',
+    'Log today': 'Καταγραφή σήμερα',
+    'Save': 'Αποθήκευση',
+    'Saved': 'Αποθηκεύτηκε',
+    'Cancel': 'Ακύρωση',
+    'View': 'Προβολή',
+    'Remove': 'Αφαίρεση',
+    'Set': 'Ορισμός',
+    'Copy': 'Αντιγραφή',
+    'Loading…': 'Φόρτωση…',
+    'You': 'Εσύ',
+    'Nothing found.': 'Δεν βρέθηκε τίποτα.',
+    'month ·': 'μήνας ·',
+    'today': 'σήμερα',
+
+    // --- hero / auth
+    'Train smarter.': 'Προπονήσου έξυπνα.',
+    'Every kilometre counts.': 'Κάθε χιλιόμετρο μετράει.',
+    'Plan your build-up to race day, log every run, and get coaching feedback based on how training actually feels.': 'Σχεδίασε την προετοιμασία σου μέχρι τον αγώνα, κατέγραψε κάθε τρέξιμο και πάρε συμβουλές με βάση το πώς νιώθεις πραγματικά.',
+    'Plans with taper': 'Προγράμματα με αποφόρτιση',
+    'Race prediction': 'Πρόβλεψη αγώνα',
+    'Coach in EN / GR': 'Προπονητής σε EN / GR',
+    'Shoe tracking': 'Παρακολούθηση παπουτσιών',
+    'Share with friends': 'Μοιράσου με φίλους',
+    'Email': 'Email',
+    'Password': 'Κωδικός',
+    'Your password': 'Ο κωδικός σου',
+    'Log in': 'Σύνδεση',
+    'Create account': 'Δημιουργία λογαριασμού',
+    'Not logged in': 'Δεν έχεις συνδεθεί',
+    'Logging in...': 'Σύνδεση...',
+    'Login error': 'Σφάλμα σύνδεσης',
+    'Creating account...': 'Δημιουργία λογαριασμού...',
+    'Sign up error': 'Σφάλμα εγγραφής',
+    'Account created. Log in.': 'Ο λογαριασμός δημιουργήθηκε. Συνδέσου.',
+    'Enter email and password.': 'Συμπλήρωσε email και κωδικό.',
+    'Enter email and password to sign up.': 'Συμπλήρωσε email και κωδικό για εγγραφή.',
+    'Account created. If email confirmation is required, confirm it, then log in.': 'Ο λογαριασμός δημιουργήθηκε. Αν χρειάζεται επιβεβαίωση email, επιβεβαίωσέ το και μετά συνδέσου.',
+    'Log in or create an account to start logging runs.': 'Συνδέσου ή φτιάξε λογαριασμό για να καταγράφεις προπονήσεις.',
+    'Logged out': 'Αποσυνδέθηκες',
+    'Log out': 'Αποσύνδεση',
+    "Your runs sync automatically across devices when you're logged in.": 'Όταν είσαι συνδεδεμένος, οι προπονήσεις σου συγχρονίζονται αυτόματα σε όλες τις συσκευές.',
+
+    // --- sync status
+    'Loading...': 'Φόρτωση...',
+    'Loaded': 'Φορτώθηκε',
+    'Synced': 'Συγχρονίστηκε',
+    'Syncing...': 'Συγχρονισμός...',
+    'Syncing plan...': 'Συγχρονισμός προγράμματος...',
+    'Clearing plan...': 'Διαγραφή προγράμματος...',
+    'Force clearing plan...': 'Πλήρης διαγραφή προγράμματος...',
+    'Sync error': 'Σφάλμα συγχρονισμού',
+    'Sync error (will retry)': 'Σφάλμα συγχρονισμού (θα ξαναδοκιμάσει)',
+    'Offline (will retry)': 'Εκτός σύνδεσης (θα ξαναδοκιμάσει)',
+    'Offline': 'Εκτός σύνδεσης',
+    'Error loading': 'Σφάλμα φόρτωσης',
+    'Error': 'Σφάλμα',
+    'Loading friend...': 'Φόρτωση φίλου...',
+    'Friend loaded': 'Ο φίλος φορτώθηκε',
+    'Error loading friend': 'Σφάλμα φόρτωσης φίλου',
+    'Viewing friend calendar (read-only)': 'Βλέπεις το ημερολόγιο φίλου (μόνο ανάγνωση)',
+    "You're offline. Showing runs saved on this device.": 'Είσαι εκτός σύνδεσης. Εμφανίζονται οι προπονήσεις που είναι αποθηκευμένες σε αυτή τη συσκευή.',
+    "You're offline. Runs you log are saved on this device and will sync later.": 'Είσαι εκτός σύνδεσης. Ό,τι καταγράφεις αποθηκεύεται στη συσκευή και θα συγχρονιστεί αργότερα.',
+    'Back online, syncing…': 'Ξανά online, συγχρονισμός…',
+
+    // --- KPI tiles
+    'This week': 'Αυτή την εβδομάδα',
+    'Streak': 'Σερί',
+    'Best:': 'Καλύτερο:',
+    'Next run': 'Επόμενη προπόνηση',
+    'Race day': 'Ημέρα αγώνα',
+    'Last 4 weeks:': 'Τελευταίες 4 εβδομάδες:',
+    '{n} run logged': '{n} καταγραφή',
+    '{n} runs logged': '{n} καταγραφές',
+    '{p}% of plan': '{p}% του πλάνου',
+    'no plan this week': 'χωρίς πλάνο αυτή την εβδομάδα',
+    'Nothing planned yet': 'Τίποτα προγραμματισμένο ακόμα',
+    'Nothing planned': 'Τίποτα προγραμματισμένο',
+    'Nothing planned. Apply a plan or tap a day.': 'Τίποτα προγραμματισμένο. Εφάρμοσε ένα πρόγραμμα ή πάτα μια μέρα.',
+    'Target': 'Στόχος',
+    'No target pace': 'Χωρίς ρυθμό-στόχο',
+    'Log it': 'Καταγραφή',
+    'No race planned': 'Δεν υπάρχει αγώνας',
+    'Set one in Training plan': 'Όρισέ τον στο Πρόγραμμα προπόνησης',
+    'Race day! 🏁': 'Ημέρα αγώνα! 🏁',
+    '{n} day': '{n} μέρα',
+    '{n} days': '{n} μέρες',
+    'Predicted:': 'Πρόβλεψη:',
+    'Log runs with pace to get a finish-time prediction': 'Κατέγραψε τρεξίματα με ρυθμό για πρόβλεψη χρόνου',
+    'Riegel formula from your best recent run ({km} km). Longer recent runs give better predictions.': 'Τύπος Riegel από το καλύτερο πρόσφατο τρέξιμό σου ({km} km). Τα μεγαλύτερα τρεξίματα δίνουν καλύτερες προβλέψεις.',
+
+    // --- calendar
+    'Mon': 'Δευ', 'Tue': 'Τρι', 'Wed': 'Τετ', 'Thu': 'Πεμ', 'Fri': 'Παρ', 'Sat': 'Σαβ', 'Sun': 'Κυρ', 'Week': 'Εβδ.',
+    'done': 'έγιναν',
+    'planned': 'προγρ.',
+    'run logged': 'καταγραφή',
+    'runs logged': 'καταγραφές',
+    'of {km} km': 'από {km} km',
+    'Completed': 'Ολοκληρώθηκε',
+    'Planned but not logged': 'Προγραμματισμένο αλλά δεν καταγράφηκε',
+    'Personal record': 'Προσωπικό ρεκόρ',
+    '{n} kudos': '{n} μπράβο',
+    "You're viewing a friend's calendar (read-only).": 'Βλέπεις το ημερολόγιο φίλου (μόνο ανάγνωση).',
+    'Friend view is read-only. Switch back to your calendar to edit runs.': 'Το ημερολόγιο φίλου είναι μόνο για ανάγνωση. Γύρνα στο δικό σου για αλλαγές.',
+    "You are viewing a friend's calendar (read-only).": 'Βλέπεις το ημερολόγιο φίλου (μόνο ανάγνωση).',
+    '👀 Viewing a friend\'s calendar (read-only)': '👀 Βλέπεις το ημερολόγιο φίλου (μόνο ανάγνωση)',
+    'Back to my calendar': 'Πίσω στο ημερολόγιό μου',
+
+    // --- run types
+    'Rest': 'Ξεκούραση',
+    'Easy': 'Χαλαρό',
+    'Tempo': 'Tempo',
+    'Intervals': 'Διαλειμματικό',
+    'Long': 'Μεγάλο',
+    'Race': 'Αγώνας',
+    'Strength': 'Ενδυνάμωση',
+    'Cross-training': 'Εναλλακτική',
+    'Cross': 'Εναλλακτική',
+
+    // --- legend & cards
+    'Coach': 'Προπονητής',
+    'Based on your last 4 weeks': 'Με βάση τις τελευταίες 4 εβδομάδες',
+    'Training load': 'Προπονητικό φορτίο',
+    'Last 7 days vs your 4-week average': 'Τελευταίες 7 μέρες σε σχέση με τον μέσο όρο 4 εβδομάδων',
+    'Recovery': 'Αποκατάσταση',
+    'Sleep & fatigue, last 7 days': 'Ύπνος & κούραση, τελευταίες 7 μέρες',
+    'Personal records': 'Προσωπικά ρεκόρ',
+    'Best efforts from your logged runs': 'Οι καλύτερες επιδόσεις από τις καταγραφές σου',
+    'Goals & badges': 'Στόχοι & διακρίσεις',
+    'Set goal': 'Ορισμός στόχου',
+    'Shoes': 'Παπούτσια',
+    'Replace around 600–800 km': 'Αλλαγή γύρω στα 600–800 km',
+    'Friends this week': 'Φίλοι αυτή την εβδομάδα',
+    'Kilometres run, Monday to today': 'Χιλιόμετρα από Δευτέρα μέχρι σήμερα',
+    'Progress': 'Πρόοδος',
+    'Trends from your logged runs': 'Τάσεις από τις καταγραφές σου',
+    'Weekly distance (km)': 'Εβδομαδιαία απόσταση (km)',
+    'Average pace per week': 'Μέσος ρυθμός ανά εβδομάδα',
+    'Effort vs pace (last 60 days)': 'Προσπάθεια σε σχέση με ρυθμό (τελευταίες 60 μέρες)',
+    'Run type mix (last 60 days)': 'Είδη προπόνησης (τελευταίες 60 μέρες)',
+    'Effort distribution (RPE, last 60 days)': 'Κατανομή προσπάθειας (RPE, τελευταίες 60 μέρες)',
+    'Log a few runs to see your weekly volume.': 'Κατέγραψε μερικά τρεξίματα για να δεις τον εβδομαδιαίο όγκο.',
+    'Add actual pace to your runs to see the trend.': 'Πρόσθεσε τον πραγματικό ρυθμό για να δεις την τάση.',
+    'Log pace and RPE together to see how effort relates to speed.': 'Κατέγραψε ρυθμό και RPE μαζί για να δεις πώς σχετίζεται η προσπάθεια με την ταχύτητα.',
+    'No runs in the last 60 days.': 'Καμία προπόνηση τις τελευταίες 60 μέρες.',
+    'Log RPE (how it felt) to see your effort distribution.': 'Κατέγραψε RPE (πώς ένιωσες) για να δεις την κατανομή της προσπάθειας.',
+    'Charts could not load. Check your connection and refresh.': 'Τα γραφήματα δεν φόρτωσαν. Έλεγξε τη σύνδεση και ανανέωσε.',
+    'Week': 'Εβδ.',
+    'Avg pace:': 'Μέσος ρυθμός:',
+    'Pace (min/km)': 'Ρυθμός (λεπτά/km)',
+    'RPE (1–10)': 'RPE (1–10)',
+    'RPE (how hard it felt)': 'RPE (πόσο δύσκολο ήταν)',
+    'Runs': 'Προπονήσεις',
+    'Year in review': 'Η χρονιά σου',
+    'Export to calendar (.ics)': 'Εξαγωγή σε ημερολόγιο (.ics)',
+    'Month report (PDF)': 'Αναφορά μήνα (PDF)',
+    'No upcoming planned runs to export. Apply a plan or add runs first.': 'Δεν υπάρχουν επερχόμενες προπονήσεις για εξαγωγή. Εφάρμοσε ένα πρόγραμμα ή πρόσθεσε προπονήσεις.',
+    'Log in to export your runs.': 'Συνδέσου για να εξάγεις τις προπονήσεις σου.',
+    'Pace:': 'Ρυθμός:',
+
+    // --- month summary & recovery
+    'Avg sleep': 'Μέσος ύπνος',
+    'Avg fatigue': 'Μέση κούραση',
+    'Readiness': 'Ετοιμότητα',
+    'Good to train': 'Έτοιμος για προπόνηση',
+    'Take it steady': 'Με μέτρο',
+    'Prioritise rest': 'Προτεραιότητα στην ξεκούραση',
+    'Rate sleep and fatigue when you log runs to see how recovered you are.': 'Βαθμολόγησε ύπνο και κούραση όταν καταγράφεις για να δεις πόσο έχεις αποκατασταθεί.',
+    'Add the shoe you wore when logging a run to track its mileage.': 'Πρόσθεσε το παπούτσι που φόρεσες για να μετράς τα χιλιόμετρά του.',
+    'replace': 'για αλλαγή',
+    'getting worn': 'φθείρεται',
+
+    // --- records
+    '5K': '5K', '10K': '10K',
+    'Half marathon': 'Ημιμαραθώνιος',
+    'Marathon': 'Μαραθώνιος',
+    'Longest run': 'Μεγαλύτερο τρέξιμο',
+    'Biggest week': 'Μεγαλύτερη εβδομάδα',
+    'week of': 'εβδ.',
+    'longest run {km} km': 'μεγαλύτερο τρέξιμο {km} km',
+    'New personal record!': 'Νέο προσωπικό ρεκόρ!',
+
+    // --- run editor
+    'Edit workout': 'Επεξεργασία προπόνησης',
+    'Add workout': 'Νέα προπόνηση',
+    'Edit run': 'Επεξεργασία προπόνησης',
+    'Workout': 'Προπόνηση',
+    'Workout template (optional)': 'Έτοιμη προπόνηση (προαιρετικά)',
+    'None': 'Καμία',
+    '4×400m + 1 km tempo': '4×400μ + 1 km tempo',
+    '6×800m VO₂': '6×800μ VO₂',
+    '20 min tempo': '20 λεπτά tempo',
+    'Runner strength A (30 min)': 'Ενδυνάμωση δρομέα Α (30 λεπτά)',
+    'Core & hips (20 min)': 'Κορμός & ισχία (20 λεπτά)',
+    'Easy bike or swim (45 min)': 'Χαλαρό ποδήλατο ή κολύμπι (45 λεπτά)',
+    'auto-filled into this workout.': 'συμπληρώθηκε αυτόματα.',
+    'Plan': 'Πλάνο',
+    'Distance (km)': 'Απόσταση (km)',
+    'Pace (min/km)': 'Ρυθμός (λεπτά/km)',
+    '6:00 or 5:30–5:40': '6:00 ή 5:30–5:40',
+    'Actual': 'Πραγματικό',
+    'Import file': 'Εισαγωγή αρχείου',
+    'GPX, TCX or FIT file from your watch': 'Αρχείο GPX, TCX ή FIT από το ρολόι σου',
+    'Done as planned': 'Έγινε όπως το πλάνο',
+    'Duration (min)': 'Διάρκεια (λεπτά)',
+    'Avg heart rate (bpm)': 'Μέσοι παλμοί (bpm)',
+    'optional': 'προαιρετικό',
+    'How it felt (RPE 1–10)': 'Πώς ένιωσες (RPE 1–10)',
+    'Shoe': 'Παπούτσι',
+    'e.g. Pegasus 41': 'π.χ. Pegasus 41',
+    'Wellness': 'Ευεξία',
+    'Sleep quality (1–10)': 'Ποιότητα ύπνου (1–10)',
+    'Fatigue (1–10)': 'Κούραση (1–10)',
+    'Pain or niggle': 'Πόνος ή ενόχληση',
+    'How bad (1–10)': 'Πόσο έντονο (1–10)',
+    'Foot': 'Πέλμα', 'Ankle': 'Αστράγαλος', 'Achilles': 'Αχίλλειος', 'Shin': 'Κνήμη', 'Calf': 'Γάμπα', 'Knee': 'Γόνατο',
+    'Hamstring': 'Οπίσθιοι μηριαίοι', 'Quad': 'Τετρακέφαλος', 'Hip': 'Ισχίο', 'Lower back': 'Μέση', 'Other': 'Άλλο', 'Pain': 'Πόνος',
+    'Notes': 'Σημειώσεις',
+    'Route, weather, splits…': 'Διαδρομή, καιρός, splits…',
+    'Move this workout to another day': 'Μετακίνηση σε άλλη μέρα',
+    'Move': 'Μετακίνηση',
+    'On a computer you can also drag a workout to another day in the calendar.': 'Σε υπολογιστή μπορείς επίσης να σύρεις μια προπόνηση σε άλλη μέρα.',
+    'Clear day': 'Καθαρισμός μέρας',
+    'Planned time': 'Προγραμματισμένος χρόνος',
+    'Total time': 'Συνολικός χρόνος',
+    'No planned distance to copy. Enter what you ran instead.': 'Δεν υπάρχει προγραμματισμένη απόσταση. Συμπλήρωσε ό,τι έτρεξες.',
+    'Copied plan into actual — adjust if needed, then Save.': 'Το πλάνο αντιγράφηκε στο πραγματικό. Διόρθωσε αν χρειάζεται και πάτα Αποθήκευση.',
+    'Actual pace should look like 5:30 (minutes:seconds per km).': 'Ο ρυθμός πρέπει να είναι σαν 5:30 (λεπτά:δευτερόλεπτα ανά km).',
+    'Actual distance looks wrong. Enter kilometres, e.g. 8.5': 'Η απόσταση δεν φαίνεται σωστή. Γράψε χιλιόμετρα, π.χ. 8.5',
+    'This day has a logged workout. Clear it anyway?': 'Αυτή η μέρα έχει καταγεγραμμένη προπόνηση. Να διαγραφεί;',
+    'Set your max heart rate in Settings to see training zones.': 'Όρισε τους μέγιστους παλμούς στις Ρυθμίσεις για να δεις τις ζώνες.',
+    'Zone {z} · {name} ({pct}% of max)': 'Ζώνη {z} · {name} ({pct}% του μέγιστου)',
+    'very easy': 'πολύ χαλαρή', 'easy': 'χαλαρή', 'moderate': 'μέτρια', 'threshold': 'κατωφλίου', 'maximum': 'μέγιστη',
+    'harder than easy, slow down to stay in Zone 2': 'πιο έντονο από χαλαρό, κόψε ρυθμό για να μείνεις στη Ζώνη 2',
+    'a friend': 'ένας φίλος',
+    'There is a logged workout on that day. Swap the two days?': 'Υπάρχει καταγεγραμμένη προπόνηση εκείνη τη μέρα. Να αλλάξουν θέση οι δύο μέρες;',
+    'Moved to {d}': 'Μετακινήθηκε στις {d}',
+    'Pick a date to move to.': 'Διάλεξε ημερομηνία.',
+    'Pick a different day.': 'Διάλεξε διαφορετική μέρα.',
+    'Choose a .gpx, .tcx or .fit file.': 'Διάλεξε αρχείο .gpx, .tcx ή .fit.',
+    "Couldn't read that file. Try exporting it as GPX from your watch app.": 'Δεν ήταν δυνατή η ανάγνωση του αρχείου. Δοκίμασε εξαγωγή σε GPX από την εφαρμογή του ρολογιού.',
+    'No distance found in that file.': 'Δεν βρέθηκε απόσταση στο αρχείο.',
+    'Imported {km} km': 'Εισήχθησαν {km} km',
+    'note: the file is from {d}': 'προσοχή: το αρχείο είναι από {d}',
+
+    // --- plan dialog
+    'Generates workouts up to race day, with a taper.': 'Δημιουργεί προπονήσεις μέχρι τον αγώνα, με αποφόρτιση.',
+    'Choose a plan…': 'Διάλεξε πρόγραμμα…',
+    '5K Beginner': '5K Αρχάριοι',
+    '10K Build': '10K Βελτίωση',
+    'Half Marathon': 'Ημιμαραθώνιος',
+    'Start date': 'Ημερομηνία έναρξης',
+    'Race date': 'Ημερομηνία αγώνα',
+    'Runs per week': 'Προπονήσεις την εβδομάδα',
+    '3 days': '3 μέρες', '4 days': '4 μέρες', '5 days': '5 μέρες', '6 days': '6 μέρες',
+    'Your current fitness': 'Η τωρινή σου φόρμα',
+    'Recent race or time trial': 'Πρόσφατος αγώνας ή χρονομέτρηση',
+    'Finish time': 'Χρόνος τερματισμού',
+    '25:00 or 1:52:30': '25:00 ή 1:52:30',
+    'Sets easy, tempo, interval and race paces that fit you. A hard parkrun counts.': 'Ορίζει χαλαρούς, tempo, διαλειμματικούς ρυθμούς και ρυθμό αγώνα στα μέτρα σου. Μετράει και ένα δυνατό parkrun.',
+    "Days you've already filled in are never overwritten.": 'Οι μέρες που έχεις ήδη συμπληρώσει δεν αλλάζουν ποτέ.',
+    'Clear plan': 'Διαγραφή πλάνου',
+    'Removes plan days you haven\'t logged yet': 'Αφαιρεί τις μέρες του πλάνου που δεν έχεις καταγράψει',
+    'Remove everything': 'Αφαίρεση όλων',
+    'Removes ALL days from this plan, including logged runs': 'Αφαιρεί ΟΛΕΣ τις μέρες του πλάνου, μαζί με τις καταγραφές',
+    'Apply plan': 'Εφαρμογή πλάνου',
+    'Pick a start date and your race date to see the plan outline.': 'Διάλεξε ημερομηνία έναρξης και αγώνα για να δεις το πλάνο.',
+    'Race date must be after the start date.': 'Ο αγώνας πρέπει να είναι μετά την έναρξη.',
+    '{n} week': '{n} εβδομάδα',
+    '{n} weeks': '{n} εβδομάδες',
+    '{n}-week taper': 'αποφόρτιση {n} εβδ.',
+    '{n} recovery week': '{n} εβδομάδα αποκατάστασης',
+    '{n} recovery weeks': '{n} εβδομάδες αποκατάστασης',
+    '{n} runs/week': '{n} προπονήσεις/εβδ.',
+    'Race goal': 'Στόχος αγώνα',
+    'Tip: add a recent race time above to get paces that fit you.': 'Συμβουλή: βάλε έναν πρόσφατο χρόνο αγώνα για ρυθμούς στα μέτρα σου.',
+    "That's a short build for this distance; {min}+ weeks is safer. The plan caps weekly increases, so you may not reach the full peak distance.": 'Είναι σύντομη προετοιμασία για αυτή την απόσταση· {min}+ εβδομάδες είναι πιο ασφαλές. Το πλάνο περιορίζει τις εβδομαδιαίες αυξήσεις, οπότε ίσως δεν φτάσεις τη μέγιστη απόσταση.',
+    'Plan applied: {n} day added to your calendar': 'Το πλάνο εφαρμόστηκε: προστέθηκε {n} μέρα',
+    'Plan applied: {n} days added to your calendar': 'Το πλάνο εφαρμόστηκε: προστέθηκαν {n} μέρες',
+    'Choose which race distance your time is for.': 'Διάλεξε σε ποια απόσταση αντιστοιχεί ο χρόνος σου.',
+    'Enter your finish time (e.g. 25:00 or 1:52:30).': 'Γράψε τον χρόνο τερματισμού (π.χ. 25:00 ή 1:52:30).',
+    'Finish time should look like 25:00 or 1:52:30.': 'Ο χρόνος πρέπει να είναι σαν 25:00 ή 1:52:30.',
+    'That time looks unrealistic for this distance. Check the format (mm:ss or h:mm:ss).': 'Ο χρόνος δεν φαίνεται ρεαλιστικός για αυτή την απόσταση. Έλεγξε τη μορφή (λλ:δδ ή ω:λλ:δδ).',
+    'You cannot apply a plan while viewing a friend. Switch back to your calendar.': 'Δεν μπορείς να εφαρμόσεις πλάνο όσο βλέπεις φίλο. Γύρνα στο δικό σου ημερολόγιο.',
+    'Log in to apply a training plan.': 'Συνδέσου για να εφαρμόσεις πρόγραμμα.',
+    'Select a training plan first.': 'Διάλεξε πρώτα πρόγραμμα.',
+    'Unknown plan.': 'Άγνωστο πρόγραμμα.',
+    'Choose both start date and race date.': 'Διάλεξε ημερομηνία έναρξης και αγώνα.',
+    'Race date must be after start date.': 'Ο αγώνας πρέπει να είναι μετά την έναρξη.',
+    'You cannot clear a plan while viewing a friend. Switch back to your calendar.': 'Δεν μπορείς να διαγράψεις πλάνο όσο βλέπεις φίλο.',
+    'Log in to clear a plan.': 'Συνδέσου για να διαγράψεις πλάνο.',
+    'Select the plan you want to clear from the dropdown.': 'Διάλεξε από τη λίστα το πλάνο που θέλεις να διαγράψεις.',
+    'No plan days found to clear (or all have logged runs).': 'Δεν βρέθηκαν μέρες για διαγραφή (ή όλες έχουν καταγραφές).',
+    'You cannot force clear while viewing a friend. Switch back to your calendar.': 'Δεν μπορείς να κάνεις πλήρη διαγραφή όσο βλέπεις φίλο.',
+    'Log in to force clear a plan.': 'Συνδέσου για πλήρη διαγραφή.',
+    'Select the plan you want to force clear from the dropdown.': 'Διάλεξε από τη λίστα το πλάνο για πλήρη διαγραφή.',
+    'No days found with this plan.': 'Δεν βρέθηκαν μέρες με αυτό το πλάνο.',
+    // plan notes
+    'Easy conversational run.': 'Χαλαρό τρέξιμο, να μπορείς να μιλάς.',
+    'Short tempo in the middle.': 'Σύντομο tempo στη μέση.',
+    'Shakeout run.': 'Ελαφρύ τρέξιμο χαλάρωσης.',
+    'Long slow run. Focus on time on feet.': 'Μεγάλο αργό τρέξιμο. Εστίασε στον χρόνο στα πόδια.',
+    'Relaxed easy run.': 'Χαλαρό, άνετο τρέξιμο.',
+    'Intervals or fartlek session.': 'Διαλειμματικό ή fartlek.',
+    'Controlled tempo effort.': 'Ελεγχόμενο tempo.',
+    'Key endurance run.': 'Βασικό τρέξιμο αντοχής.',
+    'Recovery from long run.': 'Αποκατάσταση μετά το μεγάλο τρέξιμο.',
+    'Interval or VO2 session.': 'Διαλειμματικό ή VO2.',
+    'Easy run, low effort.': 'Χαλαρό τρέξιμο, χαμηλή ένταση.',
+    'Tempo around threshold.': 'Tempo γύρω από το κατώφλι.',
+    'Key long run of the week.': 'Το βασικό μεγάλο τρέξιμο της εβδομάδας.',
+    'Easy recovery from long run.': 'Χαλαρή αποκατάσταση μετά το μεγάλο τρέξιμο.',
+    'Speed / VO2 session.': 'Ταχύτητα / VO2.',
+    'Comfortable easy run.': 'Άνετο χαλαρό τρέξιμο.',
+    'Marathon-pace or tempo block.': 'Ρυθμός μαραθωνίου ή tempo.',
+    'Main marathon long run.': 'Το βασικό μεγάλο τρέξιμο για τον μαραθώνιο.',
+    'Short easy run. Keep it relaxed.': 'Σύντομο χαλαρό τρέξιμο. Κράτα το άνετο.',
+    'Taper (race week): less volume, keep some intensity.': 'Αποφόρτιση (εβδομάδα αγώνα): λιγότερος όγκος, λίγη ένταση.',
+    'Taper ({n} wk to race): less volume, keep some intensity.': 'Αποφόρτιση ({n} εβδ. πριν τον αγώνα): λιγότερος όγκος, λίγη ένταση.',
+    'Recovery week: easier volume so your body absorbs the training.': 'Εβδομάδα αποκατάστασης: λιγότερος όγκος για να αφομοιώσει ο οργανισμός την προπόνηση.',
+    'RACE DAY: {plan}. Good luck!': 'ΗΜΕΡΑ ΑΓΩΝΑ: {plan}. Καλή επιτυχία!',
+    'Predicted finish from your current fitness: {time} ({pace}/km). Start a little slower than this and finish strong.': 'Προβλεπόμενος χρόνος με την τωρινή σου φόρμα: {time} ({pace}/km). Ξεκίνα λίγο πιο αργά και τελείωσε δυνατά.',
+    // workout template notes
+    '1 km easy warmup, then 4 × 400 m @ 4:50–5:05 with 90s rest, then 1 km tempo @ 5:20–5:40, then 1 km easy cooldown.': '1 km χαλαρή προθέρμανση, 4 × 400 μ. @ 4:50–5:05 με 90″ διάλειμμα, 1 km tempo @ 5:20–5:40, 1 km χαλαρή αποθεραπεία.',
+    '2 km easy warmup, then 6 × 800 m @ 5K pace with 2 min jog/walk, then 1 km easy cooldown.': '2 km χαλαρή προθέρμανση, 6 × 800 μ. σε ρυθμό 5K με 2΄ τροχάδην/περπάτημα, 1 km χαλαρή αποθεραπεία.',
+    '1 km easy warmup, then 20 min tempo at comfortably hard pace (can say 1–2 words), then 1 km easy cooldown (~4 km total).': '1 km χαλαρή προθέρμανση, 20΄ tempo σε άνετα δύσκολο ρυθμό (λες 1–2 λέξεις), 1 km χαλαρή αποθεραπεία (~4 km συνολικά).',
+    '3 rounds: 12 squats, 10 lunges per leg, 15 glute bridges, 12 calf raises per leg, 30 s plank, 10 side-plank hip lifts per side. Rest 60 s between rounds.': '3 γύροι: 12 βαθά καθίσματα, 10 προβολές ανά πόδι, 15 γέφυρες γλουτών, 12 άρσεις γάμπας ανά πόδι, 30″ σανίδα, 10 άρσεις ισχίου σε πλάγια σανίδα ανά πλευρά. 60″ διάλειμμα ανάμεσα.',
+    '2–3 rounds: 40 s plank, 12 dead bugs, 12 clamshells per side, 10 single-leg deadlifts per leg, 30 s side plank per side.': '2–3 γύροι: 40″ σανίδα, 12 dead bugs, 12 clamshells ανά πλευρά, 10 μονοποδικές άρσεις θανάτου ανά πόδι, 30″ πλάγια σανίδα ανά πλευρά.',
+    '45 min easy cycling or swimming at a conversational effort (RPE 3–4). Great on recovery days or when something hurts.': '45΄ χαλαρό ποδήλατο ή κολύμπι σε ένταση που μπορείς να μιλάς (RPE 3–4). Ιδανικό για μέρες αποκατάστασης ή όταν κάτι πονάει.',
+
+    // --- friends
+    "Share your calendar or view a friend's (read-only).": 'Μοιράσου το ημερολόγιό σου ή δες ενός φίλου (μόνο ανάγνωση).',
+    'Your share code': 'Ο κωδικός κοινοποίησής σου',
+    'Log in to get a code': 'Συνδέσου για να πάρεις κωδικό',
+    'Sharing not set up yet': 'Η κοινοποίηση δεν έχει ρυθμιστεί ακόμα',
+    "Anyone with this code can see your runs. Don't post it publicly.": 'Όποιος έχει αυτόν τον κωδικό βλέπει τις προπονήσεις σου. Μην τον δημοσιεύεις.',
+    'Your name (shown when you give 👏)': 'Το όνομά σου (φαίνεται όταν δίνεις 👏)',
+    'e.g. Giorgos': 'π.χ. Γιώργος',
+    'Add a friend': 'Προσθήκη φίλου',
+    'Their name': 'Το όνομά του/της',
+    'Their share code': 'Ο κωδικός του/της',
+    'Add friend': 'Προσθήκη',
+    'Just view once': 'Μόνο προβολή',
+    'Your friends': 'Οι φίλοι σου',
+    'No friends added yet.': 'Δεν έχεις προσθέσει φίλους ακόμα.',
+    'Log in to add friends.': 'Συνδέσου για να προσθέσεις φίλους.',
+    'Enter their name and share code.': 'Γράψε όνομα και κωδικό κοινοποίησης.',
+    'That friend is already in your list.': 'Αυτός ο φίλος είναι ήδη στη λίστα σου.',
+    'Added, but no runs were found for that code yet. Double-check it with your friend.': 'Προστέθηκε, αλλά δεν βρέθηκαν προπονήσεις με αυτόν τον κωδικό. Έλεγξέ τον με τον φίλο σου.',
+    '{name} added': 'Προστέθηκε: {name}',
+    'Could not check that code right now. Added anyway.': 'Δεν ήταν δυνατός ο έλεγχος του κωδικού τώρα. Προστέθηκε πάντως.',
+    'Log in and add friends to compare your weekly kilometres.': 'Συνδέσου και πρόσθεσε φίλους για να συγκρίνεις τα εβδομαδιαία χιλιόμετρα.',
+    'Add friends with their share code to see who runs the most this week.': 'Πρόσθεσε φίλους με τον κωδικό τους για να δεις ποιος τρέχει περισσότερο αυτή την εβδομάδα.',
+    'View their calendar': 'Δες το ημερολόγιό του/της',
+    'Share code copied': 'Ο κωδικός αντιγράφηκε',
+    'Log in (and run the sharing setup) to get a share code.': 'Συνδέσου (και κάνε τη ρύθμιση κοινοποίησης) για να πάρεις κωδικό.',
+    'Could not copy automatically — select the code and copy it manually.': 'Δεν έγινε αυτόματη αντιγραφή. Επίλεξε τον κωδικό και αντίγραψέ τον.',
+    'Paste a friend code first (they can find it under "Share code" when logged in).': 'Επικόλλησε πρώτα τον κωδικό του φίλου (τον βρίσκει στους Φίλους όταν είναι συνδεδεμένος).',
+    'No calendar found for that code. Check that your friend copied the right share code.': 'Δεν βρέθηκε ημερολόγιο με αυτόν τον κωδικό. Έλεγξε ότι ο φίλος σου αντέγραψε τον σωστό.',
+    'Run': 'Προπόνηση',
+    'Distance': 'Απόσταση',
+    'Pace': 'Ρυθμός',
+    'Duration': 'Διάρκεια',
+    'Effort': 'Προσπάθεια',
+    '👏 Give kudos': '👏 Δώσε μπράβο',
+    '👏 Kudos sent!': '👏 Στάλθηκε!',
+    '{n} kudos so far': '{n} μπράβο μέχρι τώρα',
+    'Log in to give kudos.': 'Συνδέσου για να δώσεις μπράβο.',
+    'Kudos needs the new Supabase setup (supabase-social.sql).': 'Για τα μπράβο χρειάζεται η νέα ρύθμιση Supabase (supabase-social.sql).',
+    'Could not send kudos. Try again.': 'Δεν στάλθηκε. Δοκίμασε ξανά.',
+    '👏 You got {n} new kudos!': '👏 Πήρες {n} νέα μπράβο!',
+    'Nothing logged on this day.': 'Δεν υπάρχει καταγραφή αυτή τη μέρα.',
+
+    // --- settings
+    'Appearance': 'Εμφάνιση',
+    'Theme': 'Θέμα',
+    'Light': 'Φωτεινό',
+    'Dark': 'Σκούρο',
+    'Accent colour': 'Χρώμα',
+    'Blue': 'Μπλε', 'Ocean': 'Ωκεανός', 'Sunset': 'Ηλιοβασίλεμα', 'Forest': 'Δάσος', 'Neon': 'Νέον',
+    'Language': 'Γλώσσα',
+    'App language': 'Γλώσσα εφαρμογής',
+    'Training': 'Προπόνηση',
+    'Monthly goal (km)': 'Μηνιαίος στόχος (km)',
+    'e.g. 120': 'π.χ. 120',
+    'Max heart rate (bpm)': 'Μέγιστοι παλμοί (bpm)',
+    'e.g. 190': 'π.χ. 190',
+    "Don't know your max HR? Your age": 'Δεν ξέρεις τους μέγιστους παλμούς; Η ηλικία σου',
+    'e.g. 30': 'π.χ. 30',
+    'Estimate max HR': 'Εκτίμηση μέγιστων παλμών',
+    'Enter your age first.': 'Γράψε πρώτα την ηλικία σου.',
+    'Estimated max heart rate: {hr} bpm. A field test is more accurate.': 'Εκτιμώμενοι μέγιστοι παλμοί: {hr} bpm. Ένα τεστ πεδίου είναι πιο ακριβές.',
+    'Weather': 'Καιρός',
+    'Show the forecast on your next 7 days.': 'Δείξε την πρόγνωση για τις επόμενες 7 μέρες.',
+    'Forecast for {name}.': 'Πρόγνωση για: {name}.',
+    'Use my location': 'Χρήση τοποθεσίας μου',
+    'or type a city, e.g. Athens': 'ή γράψε πόλη, π.χ. Αθήνα',
+    'Turn off': 'Απενεργοποίηση',
+    'Your location': 'Η τοποθεσία σου',
+    'Weather turned on': 'Ο καιρός ενεργοποιήθηκε',
+    'Location is not available in this browser. Type a city instead.': 'Η τοποθεσία δεν είναι διαθέσιμη. Γράψε μια πόλη.',
+    'Could not get your location. Type a city instead.': 'Δεν βρέθηκε η τοποθεσία σου. Γράψε μια πόλη.',
+    'Type a city first.': 'Γράψε πρώτα μια πόλη.',
+    'City not found.': 'Η πόλη δεν βρέθηκε.',
+    'Could not look up that city. Check your connection.': 'Δεν ήταν δυνατή η αναζήτηση. Έλεγξε τη σύνδεση.',
+    'Your data': 'Τα δεδομένα σου',
+    'Download backup (JSON)': 'Λήψη αντιγράφου (JSON)',
+    'A full copy of all your runs, in case you ever want to move them.': 'Πλήρες αντίγραφο όλων των προπονήσεών σου, για κάθε ενδεχόμενο.',
+    'Log in to your own calendar to download a backup.': 'Συνδέσου στο δικό σου ημερολόγιο για λήψη αντιγράφου.',
+    'Backup downloaded ({n} days)': 'Το αντίγραφο κατέβηκε ({n} μέρες)',
+
+    // --- weather warnings
+    'Thunderstorms forecast: consider the treadmill or another time.': 'Πρόγνωση για καταιγίδες: σκέψου διάδρομο ή άλλη ώρα.',
+    '{t}°C forecast: run early or late and carry water.': 'Πρόγνωση {t}°C: τρέξε νωρίς ή αργά και πάρε νερό.',
+    'Snow or ice possible: careful underfoot.': 'Πιθανό χιόνι ή πάγος: προσοχή στο έδαφος.',
+    'Rain likely ({p}%).': 'Πιθανή βροχή ({p}%).',
+
+    // --- training load
+    'Log runs with how they felt (RPE) to see whether you are building fitness safely.': 'Κατέγραψε πώς ένιωσες (RPE) για να δεις αν χτίζεις φόρμα με ασφάλεια.',
+    'This week: {a} load points. Keep logging: after 2–3 weeks you will see how this compares to your normal.': 'Αυτή την εβδομάδα: {a} πόντοι φορτίου. Συνέχισε: σε 2–3 εβδομάδες θα βλέπεις τη σύγκριση με το συνηθισμένο σου.',
+    'Low': 'Χαμηλό', 'Sweet spot': 'Ιδανικό', 'Caution': 'Προσοχή', 'High risk': 'Υψηλός κίνδυνος', 'Optimal': 'Ιδανικό', 'High': 'Υψηλό',
+    'ratio {r}': 'λόγος {r}',
+    'Last 7 days': 'Τελευταίες 7 μέρες',
+    'Your weekly average': 'Ο εβδομαδιαίος μέσος σου',
+    'pts': 'πόντοι',
+    'Lighter than usual: fine for a recovery week, otherwise there is room to build.': 'Πιο ελαφρύ από το συνηθισμένο: εντάξει για εβδομάδα αποκατάστασης, αλλιώς υπάρχει περιθώριο.',
+    'You are building steadily. This is the zone where fitness grows with low injury risk.': 'Χτίζεις σταθερά. Σε αυτή τη ζώνη η φόρμα ανεβαίνει με μικρό κίνδυνο τραυματισμού.',
+    'A big jump compared to your normal. Keep the next few days easy.': 'Μεγάλο άλμα σε σχέση με το συνηθισμένο. Κράτα χαλαρές τις επόμενες μέρες.',
+    'Much more than your body is used to. Injury risk is higher: take an easy or rest day.': 'Πολύ περισσότερο απ’ όσο έχει συνηθίσει ο οργανισμός. Ο κίνδυνος τραυματισμού είναι μεγαλύτερος: κάνε χαλαρή μέρα ή ξεκούραση.',
+    '{area} pain logged at {lvl}/10. Rest from running and get it checked if it does not settle in a few days.': 'Πόνος ({area}) στο {lvl}/10. Σταμάτα το τρέξιμο και πήγαινε για έλεγχο αν δεν υποχωρήσει σε λίγες μέρες.',
+    '{area} has bothered you {n} times in 2 weeks (up to {max}/10). Swap the next hard session for an easy run or cross-training, and see a physio if it keeps coming back.': 'Ενόχληση ({area}) {n} φορές σε 2 εβδομάδες (έως {max}/10). Άλλαξε την επόμενη δύσκολη προπόνηση σε χαλαρή ή εναλλακτική και δες φυσικοθεραπευτή αν επιμένει.',
+    'Easy runs in Zone 1–2: {a} of {b} (last 4 weeks).': 'Χαλαρά τρεξίματα στη Ζώνη 1–2: {a} από {b} (τελευταίες 4 εβδομάδες).',
+    'Try slowing your easy runs down a little.': 'Δοκίμασε να κάνεις τα χαλαρά λίγο πιο αργά.',
+    'Nice, your easy runs are truly easy.': 'Μπράβο, τα χαλαρά σου είναι πραγματικά χαλαρά.',
+    'Set your max heart rate in Settings to check your easy runs are really easy.': 'Όρισε μέγιστους παλμούς στις Ρυθμίσεις για να ελέγχεις αν τα χαλαρά είναι όντως χαλαρά.',
+
+    // --- goals & badges
+    'This month': 'Αυτόν τον μήνα',
+    'this month': 'αυτόν τον μήνα',
+    'Set a monthly goal to track your progress.': 'Όρισε μηνιαίο στόχο για να βλέπεις την πρόοδό σου.',
+    '{km} of {goal} km': '{km} από {goal} km',
+    'Goal reached! 🎉': 'Ο στόχος επιτεύχθηκε! 🎉',
+    '{left} km to go · {d} days left': 'Μένουν {left} km · {d} μέρες',
+    'Badge unlocked': 'Νέα διάκριση',
+    'First run': 'Πρώτο τρέξιμο', 'Log your first run': 'Κατέγραψε το πρώτο σου τρέξιμο',
+    '10 runs': '10 τρεξίματα', 'Log 10 runs': 'Κατέγραψε 10 τρεξίματα',
+    '50 runs': '50 τρεξίματα', 'Log 50 runs': 'Κατέγραψε 50 τρεξίματα',
+    '100 runs': '100 τρεξίματα', 'Log 100 runs': 'Κατέγραψε 100 τρεξίματα',
+    '50 km week': 'Εβδομάδα 50 km', 'Run 50 km in one week': 'Τρέξε 50 km σε μία εβδομάδα',
+    '100 km month': 'Μήνας 100 km', 'Run 100 km in one month': 'Τρέξε 100 km σε έναν μήνα',
+    '200 km month': 'Μήνας 200 km', 'Run 200 km in one month': 'Τρέξε 200 km σε έναν μήνα',
+    '4-week streak': 'Σερί 4 εβδομάδων', '4 weeks in a row with 3+ runs': '4 συνεχόμενες εβδομάδες με 3+ τρεξίματα',
+    '12-week streak': 'Σερί 12 εβδομάδων', '12 weeks in a row with 3+ runs': '12 συνεχόμενες εβδομάδες με 3+ τρεξίματα',
+    'Half distance': 'Απόσταση ημιμαραθωνίου', 'Run 21.1 km in one go': 'Τρέξε 21,1 km μονορούφι',
+    'Marathon distance': 'Απόσταση μαραθωνίου', 'Run 42.2 km in one go': 'Τρέξε 42,2 km μονορούφι',
+    'Race finisher': 'Τερμάτισες αγώνα', 'Log a race': 'Κατέγραψε έναν αγώνα',
+    'Record breaker': 'Ρεκόρ', 'Set a personal record': 'Κάνε προσωπικό ρεκόρ',
+    'Goal crusher': 'Στόχος επετεύχθη', 'Hit your monthly goal': 'Πέτυχε τον μηνιαίο στόχο σου',
+    'Strong runner': 'Δυνατός δρομέας', 'Log 10 strength sessions': 'Κατέγραψε 10 προπονήσεις ενδυνάμωσης',
+    'Heart smart': 'Έξυπνοι παλμοί', 'Log heart rate on 10 runs': 'Κατέγραψε παλμούς σε 10 τρεξίματα',
+
+    // --- history
+    'Run history': 'Ιστορικό προπονήσεων',
+    'Search notes, e.g. rain, hills, park…': 'Αναζήτηση σημειώσεων, π.χ. βροχή, ανηφόρες…',
+    'All types': 'Όλα τα είδη',
+    'All shoes': 'Όλα τα παπούτσια',
+    '{n} workouts · {km} km': '{n} προπονήσεις · {km} km',
+
+    // --- year in review
+    'Your running, summed up.': 'Το τρέξιμό σου, με μια ματιά.',
+    'Share it with your friends!': 'Μοιράσου το με τους φίλους σου!',
+    'Download image': 'Λήψη εικόνας',
+    'run in {y}': 'έτρεξες το {y}',
+    'runs': 'τρεξίματα',
+    'on your feet': 'στα πόδια σου',
+    'longest run': 'μεγαλύτερο τρέξιμο',
+    'biggest month': 'καλύτερος μήνας',
+    'average pace': 'μέσος ρυθμός',
+    'races': 'αγώνες',
+    'favourite shoe': 'αγαπημένο παπούτσι',
+    'favourite workout': 'αγαπημένη προπόνηση',
+    'best efforts': 'καλύτερες επιδόσεις',
+    'My {y} in running': 'Το {y} μου στο τρέξιμο',
+    'Log some runs first, then come back for your year in review.': 'Κατέγραψε πρώτα μερικές προπονήσεις και έλα ξανά.',
+    'Could not create the image.': 'Δεν ήταν δυνατή η δημιουργία της εικόνας.',
+
+    // --- misc (orig code)
+    'PDF library not loaded.': 'Η βιβλιοθήκη PDF δεν φόρτωσε.',
+    'Log in to start logging runs.': 'Συνδέσου για να καταγράφεις προπονήσεις.'
+  };
+
+  // Strings with variable parts that come from the older code.
+  const GR_PATTERNS = [
+    [/^Logged in as (.+)$/, 'Συνδέθηκες ως $1'],
+    [/^Loaded \((\d+) changes? waiting to sync\)$/, 'Φορτώθηκε ($1 αλλαγές σε αναμονή)'],
+    [/^Removed (\d+) planned days?$/, 'Αφαιρέθηκαν $1 προγραμματισμένες μέρες'],
+    [/^Removed (\d+) days? from this plan$/, 'Αφαιρέθηκαν $1 μέρες από το πλάνο'],
+    [/^Supabase load error: (.*)$/, 'Σφάλμα φόρτωσης: $1'],
+    [/^Unexpected load error: (.*)$/, 'Απρόσμενο σφάλμα φόρτωσης: $1'],
+    [/^Could not load friend data: (.*)$/, 'Δεν φόρτωσαν τα δεδομένα του φίλου: $1'],
+    [/^Unexpected friend load error: (.*)$/, 'Απρόσμενο σφάλμα: $1'],
+    [/^ICS export error: (.*)$/, 'Σφάλμα εξαγωγής: $1']
+  ];
+
+  function t(s) {
+    if (s == null || coachLang !== 'gr') return s;
+    const k = String(s);
+    if (Object.prototype.hasOwnProperty.call(GR, k)) return GR[k];
+    for (const [re, rep] of GR_PATTERNS) if (re.test(k)) return k.replace(re, rep);
+    return k;
+  }
+  function tf(s, vars) {
+    let out = String(t(s));
+    Object.keys(vars || {}).forEach(k => { out = out.split('{' + k + '}').join(String(vars[k])); });
+    return out;
+  }
+  function locale() { return coachLang === 'gr' ? 'el-GR' : 'en-GB'; }
+
+  // Translate the fixed text in the page (labels, buttons, placeholders, tooltips).
+  const I18N_ORIG = new WeakMap();
+  const I18N_SKIP = 'script,style,svg,[data-i18n-skip],#calendar,#coachAdvice,#runningAnalysis,#historyList,#yearBody,#leaderboard,#friendList,#badgeGrid,#loadBody,#prList,#shoeList,#recoveryList,#monthSummary,#toasts,#monthLabel,#planPreview,#friendRunBody,#shareCodeValue,#accountLabel,#accountEmail,#accountAvatar,code,datalist,#historyShoe,#yearSelect';
+  function applyStaticI18n() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(node => {
+      const p = node.parentElement;
+      if (!p || p.closest(I18N_SKIP)) return;
+      let orig = I18N_ORIG.get(node);
+      if (orig === undefined) {
+        if (!node.nodeValue.trim()) return;
+        orig = node.nodeValue;
+        I18N_ORIG.set(node, orig);
+      }
+      const key = orig.trim();
+      const val = orig.replace(key, t(key));
+      if (node.nodeValue !== val) node.nodeValue = val;
+    });
+    document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
+      if (el.closest('#calendar,#historyList,#leaderboard,#badgeGrid')) return;
+      ['placeholder', 'title', 'aria-label'].forEach(a => {
+        if (!el.hasAttribute(a)) return;
+        const store = 'i18n_' + a.replace('-', '_');
+        if (el.dataset[store] === undefined) el.dataset[store] = el.getAttribute(a);
+        el.setAttribute(a, t(el.dataset[store]));
+      });
+    });
+    document.documentElement.lang = coachLang === 'gr' ? 'el' : 'en';
+  }
+
+  // Status lines written by the sync code in English get translated as they change.
+  [syncStatus, authStatus].forEach(el => {
+    new MutationObserver(() => {
+      if (coachLang !== 'gr') return;
+      const cur = el.textContent;
+      const tr = t(cur);
+      if (tr !== cur) el.textContent = tr;
+    }).observe(el, { childList: true, characterData: true, subtree: true });
+  });
+
+  function setLanguage(lang) {
+    if (lang !== 'en' && lang !== 'gr') return;
+    coachLangSelect.value = lang;
+    coachLangSelect.dispatchEvent(new Event('change')); // updates coachLang + saved setting
+    applyStaticI18n();
+    if (!friendMode) updateAuthUI();
+    renderCalendar();
+    syncSettingsUI();
+    renderFriendList();
+    if ($('planModal').classList.contains('show')) updatePlanPreview();
+  }
+  document.getElementById('langSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-lang]');
+    if (b) setLanguage(b.dataset.lang);
+  });
+
+
+  // =====================================================================
   //  UI layer: modals, toasts, dashboard tiles, chart theming, shortcuts
   // =====================================================================
   const $ = (id) => document.getElementById(id);
   const heroEl = $('hero');
   const friendBannerEl = $('friendBanner');
   const accountChipEl = $('accountChip');
-  const TYPE_VARS = { Rest: '--t-rest', Easy: '--t-easy', Tempo: '--t-tempo', Intervals: '--t-intervals', Long: '--t-long', Race: '--t-race' };
+  const TYPE_VARS = { Rest: '--t-rest', Easy: '--t-easy', Tempo: '--t-tempo', Intervals: '--t-intervals', Long: '--t-long', Race: '--t-race', Strength: '--t-strength', Cross: '--t-cross' };
 
   // ---------- small helpers ----------
   function cssVar(name) { return getComputedStyle(document.body).getPropertyValue(name).trim(); }
@@ -2704,13 +3609,13 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
   }
   function parseKey(key) { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); }
-  function niceDate(key, opts) { return parseKey(key).toLocaleDateString('en-GB', opts || { weekday: 'short', day: 'numeric', month: 'short' }); }
+  function niceDate(key, opts) { return parseKey(key).toLocaleDateString(locale(), opts || { weekday: 'short', day: 'numeric', month: 'short' }); }
   function relDay(key) {
     const today = parseKey(formatDateKey(new Date()));
     const diff = Math.round((parseKey(key) - today) / 86400000);
-    if (diff === 0) return 'Today';
-    if (diff === 1) return 'Tomorrow';
-    if (diff > 1 && diff < 7) return parseKey(key).toLocaleDateString('en-GB', { weekday: 'long' });
+    if (diff === 0) return t('Today');
+    if (diff === 1) return t('Tomorrow');
+    if (diff > 1 && diff < 7) return parseKey(key).toLocaleDateString(locale(), { weekday: 'long' });
     return niceDate(key);
   }
   const PACE_RE = /^\s*\d{1,2}:\d{2}\s*([–-]\s*\d{1,2}:\d{2}\s*)?$/;
@@ -2719,7 +3624,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
   function toast(msg, kind) {
     const wrap = $('toasts');
     if (!wrap) return;
-    const text = String(msg);
+    const text = t(String(msg));
     if (!kind) kind = /error|could not|failed|unexpected/i.test(text) ? 'error' : 'info';
     const el = document.createElement('div');
     el.className = 'toast ' + kind;
@@ -2753,7 +3658,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
   $('openFriendsBtn').addEventListener('click', () => openDialog('friendsModal'));
   $('openSettingsBtn').addEventListener('click', () => { syncSettingsUI(); openDialog('settingsModal'); });
   accountChipEl.addEventListener('click', () => openDialog('accountModal'));
-  logoutBtn.addEventListener('click', () => { closeDialog($('accountModal')); toast('Logged out'); });
+  logoutBtn.addEventListener('click', () => { closeDialog($('accountModal')); toast(t('Logged out')); });
 
   // ---------- auth chrome ----------
   function updateAuthUI() {
@@ -2767,15 +3672,19 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       $('accountLabel').textContent = email.split('@')[0];
       $('accountEmail').textContent = email;
     } else {
-      $('shareCodeValue').textContent = 'Log in to get a code';
+      $('shareCodeValue').textContent = t('Log in to get a code');
     }
+    rememberUser();
+    myKudos.ts = 0; myKudos.byDate = {}; myKudos.missing = false;
+    lbCache = null;
+    syncFeatureSettings();
   }
 
   // Mirror the share code (set by the sync layer) into the Friends dialog.
   new MutationObserver(() => {
-    const t = shareCodeEl.textContent || '';
-    if (t.startsWith('Share code: ')) $('shareCodeValue').textContent = t.slice('Share code: '.length);
-    else if (t) $('shareCodeValue').textContent = t;
+    const txt = shareCodeEl.textContent || '';
+    if (txt.startsWith('Share code: ')) $('shareCodeValue').textContent = txt.slice('Share code: '.length);
+    else if (txt) $('shareCodeValue').textContent = t(txt);
   }).observe(shareCodeEl, { childList: true, characterData: true, subtree: true });
 
   $('copyShareCodeBtn').addEventListener('click', async () => {
@@ -2826,8 +3735,8 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       if (!dist || !pace) return '';
       return `${label} ≈ ${formatDuration(dist * pace)}`;
     };
-    $('plannedDuration').textContent = fmt(plannedDistanceEl, plannedPaceEl, 'Planned time');
-    $('actualDuration').textContent = fmt(actualDistanceEl, actualPaceEl, 'Total time');
+    $('plannedDuration').textContent = fmt(plannedDistanceEl, plannedPaceEl, t('Planned time'));
+    $('actualDuration').textContent = fmt(actualDistanceEl, actualPaceEl, t('Total time'));
     actualPaceEl.classList.toggle('invalid', !!actualPaceEl.value && !PACE_RE.test(actualPaceEl.value));
   }
   [plannedDistanceEl, plannedPaceEl, actualDistanceEl, actualPaceEl].forEach(el => el.addEventListener('input', updateDurations));
@@ -2846,17 +3755,19 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
   function syncModalControls() {
     const runs = getStorage();
     const existing = runs[selectedDateKey];
-    $('runModalTitle').textContent = existing ? 'Edit run' : 'Add run';
+    $('runModalTitle').textContent = existing ? t('Edit workout') : t('Add workout');
     modalDateEl.textContent = niceDate(selectedDateKey, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     actualPaceEl.classList.remove('invalid');
     syncTypePicker();
     syncScales();
     updateDurations();
+    syncExtraFields();
   }
 
   // Validate before the save handler runs (capture phase on an ancestor fires first).
   modalBackdrop.addEventListener('click', (e) => {
     if (e.target.closest('#saveBtn')) {
+      prepareSave();
       if (actualPaceEl.value && !PACE_RE.test(actualPaceEl.value)) {
         e.stopPropagation();
         actualPaceEl.classList.add('invalid');
@@ -2879,7 +3790,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     }
     if (e.target.closest('#deleteBtn')) {
       const r = getStorage()[selectedDateKey];
-      if (r && r.actualDistance && !window.confirm('This day has a logged run. Clear it anyway?')) {
+      if (r && isDone(r) && !window.confirm(t('This day has a logged workout. Clear it anyway?'))) {
         e.stopPropagation();
       }
     }
@@ -2893,20 +3804,20 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     const plan = TRAINING_PLANS[planSelect.value];
     const s = planStartDateInput.value, r = planRaceDateInput.value;
     if (!plan) return;
-    if (!s || !r) { el.textContent = 'Pick a start date and your race date to see the plan outline.'; return; }
+    if (!s || !r) { el.textContent = t('Pick a start date and your race date to see the plan outline.'); return; }
     const start = parseKey(s), race = parseKey(r);
-    if (race < start) { el.textContent = '⚠ Race date must be after the start date.'; return; }
+    if (race < start) { el.textContent = '⚠ ' + t('Race date must be after the start date.'); return; }
 
     const fitness = readFitnessInputs();
     const days = parseInt(planDaysPerWeekSelect.value, 10) || 4;
     const built = buildPlanDays(plan, start, race, days, fitness.paces || null);
 
     const head = document.createElement('div');
-    const parts = [`${plan.name}: ${built.totalWeeks} week${built.totalWeeks === 1 ? '' : 's'}`];
-    if (built.taperWeeks) parts.push(`${built.taperWeeks}-week taper`);
-    if (built.recoveryCount) parts.push(`${built.recoveryCount} recovery week${built.recoveryCount === 1 ? '' : 's'}`);
-    parts.push(`${days} runs/week`);
-    if (built.peakLong) parts.push(`longest run ${built.peakLong} km`);
+    const parts = [`${t(plan.name)}: ` + tf(built.totalWeeks === 1 ? '{n} week' : '{n} weeks', { n: built.totalWeeks })];
+    if (built.taperWeeks) parts.push(tf('{n}-week taper', { n: built.taperWeeks }));
+    if (built.recoveryCount) parts.push(tf(built.recoveryCount === 1 ? '{n} recovery week' : '{n} recovery weeks', { n: built.recoveryCount }));
+    parts.push(tf('{n} runs/week', { n: days }));
+    if (built.peakLong) parts.push(tf('longest run {km} km', { km: built.peakLong }));
     head.textContent = parts.join(' · ') + '.';
     el.appendChild(head);
 
@@ -2916,25 +3827,25 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       const P = fitness.paces;
       const grid = document.createElement('div'); grid.className = 'paces';
       const add = (label, val) => { const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = val; d.append(label + ': ', b); grid.appendChild(d); };
-      add('Easy', P.easy + '/km');
-      add('Long', P.long + '/km');
-      add('Tempo', P.tempo + '/km');
-      add('Intervals', P.intervals + '/km');
+      add(t('Easy'), P.easy + '/km');
+      add(t('Long'), P.long + '/km');
+      add(t('Tempo'), P.tempo + '/km');
+      add(t('Intervals'), P.intervals + '/km');
       if (plan.raceDistance) {
-        const t = P.predict(plan.raceDistance);
-        add('Race goal', `${formatDuration(t)} (${paceText(t / plan.raceDistance)}/km)`);
+        const goal = P.predict(plan.raceDistance);
+        add(t('Race goal'), `${formatDuration(goal)} (${paceText(goal / plan.raceDistance)}/km)`);
       }
       el.appendChild(grid);
     } else {
       const hint = document.createElement('div'); hint.className = 'hint'; hint.style.marginTop = '.4rem';
-      hint.textContent = 'Tip: add a recent race time above to get paces that fit you.';
+      hint.textContent = t('Tip: add a recent race time above to get paces that fit you.');
       el.appendChild(hint);
     }
 
     const min = MIN_WEEKS[planSelect.value] || 0;
     if (built.totalWeeks < min) {
       const w = document.createElement('span'); w.className = 'warn';
-      w.textContent = `⚠ That's a short build for this distance; ${min}+ weeks is safer. The plan caps weekly increases, so you may not reach the full peak distance.`;
+      w.textContent = '⚠ ' + tf("That's a short build for this distance; {min}+ weeks is safer. The plan caps weekly increases, so you may not reach the full peak distance.", { min });
       el.appendChild(w);
     }
   }
@@ -2945,7 +3856,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     closeDialog($('planModal'));
     currentMonth = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
     renderCalendar();
-    toast(`Plan applied — ${count} day${count === 1 ? '' : 's'} added to your calendar`, 'success');
+    toast(tf(count === 1 ? 'Plan applied: {n} day added to your calendar' : 'Plan applied: {n} days added to your calendar', { n: count }), 'success');
   }
 
   // ---------- settings ----------
@@ -2956,6 +3867,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     $('coachLangSeg').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.lang === coachLangSelect.value));
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f6fb' : '#0a0f1c');
+    syncFeatureSettings();
   }
   $('themeSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-theme]');
@@ -2975,9 +3887,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
   $('coachLangSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-lang]');
     if (!b) return;
-    coachLangSelect.value = b.dataset.lang;
-    coachLangSelect.dispatchEvent(new Event('change'));
-    syncSettingsUI();
+    setLanguage(b.dataset.lang);
   });
 
   $('backupBtn').addEventListener('click', () => {
@@ -2990,7 +3900,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     a.download = `RunCalendar-backup-${formatDateKey(new Date())}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
-    toast(`Backup downloaded (${Object.keys(data).length} days)`, 'success');
+    toast(tf('Backup downloaded ({n} days)', { n: Object.keys(data).length }), 'success');
   });
 
   // ---------- chart theme ----------
@@ -3015,7 +3925,8 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       const isEmpty = !window.Chart || box.style.display === 'none';
       if (empty) {
         empty.classList.toggle('hidden', !isEmpty);
-        if (!window.Chart) empty.textContent = 'Charts could not load. Check your connection and refresh.';
+        if (!window.Chart) empty.textContent = t('Charts could not load. Check your connection and refresh.');
+        else if (isEmpty) empty.textContent = t(empty.dataset.msg || (empty.dataset.msg = empty.textContent));
       }
       box.classList.toggle('hidden', isEmpty);
     });
@@ -3041,8 +3952,8 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       // the time is your average pace over that distance.
       DISTS.forEach(([name, D]) => {
         if (d >= D * 0.98 && d <= D * 1.15) {
-          const t = pace * D;
-          if (!rec.best[name] || t < rec.best[name].t) rec.best[name] = { t, key: k };
+          const secs = pace * D;
+          if (!rec.best[name] || secs < rec.best[name].t) rec.best[name] = { t: secs, key: k };
         }
       });
     });
@@ -3064,9 +3975,9 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     const rec = computeRecords(runs);
     const row = (label, value, key, prefix) => {
       const div = document.createElement('div'); div.className = 'stat-line pr-row';
-      const a = document.createElement('span'); a.textContent = label;
+      const a = document.createElement('span'); a.textContent = t(label);
       const b = document.createElement('span'); b.textContent = value;
-      if (key) { const w = document.createElement('span'); w.className = 'when'; w.textContent = (prefix || '') + niceDate(key, { day: 'numeric', month: 'short', year: '2-digit' }); b.appendChild(w); }
+      if (key) { const w = document.createElement('span'); w.className = 'when'; w.textContent = (prefix ? t(prefix) + ' ' : '') + niceDate(key, { day: 'numeric', month: 'short', year: '2-digit' }); b.appendChild(w); }
       div.append(a, b); list.appendChild(div);
     };
     rec.order.forEach(name => {
@@ -3074,20 +3985,20 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       row(name, v ? formatDuration(v.t) : '—', v && v.key);
     });
     row('Longest run', rec.longest ? `${rec.longest.dist.toFixed(1)} km` : '—', rec.longest && rec.longest.key);
-    row('Biggest week', rec.bigWeek ? `${rec.bigWeek.km.toFixed(1)} km` : '—', rec.bigWeek && rec.bigWeek.key, 'week of ');
+    row('Biggest week', rec.bigWeek ? `${rec.bigWeek.km.toFixed(1)} km` : '—', rec.bigWeek && rec.bigWeek.key, 'week of');
   }
 
   function announceRecords(before, after, key) {
     const msgs = [];
     after.order.forEach(name => {
       const a = after.best[name], b = before.best[name];
-      if (a && a.key === key && (!b || a.t < b.t - 0.5)) msgs.push(`${name} ${formatDuration(a.t)}`);
+      if (a && a.key === key && (!b || a.t < b.t - 0.5)) msgs.push(`${t(name)} ${formatDuration(a.t)}`);
     });
     if (before.longest && after.longest && after.longest.key === key && after.longest.dist > before.longest.dist) {
-      msgs.push(`longest run ${after.longest.dist.toFixed(1)} km`);
+      msgs.push(tf('longest run {km} km', { km: after.longest.dist.toFixed(1) }));
     }
-    if (msgs.length) toast(`🎉 New personal record! ${msgs.join(' · ')}`, 'success');
-    else toast('Run saved', 'success');
+    if (msgs.length) toast(`🎉 ${t('New personal record!')} ${msgs.join(' · ')}`, 'success');
+    else toast(t('Saved'), 'success');
   }
 
   // ---------- dashboard tiles ----------
@@ -3098,14 +4009,14 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     // Drop the 'Coach:' / 'Analysis:' prefixes – the card titles already say it.
     coachAdviceEl.textContent = coachAdviceEl.textContent.replace(/^(Coach|Προπονητής):\s*/, '');
     runningAnalysisEl.textContent = runningAnalysisEl.textContent.replace(/^(Analysis|Ανάλυση):\s*/, '');
-    $('statsRunsLabel').textContent = statsRuns.textContent === '1' ? 'run' : 'runs';
 
     // This week progress
     const done = parseFloat(statsDoneKm.textContent) || 0;
     const planned = parseFloat(statsPlannedKm.textContent) || 0;
     const pct = planned > 0 ? Math.min(100, Math.round(done / planned * 100)) : (done > 0 ? 100 : 0);
     $('weekProgress').style.width = pct + '%';
-    $('weekPct').textContent = planned > 0 ? `${pct}% of plan` : 'no plan this week';
+    const nRuns = parseInt(statsRuns.textContent, 10) || 0;
+    $('weekMeta').textContent = tf(nRuns === 1 ? '{n} run logged' : '{n} runs logged', { n: nRuns }) + ' · ' + (planned > 0 ? tf('{p}% of plan', { p: pct }) : t('no plan this week'));
 
     // Last 4 weeks
     const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 27);
@@ -3114,21 +4025,22 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     keys.forEach(k => { if (k >= cutoffKey && k <= todayKey && runs[k] && runs[k].actualDistance) km28 += Number(runs[k].actualDistance) || 0; });
     $('monthKmMeta').innerHTML = '';
     const b = document.createElement('b'); b.textContent = `${km28.toFixed(1)} km`;
-    $('monthKmMeta').append('Last 4 weeks: ', b);
+    $('monthKmMeta').append(t('Last 4 weeks:') + ' ', b);
 
     // Next run
-    const nextKey = keys.find(k => k >= todayKey && runs[k] && runs[k].type && runs[k].type !== 'Rest' && !runs[k].actualDistance);
+    const nextKey = keys.find(k => k >= todayKey && runs[k] && runs[k].type && runs[k].type !== 'Rest' && !isDone(runs[k]));
     const logBtn = $('nextRunLogBtn');
     if (nextKey) {
       const r = runs[nextKey];
-      $('nextRunTitle').textContent = `${r.type}${r.plannedDistance ? ' · ' + Number(r.plannedDistance).toFixed(1) + ' km' : ''}`;
-      $('nextRunMeta').textContent = r.plannedPace ? `Target ${r.plannedPace}${PACE_RE.test(r.plannedPace) ? ' min/km' : ''}` : (r.notes ? r.notes.slice(0, 60) : 'No target pace');
+      $('nextRunTitle').textContent = `${typeLabel(r.type)}${r.plannedDistance ? ' · ' + Number(r.plannedDistance).toFixed(1) + ' km' : (r.duration ? ' · ' + Math.round(r.duration) + ' min' : '')}`;
+      const wxw = wxFor(nextKey) ? wxWarning(nextKey) : '';
+      $('nextRunMeta').textContent = (r.plannedPace ? `${t('Target')} ${r.plannedPace}${PACE_RE.test(r.plannedPace) ? ' min/km' : ''}` : (r.notes ? r.notes.slice(0, 60) : t('No target pace'))) + (wxw ? ' · ' + wxw : '');
       $('nextRunWhen').textContent = relDay(nextKey);
       logBtn.dataset.key = nextKey;
       logBtn.classList.toggle('hidden', friendMode || nextKey !== todayKey);
     } else {
       $('nextRunTitle').textContent = '—';
-      $('nextRunMeta').textContent = friendMode ? 'Nothing planned' : 'Nothing planned. Apply a plan or tap a day.';
+      $('nextRunMeta').textContent = friendMode ? t('Nothing planned') : t('Nothing planned. Apply a plan or tap a day.');
       $('nextRunWhen').textContent = '';
       logBtn.classList.add('hidden');
     }
@@ -3138,7 +4050,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     if (raceKey) {
       const race = runs[raceKey];
       const days = Math.round((parseKey(raceKey) - parseKey(todayKey)) / 86400000);
-      $('raceCountdown').textContent = days === 0 ? 'Race day! 🏁' : `${days} day${days === 1 ? '' : 's'}`;
+      $('raceCountdown').textContent = days === 0 ? t('Race day! 🏁') : tf(days === 1 ? '{n} day' : '{n} days', { n: days });
       const raceDist = Number(race.plannedDistance) || 0;
       $('raceMeta').textContent = `${niceDate(raceKey, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}${raceDist ? ' · ' + raceDist + ' km' : ''}`;
       let best = null;
@@ -3150,8 +4062,8 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
           if (k < fromKey || k > todayKey || !r || !r.actualDistance || r.actualDistance < 3) return;
           const pace = parsePaceAvg(r.actualPace);
           if (!pace) return;
-          const t = pace * r.actualDistance;
-          const predicted = t * Math.pow(raceDist / r.actualDistance, 1.06);
+          const secs = pace * r.actualDistance;
+          const predicted = secs * Math.pow(raceDist / r.actualDistance, 1.06);
           if (!best || predicted < best.t) best = { t: predicted, from: r.actualDistance };
         });
       }
@@ -3159,15 +4071,15 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       predEl.textContent = '';
       if (best) {
         const bb = document.createElement('b'); bb.textContent = formatDuration(best.t);
-        predEl.append('Predicted: ', bb, ` (${formatDuration(best.t / raceDist)}/km)`);
-        predEl.title = `Riegel formula from your best recent run (${best.from.toFixed(1)} km). Longer recent runs give better predictions.`;
+        predEl.append(t('Predicted:') + ' ', bb, ` (${formatDuration(best.t / raceDist)}/km)`);
+        predEl.title = tf('Riegel formula from your best recent run ({km} km). Longer recent runs give better predictions.', { km: best.from.toFixed(1) });
       } else if (raceDist) {
-        predEl.textContent = 'Log runs with pace to get a finish-time prediction';
+        predEl.textContent = t('Log runs with pace to get a finish-time prediction');
       }
     } else {
       $('raceCountdown').textContent = '—';
-      $('raceMeta').textContent = 'No race planned';
-      $('racePrediction').textContent = friendMode ? '' : 'Set one in Training plan';
+      $('raceMeta').textContent = t('No race planned');
+      $('racePrediction').textContent = friendMode ? '' : t('Set one in Training plan');
     }
 
     // Month summary (visible month)
@@ -3183,7 +4095,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     const ms = $('monthSummary');
     ms.innerHTML = '';
     const item = (val, label) => { const s = document.createElement('span'); const bb = document.createElement('b'); bb.textContent = val; s.append(bb, ' ' + label); return s; };
-    ms.append(item(`${mDone.toFixed(1)} km`, 'done'), item(String(mRuns), mRuns === 1 ? 'run logged' : 'runs logged'), item(`${mPlan.toFixed(0)} km`, 'planned'));
+    ms.append(item(`${mDone.toFixed(1)} km`, t('done')), item(String(mRuns), mRuns === 1 ? t('run logged') : t('runs logged')), item(`${mPlan.toFixed(0)} km`, t('planned')));
 
     // Recovery (last 7 days)
     const rec = $('recoveryList');
@@ -3200,12 +4112,12 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     const aS = avg(sleeps), aF = avg(fatigues);
     const line = (label, value) => { const div = document.createElement('div'); div.className = 'stat-line'; const a1 = document.createElement('span'); a1.textContent = label; const a2 = document.createElement('span'); a2.textContent = value; div.append(a1, a2); rec.appendChild(div); };
     if (aS == null && aF == null) {
-      const p = document.createElement('div'); p.className = 'muted'; p.textContent = 'Rate sleep and fatigue when you log runs to see how recovered you are.'; rec.appendChild(p);
+      const p = document.createElement('div'); p.className = 'muted'; p.textContent = t('Rate sleep and fatigue when you log runs to see how recovered you are.'); rec.appendChild(p);
     } else {
-      if (aS != null) line('Avg sleep', `${aS.toFixed(1)} / 10`);
-      if (aF != null) line('Avg fatigue', `${aF.toFixed(1)} / 10`);
+      if (aS != null) line(t('Avg sleep'), `${aS.toFixed(1)} / 10`);
+      if (aF != null) line(t('Avg fatigue'), `${aF.toFixed(1)} / 10`);
       const score = aS != null && aF != null ? (aS + (11 - aF)) / 2 : (aS != null ? aS : 11 - aF);
-      line('Readiness', score >= 7 ? '🟢 Good to train' : score >= 5 ? '🟡 Take it steady' : '🔴 Prioritise rest');
+      line(t('Readiness'), score >= 7 ? '🟢 ' + t('Good to train') : score >= 5 ? '🟡 ' + t('Take it steady') : '🔴 ' + t('Prioritise rest'));
     }
 
     // Shoes with wear bars
@@ -3215,13 +4127,13 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     keys.forEach(k => { const r = runs[k]; if (r && r.shoe && r.actualDistance) { const n = String(r.shoe).trim(); if (n) totals[n] = (totals[n] || 0) + (Number(r.actualDistance) || 0); } });
     const entries = Object.entries(totals).sort((a, b2) => b2[1] - a[1]);
     if (!entries.length) {
-      const p = document.createElement('div'); p.className = 'muted'; p.textContent = 'Add the shoe you wore when logging a run to track its mileage.'; shoeList.appendChild(p);
+      const p = document.createElement('div'); p.className = 'muted'; p.textContent = t('Add the shoe you wore when logging a run to track its mileage.'); shoeList.appendChild(p);
     }
     entries.forEach(([name, km]) => {
       const it = document.createElement('div'); it.className = 'shoe-item';
       const top = document.createElement('div'); top.className = 'shoe-top';
       const nb = document.createElement('b'); nb.textContent = name;
-      const ks = document.createElement('span'); ks.textContent = `${km.toFixed(0)} / 800 km${km >= 800 ? ' · replace' : km >= 600 ? ' · getting worn' : ''}`;
+      const ks = document.createElement('span'); ks.textContent = `${km.toFixed(0)} / 800 km${km >= 800 ? ' · ' + t('replace') : km >= 600 ? ' · ' + t('getting worn') : ''}`;
       top.append(nb, ks);
       const bar = document.createElement('div'); bar.className = 'shoe-bar';
       const fill = document.createElement('span');
@@ -3233,6 +4145,9 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     });
 
     renderRecords(runs);
+    renderLoad(runs);
+    renderGoals(runs);
+    renderLeaderboard();
     syncChartEmptyStates();
   }
 
@@ -3240,8 +4155,8 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
 
   // ---------- navigation: Today, keyboard, swipe ----------
   function goToToday() {
-    const t = new Date();
-    currentMonth = new Date(t.getFullYear(), t.getMonth(), 1);
+    const now = new Date();
+    currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     renderCalendar();
   }
   $('todayBtn').addEventListener('click', goToToday);
@@ -3257,17 +4172,1114 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
   });
 
   let touchX = null, touchY = null;
-  calendarEl.addEventListener('touchstart', (e) => { const t = e.touches[0]; touchX = t.clientX; touchY = t.clientY; }, { passive: true });
+  calendarEl.addEventListener('touchstart', (e) => { const tc = e.touches[0]; touchX = tc.clientX; touchY = tc.clientY; }, { passive: true });
   calendarEl.addEventListener('touchend', (e) => {
     if (touchX == null) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - touchX, dy = t.clientY - touchY;
+    const tc = e.changedTouches[0];
+    const dx = tc.clientX - touchX, dy = tc.clientY - touchY;
     touchX = touchY = null;
     if (Math.abs(dx) > 60 && Math.abs(dy) < 45) (dx < 0 ? nextMonthBtn : prevMonthBtn).click();
   }, { passive: true });
 
+
+
+  // =====================================================================
+  //  Feature pack: cross-training, HR, pain, move/drag, watch import,
+  //  training load, goals & badges, weather, history, year in review,
+  //  friends leaderboard + kudos, offline.
+  // =====================================================================
+  const CROSS_TYPES = new Set(['Strength', 'Cross']);
+  const isCrossType = (type) => CROSS_TYPES.has(type);
+  const durationEl = $('durationMin');
+  const avgHREl = $('avgHR');
+  const painAreaEl = $('painArea');
+  const painLevelEl = $('painLevel');
+
+  // ---------- per-user settings (kept on this device) ----------
+  function settingsKey() { return 'runCalendarSettings_' + (currentUser ? currentUser.id : 'guest'); }
+  function getSettings() { try { return JSON.parse(localStorage.getItem(settingsKey())) || {}; } catch (e) { return {}; } }
+  function setSetting(k, v) {
+    const s = getSettings();
+    if (v === null || v === undefined || v === '' || (typeof v === 'number' && !isFinite(v))) delete s[k]; else s[k] = v;
+    try { localStorage.setItem(settingsKey(), JSON.stringify(s)); } catch (e) {}
+  }
+
+  // ---------- run helpers ----------
+  function isDone(r) {
+    if (!r) return false;
+    if (Number(r.actualDistance) > 0) return true;
+    return isCrossType(r.type) && Number(r.duration) > 0;
+  }
+  // Minutes of activity (logged duration, else distance × pace, else ~6 min/km).
+  function runMinutes(r) {
+    if (!r) return 0;
+    if (Number(r.duration) > 0) return Number(r.duration);
+    const d = Number(r.actualDistance) || 0;
+    if (!d) return 0;
+    const p = parsePaceAvg(r.actualPace);
+    return d * (p ? p / 60 : 6);
+  }
+  const DEFAULT_RPE = { Easy: 4, Long: 5, Tempo: 7, Intervals: 8, Race: 9, Strength: 5, Cross: 4, Rest: 2 };
+  function sessionLoad(r) {
+    if (!isDone(r)) return 0;
+    const rpe = Number(r.rpe) || DEFAULT_RPE[r.type] || 5;
+    return runMinutes(r) * rpe;
+  }
+
+  function extraRunFields() {
+    const dur = parseFloat(durationEl.value);
+    const hr = parseInt(avgHREl.value, 10);
+    const area = painAreaEl.value;
+    const lvl = parseInt(painLevelEl.value, 10);
+    return {
+      duration: dur > 0 ? Math.round(dur * 10) / 10 : null,
+      avgHR: hr >= 30 && hr <= 230 ? hr : null,
+      painArea: area || null,
+      painLevel: area && lvl >= 1 && lvl <= 10 ? lvl : null
+    };
+  }
+
+  // ---------- run editor: new fields ----------
+  function updateCrossMode() {
+    const modal = modalBackdrop.querySelector('.modal');
+    modal.classList.toggle('is-cross', isCrossType(runTypeEl.value));
+  }
+  typePickerEl.addEventListener('click', () => { updateCrossMode(); updateHRHint(); });
+  workoutTemplateEl.addEventListener('change', () => {
+    const tpl = WORKOUT_TEMPLATES[workoutTemplateEl.value];
+    if (!tpl) return;
+    if (isCrossType(tpl.type)) runTypeEl.value = tpl.type;
+    if (tpl.duration && !durationEl.value) durationEl.value = tpl.duration;
+    syncTypePicker();
+    updateCrossMode();
+  });
+
+  function updatePainField() { $('painLevelField').classList.toggle('hidden', !painAreaEl.value); if (!painAreaEl.value) { painLevelEl.value = ''; syncScales(); } }
+  painAreaEl.addEventListener('change', updatePainField);
+
+  function hrZone(hr, max) {
+    if (!hr || !max) return null;
+    const pct = hr / max;
+    const z = pct < 0.6 ? 1 : pct < 0.7 ? 2 : pct < 0.8 ? 3 : pct < 0.9 ? 4 : 5;
+    return { z, pct: Math.round(pct * 100) };
+  }
+  const ZONE_NAMES = { 1: 'very easy', 2: 'easy', 3: 'moderate', 4: 'threshold', 5: 'maximum' };
+  function updateHRHint() {
+    const el = $('hrZoneHint');
+    const hr = parseInt(avgHREl.value, 10);
+    if (!hr) { el.textContent = ''; return; }
+    const max = Number(getSettings().maxHR) || 0;
+    if (!max) { el.textContent = t('Set your max heart rate in Settings to see training zones.'); return; }
+    const z = hrZone(hr, max);
+    let txt = tf('Zone {z} · {name} ({pct}% of max)', { z: z.z, name: t(ZONE_NAMES[z.z]), pct: z.pct });
+    if ((runTypeEl.value === 'Easy' || runTypeEl.value === 'Long') && z.z >= 3) txt += ' · ' + t('harder than easy, slow down to stay in Zone 2');
+    el.textContent = txt;
+  }
+  avgHREl.addEventListener('input', updateHRHint);
+
+  // Fill the new fields when the editor opens (called from syncModalControls).
+  function syncExtraFields() {
+    const r = getStorage()[selectedDateKey] || {};
+    durationEl.value = r.duration ?? '';
+    avgHREl.value = r.avgHR ?? '';
+    painAreaEl.value = r.painArea || '';
+    painLevelEl.value = r.painLevel ?? '';
+    updatePainField();
+    syncScales();
+    updateCrossMode();
+    updateHRHint();
+
+    // Move
+    const exists = !!getStorage()[selectedDateKey];
+    $('moveField').classList.toggle('hidden', !exists || friendMode);
+    $('moveDate').value = selectedDateKey;
+
+    // Kudos on my own runs
+    const kl = $('kudosLine');
+    const k = myKudos.byDate[selectedDateKey];
+    if (k && k.length) {
+      const names = [...new Set(k.map(x => x.from_name || t('a friend')))];
+      kl.textContent = `👏 ${k.length} · ${names.join(', ')}`;
+      kl.classList.remove('hidden');
+    } else kl.classList.add('hidden');
+  }
+
+  // Before save: tidy fields for cross-training, auto-fill pace from duration.
+  function prepareSave() {
+    if (isCrossType(runTypeEl.value)) {
+      [plannedDistanceEl, plannedPaceEl, actualDistanceEl, actualPaceEl, shoeEl].forEach(el => { el.value = ''; });
+      return;
+    }
+    const d = parseFloat(actualDistanceEl.value);
+    const mins = parseFloat(durationEl.value);
+    if (d > 0 && mins > 0 && !actualPaceEl.value) actualPaceEl.value = paceText((mins * 60) / d);
+  }
+
+  // ---------- move & drag ----------
+  async function moveRun(from, to) {
+    if (!from || !to || from === to || friendMode) return false;
+    const runs = getStorage();
+    const a = runs[from];
+    if (!a) return false;
+    const b = runs[to];
+    if (b && isDone(b) && !window.confirm(t('There is a logged workout on that day. Swap the two days?'))) return false;
+    runs[to] = a;
+    if (b) runs[from] = b; else delete runs[from];
+    setStorage(runs);
+    renderCalendar();
+    toast(tf('Moved to {d}', { d: niceDate(to) }), 'success');
+    if (currentUser) {
+      await saveRunToSupabase(currentUser.id, to, a);
+      if (b) await saveRunToSupabase(currentUser.id, from, b);
+      else await deleteRunFromSupabase(currentUser.id, from);
+    }
+    return true;
+  }
+  $('moveBtn').addEventListener('click', async () => {
+    const to = $('moveDate').value;
+    const from = selectedDateKey;
+    if (!to) { toast(t('Pick a date to move to.')); return; }
+    if (to === from) { toast(t('Pick a different day.')); return; }
+    closeModal();
+    await moveRun(from, to);
+  });
+
+  let dragKey = null;
+  function attachDrag(cell, key, run) {
+    if (run && !friendMode && currentUser) {
+      cell.draggable = true;
+      cell.addEventListener('dragstart', (e) => { dragKey = key; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', key); } catch (err) {} });
+      cell.addEventListener('dragend', () => { dragKey = null; document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over')); });
+    }
+    cell.addEventListener('dragover', (e) => { if (dragKey && dragKey !== key) { e.preventDefault(); cell.classList.add('drag-over'); } });
+    cell.addEventListener('dragleave', () => cell.classList.remove('drag-over'));
+    cell.addEventListener('drop', (e) => {
+      e.preventDefault();
+      cell.classList.remove('drag-over');
+      const from = dragKey;
+      dragKey = null;
+      if (from && from !== key) moveRun(from, key);
+    });
+  }
+
+  // ---------- watch file import (GPX / TCX / FIT) ----------
+  function haversine(a, b) {
+    const R = 6371000, toRad = (x) => x * Math.PI / 180;
+    const dLat = toRad(b[0] - a[0]), dLon = toRad(b[1] - a[1]);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  const byTag = (el, name) => Array.from(el.getElementsByTagNameNS('*', name));
+  function parseXml(text) {
+    const doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) throw new Error('xml');
+    return doc;
+  }
+  function parseGPX(text) {
+    const doc = parseXml(text);
+    const pts = byTag(doc, 'trkpt').concat(byTag(doc, 'rtept'));
+    if (pts.length < 2) throw new Error('no points');
+    let dist = 0, moving = 0, prev = null;
+    const hrs = [];
+    let first = null, last = null;
+    pts.forEach(p => {
+      const lat = parseFloat(p.getAttribute('lat')), lon = parseFloat(p.getAttribute('lon'));
+      if (!isFinite(lat) || !isFinite(lon)) return;
+      const tEl = byTag(p, 'time')[0];
+      const time = tEl ? Date.parse(tEl.textContent.trim()) : NaN;
+      const hrEl = byTag(p, 'hr')[0];
+      if (hrEl) { const h = parseFloat(hrEl.textContent); if (h > 0) hrs.push(h); }
+      const cur = { ll: [lat, lon], time };
+      if (prev) {
+        const dd = haversine(prev.ll, cur.ll);
+        dist += dd;
+        const dt = (cur.time - prev.time) / 1000;
+        if (dt > 0 && dd / dt >= 0.5 && dt < 300) moving += dt; // count only moving time
+      }
+      if (!isNaN(time)) { if (first == null) first = time; last = time; }
+      prev = cur;
+    });
+    const elapsed = first != null && last != null ? (last - first) / 1000 : null;
+    return { km: dist / 1000, sec: moving > 0 ? moving : elapsed, hr: hrs.length ? hrs.reduce((a, b) => a + b, 0) / hrs.length : null, start: first != null ? new Date(first) : null };
+  }
+  function parseTCX(text) {
+    const doc = parseXml(text);
+    const laps = byTag(doc, 'Lap');
+    if (!laps.length) throw new Error('no laps');
+    let m = 0, sec = 0, hrSum = 0, hrSec = 0, start = null;
+    laps.forEach((lap, i) => {
+      const num = (name) => { const el = lap.getElementsByTagNameNS('*', name)[0]; return el ? parseFloat(el.textContent) : NaN; };
+      const d = num('DistanceMeters'), tt = num('TotalTimeSeconds');
+      if (d > 0) m += d;
+      if (tt > 0) sec += tt;
+      const ahr = lap.getElementsByTagNameNS('*', 'AverageHeartRateBpm')[0];
+      if (ahr && tt > 0) { const v = parseFloat(byTag(ahr, 'Value')[0]?.textContent); if (v > 0) { hrSum += v * tt; hrSec += tt; } }
+      if (i === 0) { const st = Date.parse(lap.getAttribute('StartTime') || ''); if (!isNaN(st)) start = new Date(st); }
+    });
+    if (!start) { const id = byTag(doc, 'Id')[0]; const st = id ? Date.parse(id.textContent.trim()) : NaN; if (!isNaN(st)) start = new Date(st); }
+    return { km: m / 1000, sec: sec || null, hr: hrSec ? hrSum / hrSec : null, start };
+  }
+  function parseFIT(buf) {
+    const u8 = new Uint8Array(buf);
+    const dv = new DataView(buf);
+    const headerSize = u8[0];
+    if (headerSize < 12 || buf.byteLength < headerSize || String.fromCharCode(u8[8], u8[9], u8[10], u8[11]) !== '.FIT') throw new Error('not fit');
+    const dataSize = dv.getUint32(4, true);
+    const end = Math.min(headerSize + dataSize, buf.byteLength);
+    const FIT_EPOCH = 631065600; // 1989-12-31T00:00:00Z
+    const defs = {};
+    const sessions = [], laps = [], hrs = [];
+    let firstTs = null, lastTs = null;
+    let pos = headerSize;
+    while (pos < end) {
+      const h = u8[pos++];
+      let local, isDef = false, hasDev = false;
+      if (h & 0x80) local = (h >> 5) & 0x03; // compressed timestamp header (data message)
+      else { local = h & 0x0F; isDef = !!(h & 0x40); hasDev = !!(h & 0x20); }
+      if (isDef) {
+        if (pos + 5 > end) break;
+        pos++; // reserved
+        const little = u8[pos++] === 0;
+        const gnum = dv.getUint16(pos, little); pos += 2;
+        const n = u8[pos++];
+        const fields = [];
+        for (let i = 0; i < n; i++) { fields.push({ num: u8[pos], size: u8[pos + 1] }); pos += 3; }
+        let devSize = 0;
+        if (hasDev) { const nd = u8[pos++]; for (let i = 0; i < nd; i++) { devSize += u8[pos + 1]; pos += 3; } }
+        defs[local] = { gnum, little, fields, devSize };
+      } else {
+        const def = defs[local];
+        if (!def) throw new Error('fit: data before definition');
+        const v = {};
+        for (const f of def.fields) {
+          if (pos + f.size > end) { pos = end; break; }
+          let val = null;
+          if (f.size === 1) { val = u8[pos]; if (val === 0xFF) val = null; }
+          else if (f.size === 2) { val = dv.getUint16(pos, def.little); if (val === 0xFFFF) val = null; }
+          else if (f.size === 4) { val = dv.getUint32(pos, def.little); if (val === 0xFFFFFFFF) val = null; }
+          v[f.num] = val;
+          pos += f.size;
+        }
+        pos += def.devSize;
+        if (def.gnum === 18) sessions.push(v);
+        else if (def.gnum === 19) laps.push(v);
+        else if (def.gnum === 20) {
+          if (v[3] > 0) hrs.push(v[3]);
+          if (v[253] != null) { if (firstTs == null) firstTs = v[253]; lastTs = v[253]; }
+        }
+      }
+    }
+    const src = sessions.length ? sessions : laps;
+    let m = 0, sec = 0, hrW = 0, hrT = 0, start = null;
+    src.forEach(s => {
+      const secs = (s[8] != null ? s[8] : s[7]) / 1000;   // timer time, else elapsed (scale 1000)
+      if (s[9] != null) m += s[9] / 100;                  // distance (scale 100 → m)
+      if (secs > 0) sec += secs;
+      if (s[16] != null && secs > 0) { hrW += s[16] * secs; hrT += secs; }
+      if (start == null && s[2] != null) start = new Date((s[2] + FIT_EPOCH) * 1000);
+    });
+    if (!src.length && firstTs != null) sec = lastTs - firstTs;
+    if (!start && firstTs != null) start = new Date((firstTs + FIT_EPOCH) * 1000);
+    if (!m) throw new Error('fit: no distance');
+    return { km: m / 1000, sec: sec || null, hr: hrT ? hrW / hrT : (hrs.length ? hrs.reduce((a, b) => a + b, 0) / hrs.length : null), start };
+  }
+
+  async function importWatchFile(file) {
+    const name = (file.name || '').toLowerCase();
+    let res;
+    try {
+      if (name.endsWith('.fit')) res = parseFIT(await file.arrayBuffer());
+      else if (name.endsWith('.tcx')) res = parseTCX(await file.text());
+      else if (name.endsWith('.gpx')) res = parseGPX(await file.text());
+      else { toast(t('Choose a .gpx, .tcx or .fit file.'), 'error'); return; }
+    } catch (e) {
+      console.warn('import failed:', e && e.message);
+      toast(t("Couldn't read that file. Try exporting it as GPX from your watch app."), 'error');
+      return;
+    }
+    if (!res || !(res.km > 0.05)) { toast(t('No distance found in that file.'), 'error'); return; }
+    if (isCrossType(runTypeEl.value) || runTypeEl.value === 'Rest') { runTypeEl.value = 'Easy'; syncTypePicker(); updateCrossMode(); }
+    actualDistanceEl.value = res.km.toFixed(2);
+    if (res.sec > 0) {
+      durationEl.value = Math.round(res.sec / 60 * 10) / 10;
+      actualPaceEl.value = paceText(res.sec / res.km);
+    }
+    if (res.hr) avgHREl.value = Math.round(res.hr);
+    updateDurations();
+    updateHRHint();
+    let msg = tf('Imported {km} km', { km: res.km.toFixed(2) }) + (res.sec ? ` · ${formatDuration(res.sec)}` : '');
+    if (res.start && formatDateKey(res.start) !== selectedDateKey) {
+      msg += ' · ' + tf('note: the file is from {d}', { d: niceDate(formatDateKey(res.start)) });
+    }
+    toast(msg, 'success');
+  }
+  $('importFileBtn').addEventListener('click', () => $('importFileInput').click());
+  $('importFileInput').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (f) await importWatchFile(f);
+  });
+
+  // ---------- training load + pain + HR ----------
+  function renderLoad(runs) {
+    const body = $('loadBody');
+    body.innerHTML = '';
+    const today = new Date();
+    let acute = 0, chronic = 0, oldest = null;
+    for (let i = 0; i < 28; i++) {
+      const d = new Date(today); d.setDate(today.getDate() - i);
+      const k = formatDateKey(d);
+      const l = sessionLoad(runs[k]);
+      if (l > 0) { chronic += l; if (i < 7) acute += l; oldest = i; }
+    }
+    const weeklyAvg = chronic / 4;
+    const p = (txt, cls) => { const d = document.createElement('div'); d.className = cls || 'muted'; d.textContent = txt; body.appendChild(d); return d; };
+
+    if (!chronic) {
+      p(t('Log runs with how they felt (RPE) to see whether you are building fitness safely.'));
+    } else if (oldest < 14) {
+      p(tf('This week: {a} load points. Keep logging: after 2–3 weeks you will see how this compares to your normal.', { a: Math.round(acute).toLocaleString() }));
+    } else {
+      const ratio = acute / weeklyAvg;
+      let status, color, advice;
+      if (ratio < 0.8) { status = 'Low'; color = 'var(--text-muted)'; advice = 'Lighter than usual: fine for a recovery week, otherwise there is room to build.'; }
+      else if (ratio <= 1.3) { status = 'Sweet spot'; color = 'var(--success)'; advice = 'You are building steadily. This is the zone where fitness grows with low injury risk.'; }
+      else if (ratio <= 1.5) { status = 'Caution'; color = 'var(--warning)'; advice = 'A big jump compared to your normal. Keep the next few days easy.'; }
+      else { status = 'High risk'; color = 'var(--danger)'; advice = 'Much more than your body is used to. Injury risk is higher: take an easy or rest day.'; }
+      const top = document.createElement('div');
+      top.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;';
+      const st = document.createElement('span'); st.className = 'load-status'; st.style.color = color; st.textContent = t(status);
+      const rv = document.createElement('span'); rv.className = 'muted'; rv.textContent = tf('ratio {r}', { r: ratio.toFixed(2) });
+      top.append(st, rv); body.appendChild(top);
+      const meter = document.createElement('div'); meter.className = 'load-meter';
+      const pos = ratio <= 0.8 ? ratio / 0.8 * 26 : ratio <= 1.3 ? 26 + (ratio - 0.8) / 0.5 * 37 : ratio <= 1.5 ? 63 + (ratio - 1.3) / 0.2 * 14 : Math.min(100, 77 + (ratio - 1.5) / 0.5 * 23);
+      const mk = document.createElement('i'); mk.style.left = Math.max(1, Math.min(99, pos)) + '%'; meter.appendChild(mk); body.appendChild(meter);
+      const scale = document.createElement('div'); scale.className = 'load-scale';
+      scale.style.cssText = 'display:grid;grid-template-columns:26% 37% 14% 23%;';
+      ['Low', 'Optimal', 'Caution', 'High'].forEach((x, i) => { const s = document.createElement('span'); s.textContent = t(x); s.style.textAlign = i === 0 ? 'left' : i === 3 ? 'right' : 'center'; scale.appendChild(s); });
+      body.appendChild(scale);
+      const stats = document.createElement('div'); stats.className = 'stat-list'; stats.style.marginTop = '.7rem';
+      const line = (a, b) => { const d = document.createElement('div'); d.className = 'stat-line'; const x = document.createElement('span'); x.textContent = a; const y = document.createElement('span'); y.textContent = b; d.append(x, y); stats.appendChild(d); };
+      line(t('Last 7 days'), `${Math.round(acute).toLocaleString()} ${t('pts')}`);
+      line(t('Your weekly average'), `${Math.round(weeklyAvg).toLocaleString()} ${t('pts')}`);
+      body.appendChild(stats);
+      p(t(advice)).style.marginTop = '.55rem';
+    }
+
+    // Pain that keeps coming back (last 14 days)
+    const areas = {};
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(today); d.setDate(today.getDate() - i);
+      const r = runs[formatDateKey(d)];
+      if (r && r.painArea && r.painLevel) {
+        const a = areas[r.painArea] || (areas[r.painArea] = { n: 0, max: 0, last: null });
+        a.n++; a.max = Math.max(a.max, r.painLevel); if (a.last == null) a.last = r.painLevel;
+      }
+    }
+    Object.entries(areas).forEach(([area, a]) => {
+      let msg = null;
+      if (a.last >= 7) msg = tf('{area} pain logged at {lvl}/10. Rest from running and get it checked if it does not settle in a few days.', { area: t(area), lvl: a.last });
+      else if (a.n >= 3 || (a.n >= 2 && a.max >= 4)) msg = tf('{area} has bothered you {n} times in 2 weeks (up to {max}/10). Swap the next hard session for an easy run or cross-training, and see a physio if it keeps coming back.', { area: t(area), n: a.n, max: a.max });
+      if (msg) { const b = document.createElement('div'); b.className = 'alert-box'; b.textContent = '🩹 ' + msg; body.appendChild(b); }
+    });
+
+    // Heart-rate check on easy runs (last 28 days)
+    const maxHR = Number(getSettings().maxHR) || 0;
+    let easyWithHR = 0, easyInZone = 0;
+    for (let i = 0; i < 28; i++) {
+      const d = new Date(today); d.setDate(today.getDate() - i);
+      const r = runs[formatDateKey(d)];
+      if (r && (r.type === 'Easy' || r.type === 'Long') && r.avgHR) {
+        easyWithHR++;
+        if (maxHR && r.avgHR / maxHR < 0.7) easyInZone++;
+      }
+    }
+    if (easyWithHR) {
+      const b = document.createElement('div'); b.className = 'alert-box info';
+      b.textContent = maxHR
+        ? '❤️ ' + tf('Easy runs in Zone 1–2: {a} of {b} (last 4 weeks).', { a: easyInZone, b: easyWithHR }) + (easyInZone / easyWithHR < 0.7 ? ' ' + t('Try slowing your easy runs down a little.') : ' ' + t('Nice, your easy runs are truly easy.'))
+        : '❤️ ' + t('Set your max heart rate in Settings to check your easy runs are really easy.');
+      body.appendChild(b);
+    }
+  }
+
+  // ---------- goals & badges ----------
+  const BADGES = [
+    { id: 'first', em: '👟', name: 'First run', desc: 'Log your first run', test: s => s.runs >= 1 },
+    { id: 'ten', em: '🔟', name: '10 runs', desc: 'Log 10 runs', test: s => s.runs >= 10 },
+    { id: 'fifty', em: '🏃', name: '50 runs', desc: 'Log 50 runs', test: s => s.runs >= 50 },
+    { id: 'hundred', em: '💯', name: '100 runs', desc: 'Log 100 runs', test: s => s.runs >= 100 },
+    { id: 'wk50', em: '💪', name: '50 km week', desc: 'Run 50 km in one week', test: s => s.bestWeek >= 50 },
+    { id: 'mo100', em: '📅', name: '100 km month', desc: 'Run 100 km in one month', test: s => s.bestMonth >= 100 },
+    { id: 'mo200', em: '🚀', name: '200 km month', desc: 'Run 200 km in one month', test: s => s.bestMonth >= 200 },
+    { id: 'streak4', em: '🔥', name: '4-week streak', desc: '4 weeks in a row with 3+ runs', test: s => s.weekStreak >= 4 },
+    { id: 'streak12', em: '🌟', name: '12-week streak', desc: '12 weeks in a row with 3+ runs', test: s => s.weekStreak >= 12 },
+    { id: 'half', em: '🥈', name: 'Half distance', desc: 'Run 21.1 km in one go', test: s => s.longest >= 21.0975 },
+    { id: 'full', em: '🏅', name: 'Marathon distance', desc: 'Run 42.2 km in one go', test: s => s.longest >= 42.195 },
+    { id: 'race', em: '🏁', name: 'Race finisher', desc: 'Log a race', test: s => s.races >= 1 },
+    { id: 'pr', em: '⚡', name: 'Record breaker', desc: 'Set a personal record', test: s => s.hasPR },
+    { id: 'goal', em: '🎯', name: 'Goal crusher', desc: 'Hit your monthly goal', test: s => s.goalHit },
+    { id: 'strong', em: '🏋️', name: 'Strong runner', desc: 'Log 10 strength sessions', test: s => s.strength >= 10 },
+    { id: 'hr', em: '❤️', name: 'Heart smart', desc: 'Log heart rate on 10 runs', test: s => s.hrRuns >= 10 }
+  ];
+
+  function computeBadgeStats(runs) {
+    const s = { runs: 0, bestWeek: 0, bestMonth: 0, weekStreak: 0, longest: 0, races: 0, hasPR: false, goalHit: false, strength: 0, hrRuns: 0 };
+    const weeks = {}, weekRuns = {}, months = {};
+    Object.keys(runs).forEach(k => {
+      const r = runs[k];
+      if (r && r.type === 'Strength' && isDone(r)) s.strength++;
+      const d = Number(r && r.actualDistance) || 0;
+      if (d <= 0) return;
+      s.runs++;
+      if (r.avgHR) s.hrRuns++;
+      if (r.type === 'Race') s.races++;
+      s.longest = Math.max(s.longest, d);
+      const dt = parseKey(k);
+      const mon = new Date(dt); mon.setDate(dt.getDate() - ((dt.getDay() + 6) % 7));
+      const wk = formatDateKey(mon);
+      weeks[wk] = (weeks[wk] || 0) + d;
+      weekRuns[wk] = (weekRuns[wk] || 0) + 1;
+      const mk = k.slice(0, 7);
+      months[mk] = (months[mk] || 0) + d;
+    });
+    s.bestWeek = Math.max(0, ...Object.values(weeks));
+    s.bestMonth = Math.max(0, ...Object.values(months));
+    // consecutive Monday-weeks with 3+ runs
+    const good = Object.keys(weekRuns).filter(w => weekRuns[w] >= 3).sort();
+    let best = 0, cur = 0, prev = null;
+    good.forEach(w => {
+      if (prev && Math.round((parseKey(w) - parseKey(prev)) / 86400000) === 7) cur++; else cur = 1;
+      best = Math.max(best, cur); prev = w;
+    });
+    s.weekStreak = best;
+    s.hasPR = Object.keys(computeRecords(runs).best).length > 0;
+    const goal = Number(getSettings().goalKm) || 0;
+    s.goalHit = goal > 0 && Object.values(months).some(km => km >= goal);
+    return s;
+  }
+
+  function renderGoals(runs) {
+    // Monthly goal (current calendar month)
+    const goal = friendMode ? 0 : (Number(getSettings().goalKm) || 0);
+    const now = new Date();
+    const prefix = formatDateKey(now).slice(0, 8);
+    let km = 0;
+    Object.keys(runs).forEach(k => { if (k.startsWith(prefix)) km += Number(runs[k].actualDistance) || 0; });
+    const pct = goal ? Math.min(1, km / goal) : 0;
+    const C = 2 * Math.PI * 36;
+    $('goalRing').setAttribute('stroke-dashoffset', String(C * (1 - pct)));
+    $('goalPct').textContent = goal ? Math.round(pct * 100) + '%' : '—';
+    $('goalSub').textContent = now.toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
+    $('editGoalBtn').classList.toggle('hidden', friendMode);
+    const gt = $('goalText');
+    gt.innerHTML = '';
+    const line = (txt, strong) => { const d = document.createElement('div'); d.className = strong ? '' : 'muted'; if (strong) d.style.fontWeight = '700'; d.textContent = txt; gt.appendChild(d); };
+    if (!goal) {
+      line(`${km.toFixed(1)} km`, true);
+      line(friendMode ? t('this month') : t('Set a monthly goal to track your progress.'));
+    } else {
+      line(tf('{km} of {goal} km', { km: km.toFixed(1), goal }), true);
+      const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate();
+      if (km >= goal) line(t('Goal reached! 🎉'));
+      else line(tf('{left} km to go · {d} days left', { left: (goal - km).toFixed(1), d: daysLeft }));
+    }
+
+    // Badges
+    const stats = computeBadgeStats(runs);
+    const grid = $('badgeGrid');
+    grid.innerHTML = '';
+    const earned = [];
+    BADGES.forEach(b => {
+      const ok = b.test(stats);
+      if (ok) earned.push(b.id);
+      const el = document.createElement('div');
+      el.className = 'badge ' + (ok ? 'earned' : 'locked');
+      el.title = t(b.desc) + (ok ? ' ✓' : '');
+      const em = document.createElement('span'); em.className = 'em'; em.textContent = b.em;
+      const nm = document.createElement('span'); nm.textContent = t(b.name);
+      el.append(em, nm);
+      grid.appendChild(el);
+    });
+
+    // Celebrate newly unlocked badges (own calendar only)
+    if (!friendMode && currentUser) {
+      const key = 'runCalendarBadges_' + currentUser.id;
+      let stored = null;
+      try { stored = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+      if (Array.isArray(stored)) {
+        earned.filter(id => !stored.includes(id)).forEach(id => {
+          const b = BADGES.find(x => x.id === id);
+          setTimeout(() => toast(`🏅 ${t('Badge unlocked')}: ${b.em} ${t(b.name)}`, 'success'), 400);
+        });
+      }
+      try { localStorage.setItem(key, JSON.stringify(earned)); } catch (e) {}
+    }
+  }
+  $('editGoalBtn').addEventListener('click', () => { syncSettingsUI(); openDialog('settingsModal'); setTimeout(() => $('goalKmInput').focus(), 50); });
+
+  // ---------- weather (Open-Meteo, no key needed) ----------
+  const WX_LOC_KEY = 'runCalendarWeatherLoc';
+  const WX_CACHE_KEY = 'runCalendarWeatherCache';
+  let wxDays = {};
+  let wxFetching = false;
+  function wxEmoji(code) {
+    if (code == null) return '';
+    if (code === 0) return '☀️';
+    if (code <= 2) return '🌤️';
+    if (code === 3) return '☁️';
+    if (code === 45 || code === 48) return '🌫️';
+    if (code >= 51 && code <= 57) return '🌦️';
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return '🌧️';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '❄️';
+    if (code >= 95) return '⛈️';
+    return '🌡️';
+  }
+  function getWxLoc() { try { return JSON.parse(localStorage.getItem(WX_LOC_KEY) || 'null'); } catch (e) { return null; } }
+  function loadWxCache() {
+    const loc = getWxLoc();
+    if (!loc) { wxDays = {}; return null; }
+    try {
+      const c = JSON.parse(localStorage.getItem(WX_CACHE_KEY) || 'null');
+      if (c && c.lat === loc.lat && c.lon === loc.lon) { wxDays = c.days || {}; return c; }
+    } catch (e) {}
+    wxDays = {};
+    return null;
+  }
+  async function refreshWeather(force) {
+    const loc = getWxLoc();
+    if (!loc || wxFetching) return;
+    const cache = loadWxCache();
+    if (!force && cache && Date.now() - cache.ts < 3 * 3600 * 1000) return;
+    if (!navigator.onLine) return;
+    wxFetching = true;
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=8`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('weather ' + res.status);
+      const j = await res.json();
+      const days = {};
+      (j.daily.time || []).forEach((d, i) => {
+        days[d] = { code: j.daily.weather_code[i], tmax: j.daily.temperature_2m_max[i], tmin: j.daily.temperature_2m_min[i], rain: j.daily.precipitation_probability_max ? j.daily.precipitation_probability_max[i] : null };
+      });
+      localStorage.setItem(WX_CACHE_KEY, JSON.stringify({ lat: loc.lat, lon: loc.lon, ts: Date.now(), days }));
+      wxDays = days;
+      renderCalendar();
+    } catch (e) {
+      console.warn('Weather unavailable', e);
+    } finally {
+      wxFetching = false;
+    }
+  }
+  function wxFor(key) { return wxDays[key] || null; }
+  function wxWarning(key) {
+    const w = wxFor(key);
+    if (!w) return '';
+    if (w.code >= 95) return '⛈️ ' + t('Thunderstorms forecast: consider the treadmill or another time.');
+    if (w.tmax >= 30) return '🌡️ ' + tf('{t}°C forecast: run early or late and carry water.', { t: Math.round(w.tmax) });
+    if ((w.code >= 71 && w.code <= 77) || w.code === 85 || w.code === 86 || w.tmin <= -2) return '❄️ ' + t('Snow or ice possible: careful underfoot.');
+    if (w.rain >= 70) return '🌧️ ' + tf('Rain likely ({p}%).', { p: w.rain });
+    return `${wxEmoji(w.code)} ${Math.round(w.tmax)}° / ${Math.round(w.tmin)}°`;
+  }
+  function setWxLoc(loc) {
+    if (loc) localStorage.setItem(WX_LOC_KEY, JSON.stringify(loc)); else { localStorage.removeItem(WX_LOC_KEY); localStorage.removeItem(WX_CACHE_KEY); }
+    wxDays = {};
+    syncSettingsUI();
+    if (loc) refreshWeather(true); else renderCalendar();
+  }
+  $('weatherGeoBtn').addEventListener('click', () => {
+    if (!navigator.geolocation) { toast(t('Location is not available in this browser. Type a city instead.')); return; }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { setWxLoc({ lat: Math.round(pos.coords.latitude * 100) / 100, lon: Math.round(pos.coords.longitude * 100) / 100, name: t('Your location') }); toast(t('Weather turned on'), 'success'); },
+      () => toast(t('Could not get your location. Type a city instead.'), 'error'),
+      { timeout: 10000, maximumAge: 3600000 }
+    );
+  });
+  async function setCity() {
+    const q = $('weatherCity').value.trim();
+    if (!q) { toast(t('Type a city first.')); return; }
+    try {
+      const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=${coachLang === 'gr' ? 'el' : 'en'}`);
+      const j = await res.json();
+      const r = j.results && j.results[0];
+      if (!r) { toast(t('City not found.'), 'error'); return; }
+      setWxLoc({ lat: Math.round(r.latitude * 100) / 100, lon: Math.round(r.longitude * 100) / 100, name: `${r.name}${r.country_code ? ', ' + r.country_code : ''}` });
+      $('weatherCity').value = '';
+      toast(t('Weather turned on'), 'success');
+    } catch (e) {
+      toast(t('Could not look up that city. Check your connection.'), 'error');
+    }
+  }
+  $('weatherCityBtn').addEventListener('click', setCity);
+  $('weatherCity').addEventListener('keydown', (e) => { if (e.key === 'Enter') setCity(); });
+  $('weatherOffBtn').addEventListener('click', () => setWxLoc(null));
+
+  // ---------- training settings ----------
+  $('goalKmInput').addEventListener('change', () => { const v = parseFloat($('goalKmInput').value); setSetting('goalKm', v > 0 ? Math.round(v) : null); renderCalendar(); });
+  $('maxHRInput').addEventListener('change', () => { const v = parseInt($('maxHRInput').value, 10); setSetting('maxHR', v >= 120 && v <= 230 ? v : null); renderCalendar(); });
+  $('estimateHRBtn').addEventListener('click', () => {
+    const age = parseInt($('ageInput').value, 10);
+    if (!(age >= 10 && age <= 99)) { toast(t('Enter your age first.')); $('ageInput').focus(); return; }
+    const est = Math.round(208 - 0.7 * age); // Tanaka formula
+    $('maxHRInput').value = est;
+    setSetting('maxHR', est);
+    renderCalendar();
+    toast(tf('Estimated max heart rate: {hr} bpm. A field test is more accurate.', { hr: est }), 'success');
+  });
+  $('displayName').addEventListener('change', () => setSetting('displayName', $('displayName').value.trim().slice(0, 40) || null));
+
+  function syncFeatureSettings() {
+    const s = getSettings();
+    $('goalKmInput').value = s.goalKm || '';
+    $('maxHRInput').value = s.maxHR || '';
+    $('displayName').value = s.displayName || '';
+    const loc = getWxLoc();
+    $('weatherLocLabel').textContent = loc ? tf('Forecast for {name}.', { name: loc.name }) : t('Show the forecast on your next 7 days.');
+    $('weatherOffBtn').classList.toggle('hidden', !loc);
+    $('langSeg').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.lang === coachLang));
+  }
+
+  // ---------- history / search ----------
+  const SHORT_GR = { Intervals: 'Διαλειμμ.', Cross: 'Εναλλακτ.' };
+  function typeLabel(type, short) {
+    if (short) { if (coachLang === 'gr' && SHORT_GR[type]) return SHORT_GR[type]; if (type === 'Cross') return coachLang === 'gr' ? t('Cross') : 'Cross'; }
+    return t(type === 'Cross' ? 'Cross-training' : type);
+  }
+  function highlight(parent, text, q) {
+    if (!q) { parent.textContent = text; return; }
+    const lower = text.toLowerCase();
+    let i = 0;
+    while (true) {
+      const j = lower.indexOf(q, i);
+      if (j < 0) { parent.append(text.slice(i)); break; }
+      parent.append(text.slice(i, j));
+      const m = document.createElement('mark'); m.textContent = text.slice(j, j + q.length); parent.appendChild(m);
+      i = j + q.length;
+    }
+  }
+  function renderHistory() {
+    const runs = getStorage();
+    const q = $('historySearch').value.trim().toLowerCase();
+    const type = $('historyType').value;
+    const shoe = $('historyShoe').value;
+    const list = $('historyList');
+    list.innerHTML = '';
+    const keys = Object.keys(runs).sort().reverse().filter(k => {
+      const r = runs[k];
+      if (!r) return false;
+      if (!isDone(r) && !(r.notes && q)) return false;
+      if (type && r.type !== type) return false;
+      if (shoe && (r.shoe || '').trim() !== shoe) return false;
+      if (q) {
+        const hay = [r.notes, typeLabel(r.type), r.type, r.shoe, r.painArea ? t(r.painArea) : ''].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    let km = 0;
+    keys.forEach(k => { km += Number(runs[k].actualDistance) || 0; });
+    $('historyCount').textContent = tf('{n} workouts · {km} km', { n: keys.length, km: km.toFixed(1) });
+    if (!keys.length) { const d = document.createElement('div'); d.className = 'muted'; d.textContent = t('Nothing found.'); list.appendChild(d); return; }
+    keys.slice(0, 300).forEach(k => {
+      const r = runs[k];
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'h-item';
+      const dt = document.createElement('span'); dt.className = 'h-date'; dt.textContent = niceDate(k, { day: 'numeric', month: 'short', year: 'numeric' });
+      const mid = document.createElement('span'); mid.style.minWidth = '0';
+      const tag = document.createElement('span'); tag.className = 'run-tag type-' + (TYPE_VARS[r.type] ? r.type : 'Rest'); tag.textContent = typeLabel(r.type);
+      const notes = document.createElement('div'); notes.className = 'h-notes';
+      highlight(notes, [r.notes, r.shoe ? '👟 ' + r.shoe : ''].filter(Boolean).join(' · ') || '—', q);
+      mid.append(tag, notes);
+      const val = document.createElement('span'); val.className = 'h-val';
+      const d = Number(r.actualDistance) || 0;
+      val.textContent = d ? `${d.toFixed(1)} km${r.actualPace ? ' · ' + r.actualPace : ''}` : (r.duration ? `${Math.round(r.duration)} min` : (r.plannedDistance ? `${r.plannedDistance} km` : ''));
+      b.append(dt, mid, val);
+      b.addEventListener('click', () => { closeDialog($('historyModal')); openDay(k); });
+      list.appendChild(b);
+    });
+  }
+  $('openHistoryBtn').addEventListener('click', () => {
+    const runs = getStorage();
+    const shoes = [...new Set(Object.values(runs).map(r => (r && r.shoe || '').trim()).filter(Boolean))].sort();
+    const sel = $('historyShoe');
+    const cur = sel.value;
+    sel.innerHTML = '';
+    const o0 = document.createElement('option'); o0.value = ''; o0.textContent = t('All shoes'); sel.appendChild(o0);
+    shoes.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); });
+    sel.value = shoes.includes(cur) ? cur : '';
+    renderHistory();
+    openDialog('historyModal');
+    setTimeout(() => $('historySearch').focus(), 50);
+  });
+  $('historySearch').addEventListener('input', renderHistory);
+  $('historyType').addEventListener('change', renderHistory);
+  $('historyShoe').addEventListener('change', renderHistory);
+
+  function openDay(key) {
+    const d = parseKey(key);
+    currentMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+    renderCalendar();
+    if (friendMode) openFriendRun(key); else openModal(key);
+  }
+
+  // ---------- year in review ----------
+  function yearStats(runs, year) {
+    const p = String(year) + '-';
+    const st = { km: 0, runs: 0, minutes: 0, longest: null, months: new Array(12).fill(0), shoes: {}, types: {}, races: 0, paceSec: 0, paceKm: 0, days: 0 };
+    Object.keys(runs).forEach(k => {
+      if (!k.startsWith(p)) return;
+      const r = runs[k];
+      if (!isDone(r)) return;
+      st.days++;
+      st.minutes += runMinutes(r);
+      const d = Number(r.actualDistance) || 0;
+      if (!d) return;
+      st.km += d; st.runs++;
+      st.months[parseInt(k.slice(5, 7), 10) - 1] += d;
+      if (!st.longest || d > st.longest.d) st.longest = { d, k };
+      if (r.shoe) st.shoes[r.shoe.trim()] = (st.shoes[r.shoe.trim()] || 0) + d;
+      st.types[r.type] = (st.types[r.type] || 0) + 1;
+      if (r.type === 'Race') st.races++;
+      const pace = parsePaceAvg(r.actualPace);
+      if (pace) { st.paceSec += pace * d; st.paceKm += d; }
+    });
+    const top = (o) => Object.entries(o).sort((a, b) => b[1] - a[1])[0];
+    st.topShoe = top(st.shoes);
+    st.topType = top(st.types);
+    const bm = st.months.indexOf(Math.max(...st.months));
+    st.bestMonth = st.months[bm] > 0 ? bm : null;
+    st.avgPace = st.paceKm ? st.paceSec / st.paceKm : null;
+    const yrRuns = {}; Object.keys(runs).forEach(k => { if (k.startsWith(p)) yrRuns[k] = runs[k]; });
+    st.records = computeRecords(yrRuns);
+    return st;
+  }
+  // Formatting with a year gives the nominative month name in Greek; then drop the year.
+  const monthName = (i, style) => {
+    const s = new Date(2026, i, 1).toLocaleDateString(locale(), { month: style || 'short', year: 'numeric' }).replace(/\s*2026\s*/, '').replace(/[.,]$/, '');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
+  function renderYear() {
+    const year = parseInt($('yearSelect').value, 10);
+    const st = yearStats(getStorage(), year);
+    const body = $('yearBody');
+    body.innerHTML = '';
+    const hero = document.createElement('div'); hero.className = 'yr-hero';
+    const big = document.createElement('div'); big.className = 'big'; big.textContent = `${Math.round(st.km).toLocaleString()} km`;
+    const sub = document.createElement('div'); sub.className = 'muted'; sub.textContent = tf('run in {y}', { y: year });
+    hero.append(big, sub); body.appendChild(hero);
+    const grid = document.createElement('div'); grid.className = 'yr-stats';
+    const stat = (val, label) => { const d = document.createElement('div'); d.className = 'yr-stat'; const b = document.createElement('b'); b.textContent = val; const s = document.createElement('span'); s.textContent = label; d.append(b, s); grid.appendChild(d); };
+    stat(String(st.runs), t('runs'));
+    stat(`${Math.round(st.minutes / 60)} h`, t('on your feet'));
+    stat(st.longest ? `${st.longest.d.toFixed(1)} km` : '—', t('longest run'));
+    stat(st.bestMonth != null ? monthName(st.bestMonth, 'long') : '—', t('biggest month'));
+    stat(st.avgPace ? `${paceText(st.avgPace)}/km` : '—', t('average pace'));
+    stat(String(st.races), t('races'));
+    stat(st.topShoe ? st.topShoe[0] : '—', t('favourite shoe'));
+    stat(st.topType ? typeLabel(st.topType[0]) : '—', t('favourite workout'));
+    const prs = Object.entries(st.records.best).map(([n, v]) => `${t(n)} ${formatDuration(v.t)}`);
+    stat(prs.length ? prs.slice(0, 2).join(' · ') : '—', t('best efforts'));
+    body.appendChild(grid);
+    const months = document.createElement('div'); months.className = 'yr-months';
+    const max = Math.max(1, ...st.months);
+    st.months.forEach((km, i) => {
+      const c = document.createElement('div'); c.title = `${monthName(i, 'long')}: ${km.toFixed(1)} km`;
+      const bar = document.createElement('i'); bar.style.height = Math.max(2, km / max * 85) + 'px';
+      const lb = document.createElement('span'); lb.textContent = monthName(i).slice(0, 3);
+      c.append(bar, lb); months.appendChild(c);
+    });
+    body.appendChild(months);
+    body.dataset.year = year;
+  }
+  $('yearReviewBtn').addEventListener('click', () => {
+    const runs = getStorage();
+    const years = [...new Set(Object.keys(runs).filter(k => isDone(runs[k])).map(k => parseInt(k.slice(0, 4), 10)))].sort((a, b) => b - a);
+    if (!years.length) { toast(t('Log some runs first, then come back for your year in review.')); return; }
+    const sel = $('yearSelect');
+    sel.innerHTML = '';
+    years.forEach(y => { const o = document.createElement('option'); o.value = y; o.textContent = y; sel.appendChild(o); });
+    const thisYear = new Date().getFullYear();
+    sel.value = years.includes(thisYear) ? thisYear : years[0];
+    renderYear();
+    openDialog('yearModal');
+  });
+  $('yearSelect').addEventListener('change', renderYear);
+
+  $('yearDownloadBtn').addEventListener('click', () => {
+    const year = parseInt($('yearSelect').value, 10);
+    const st = yearStats(getStorage(), year);
+    const W = 1080, H = 1350;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const accent = cssVar('--primary') || '#3b82f6';
+    const font = getComputedStyle(document.body).fontFamily;
+    const bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#0a0f1c'); bg.addColorStop(1, '#111827');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const glow = g.createRadialGradient(W * 0.8, 120, 10, W * 0.8, 120, 650);
+    glow.addColorStop(0, withAlpha(accent, 0.55)); glow.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#94a3b8'; g.font = `600 40px ${font}`; g.fillText(tf('My {y} in running', { y: year }), 80, 140);
+    const kmTxt = Math.round(st.km).toLocaleString();
+    g.fillStyle = '#ffffff'; g.font = `800 170px ${font}`; g.fillText(kmTxt, 72, 320);
+    const kmW = g.measureText(kmTxt).width;
+    g.fillStyle = accent; g.font = `800 64px ${font}`; g.fillText('km', 72 + kmW + 18, 320);
+    const items = [
+      [String(st.runs), t('runs')],
+      [`${Math.round(st.minutes / 60)} h`, t('on your feet')],
+      [st.longest ? `${st.longest.d.toFixed(1)} km` : '—', t('longest run')],
+      [st.avgPace ? `${paceText(st.avgPace)}/km` : '—', t('average pace')],
+      [st.bestMonth != null ? monthName(st.bestMonth, 'long') : '—', t('biggest month')],
+      [String(st.races), t('races')]
+    ];
+    items.forEach((it, i) => {
+      const x = 80 + (i % 2) * 470, y = 430 + Math.floor(i / 2) * 170;
+      g.fillStyle = 'rgba(255,255,255,0.06)';
+      if (g.roundRect) { g.beginPath(); g.roundRect(x, y, 440, 140, 28); g.fill(); } else g.fillRect(x, y, 440, 140);
+      g.fillStyle = '#ffffff'; g.font = `800 54px ${font}`; g.fillText(it[0].length > 14 ? it[0].slice(0, 13) + '…' : it[0], x + 32, y + 72);
+      g.fillStyle = '#94a3b8'; g.font = `500 30px ${font}`; g.fillText(it[1], x + 32, y + 116);
+    });
+    const max = Math.max(1, ...st.months);
+    const bx = 80, by = 1210, bw = 920, bh = 170;
+    st.months.forEach((km, i) => {
+      const w = bw / 12 - 14, h = Math.max(4, km / max * bh);
+      g.fillStyle = withAlpha(accent, km === max ? 1 : 0.7);
+      g.fillRect(bx + i * (bw / 12), by - h, w, h);
+      g.fillStyle = '#64748b'; g.font = `500 22px ${font}`; g.fillText(monthName(i).slice(0, 1).toUpperCase(), bx + i * (bw / 12) + w / 2 - 7, by + 34);
+    });
+    g.fillStyle = '#ffffff'; g.font = `700 30px ${font}`; g.fillText('RunCalendar', 80, H - 40);
+    c.toBlob((blob) => {
+      if (!blob) { toast(t('Could not create the image.'), 'error'); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `RunCalendar-${year}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }, 'image/png');
+  });
+
+  // ---------- friends: list, leaderboard, kudos ----------
+  function getFriends() { const f = getSettings().friends; return Array.isArray(f) ? f : []; }
+  function setFriends(list) { setSetting('friends', list.length ? list : null); }
+  function renderFriendList() {
+    const el = $('friendList');
+    el.innerHTML = '';
+    const friends = getFriends();
+    if (!friends.length) { const d = document.createElement('div'); d.className = 'muted'; d.textContent = t('No friends added yet.'); el.appendChild(d); return; }
+    friends.forEach((f, i) => {
+      const row = document.createElement('div'); row.className = 'friend-item';
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = f.name;
+      const cd = document.createElement('code'); cd.textContent = f.code;
+      const v = document.createElement('button'); v.className = 'btn btn-sm btn-soft'; v.textContent = t('View');
+      v.addEventListener('click', () => { closeDialog($('friendsModal')); loadFriendFromSupabase(f.code); });
+      const rm = document.createElement('button'); rm.className = 'btn btn-sm btn-ghost'; rm.textContent = t('Remove');
+      rm.addEventListener('click', () => { const l = getFriends(); l.splice(i, 1); setFriends(l); lbCache = null; renderFriendList(); renderLeaderboard(); });
+      row.append(nm, cd, v, rm);
+      el.appendChild(row);
+    });
+  }
+  $('addFriendBtn').addEventListener('click', async () => {
+    if (!currentUser) { toast(t('Log in to add friends.')); return; }
+    const name = $('friendNameInput').value.trim().slice(0, 40);
+    const code = friendCodeInput.value.trim();
+    if (!name || !code) { toast(t('Enter their name and share code.')); return; }
+    const list = getFriends();
+    if (list.some(f => f.code === code)) { toast(t('That friend is already in your list.')); return; }
+    try {
+      const { data, error } = await supabase.rpc('get_shared_runs', { p_code: code });
+      if (error) throw error;
+      if (!data || !data.length) toast(t('Added, but no runs were found for that code yet. Double-check it with your friend.'));
+      else toast(tf('{name} added', { name }), 'success');
+    } catch (e) {
+      console.error(e);
+      toast(t('Could not check that code right now. Added anyway.'));
+    }
+    list.push({ name, code });
+    setFriends(list);
+    $('friendNameInput').value = ''; friendCodeInput.value = '';
+    lbCache = null;
+    renderFriendList();
+    renderLeaderboard();
+  });
+  $('manageFriendsBtn').addEventListener('click', () => { renderFriendList(); openDialog('friendsModal'); });
+  $('openFriendsBtn').addEventListener('click', () => { renderFriendList(); syncFeatureSettings(); });
+
+  let lbCache = null, lbLoading = false;
+  function weekKmFrom(runs) {
+    const now = new Date();
+    const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    const from = formatDateKey(mon), to = formatDateKey(now);
+    let km = 0;
+    Object.keys(runs).forEach(k => { if (k >= from && k <= to) km += Number(runs[k] && runs[k].actualDistance) || 0; });
+    return km;
+  }
+  async function loadLeaderboard() {
+    if (lbLoading) return;
+    lbLoading = true;
+    const friends = getFriends();
+    const rows = await Promise.all(friends.map(async f => {
+      try {
+        const { data, error } = await supabase.rpc('get_shared_runs', { p_code: f.code });
+        if (error) throw error;
+        const runs = {}; (data || []).forEach(r => { runs[String(r.date).slice(0, 10)] = r.data; });
+        return { name: f.name, code: f.code, km: weekKmFrom(runs) };
+      } catch (e) { return { name: f.name, code: f.code, km: null }; }
+    }));
+    lbCache = { ts: Date.now(), rows };
+    lbLoading = false;
+    renderLeaderboard();
+  }
+  function renderLeaderboard() {
+    const el = $('leaderboard');
+    el.innerHTML = '';
+    const msg = (txt) => { const d = document.createElement('div'); d.className = 'muted'; d.textContent = txt; el.appendChild(d); };
+    if (!currentUser) { msg(t('Log in and add friends to compare your weekly kilometres.')); return; }
+    const friends = getFriends();
+    if (!friends.length) { msg(t('Add friends with their share code to see who runs the most this week.')); return; }
+    if (!lbCache || Date.now() - lbCache.ts > 5 * 60 * 1000) { if (!lbCache) msg(t('Loading…')); loadLeaderboard(); if (!lbCache) return; }
+    const myRuns = friendMode ? (JSON.parse(localStorage.getItem('runCalendarData_' + currentUser.id) || '{}')) : getStorage();
+    const me = { name: t('You'), km: weekKmFrom(myRuns), me: true };
+    const rows = [me, ...lbCache.rows].sort((a, b) => (b.km ?? -1) - (a.km ?? -1));
+    const max = Math.max(1, ...rows.map(r => r.km || 0));
+    rows.forEach((r, i) => {
+      const row = document.createElement('div'); row.className = 'lb-row' + (r.me ? ' me' : '');
+      const rk = document.createElement('span'); rk.className = 'lb-rank'; rk.textContent = i === 0 && r.km ? '🥇' : i === 1 && r.km ? '🥈' : i === 2 && r.km ? '🥉' : String(i + 1);
+      const mid = document.createElement('div');
+      const nm = document.createElement('div'); nm.textContent = r.name;
+      const bar = document.createElement('div'); bar.className = 'lb-bar'; const f = document.createElement('span'); f.style.width = ((r.km || 0) / max * 100) + '%'; bar.appendChild(f);
+      mid.append(nm, bar);
+      const km = document.createElement('span'); km.style.fontWeight = '700'; km.textContent = r.km == null ? '?' : `${r.km.toFixed(1)} km`;
+      row.append(rk, mid, km);
+      if (!r.me && r.code) { row.style.cursor = 'pointer'; row.title = t('View their calendar'); row.addEventListener('click', () => loadFriendFromSupabase(r.code)); }
+      el.appendChild(row);
+    });
+  }
+
+  // Kudos
+  const myKudos = { ts: 0, byDate: {}, loading: false, missing: false };
+  const friendKudos = { code: null, byDate: {}, mine: new Set() };
+  async function loadMyKudos(force) {
+    if (!currentUser || myKudos.loading || myKudos.missing) return;
+    if (!force && Date.now() - myKudos.ts < 2 * 60 * 1000) return;
+    myKudos.loading = true;
+    try {
+      const { data, error } = await supabase.from('kudos').select('run_date, from_name, created_at').eq('owner', currentUser.id);
+      if (error) { if (/relation|does not exist|schema cache/i.test(error.message || '')) myKudos.missing = true; throw error; }
+      const by = {};
+      (data || []).forEach(k => { (by[k.run_date] = by[k.run_date] || []).push(k); });
+      myKudos.byDate = by;
+      myKudos.ts = Date.now();
+      const total = (data || []).length;
+      const seenKey = 'runCalendarKudosSeen_' + currentUser.id;
+      const seen = parseInt(localStorage.getItem(seenKey) || '-1', 10);
+      if (seen >= 0 && total > seen) toast(tf('👏 You got {n} new kudos!', { n: total - seen }), 'success');
+      localStorage.setItem(seenKey, String(total));
+      if (!friendMode) renderCalendar();
+    } catch (e) {
+      console.warn('Kudos not available:', e.message || e);
+      myKudos.ts = Date.now();
+    } finally {
+      myKudos.loading = false;
+    }
+  }
+  async function loadFriendKudos(code) {
+    friendKudos.code = code; friendKudos.byDate = {};
+    try {
+      const { data, error } = await supabase.rpc('get_shared_kudos', { p_code: code });
+      if (error) throw error;
+      (data || []).forEach(r => { friendKudos.byDate[r.run_date] = Number(r.n) || 0; });
+      if (friendMode) renderCalendar();
+    } catch (e) { console.warn('Friend kudos not available:', e.message || e); }
+  }
+  function kudosCount(key) {
+    if (friendMode) return friendKudos.code === friendId ? (friendKudos.byDate[key] || 0) : 0;
+    return (myKudos.byDate[key] || []).length;
+  }
+
+  function openFriendRun(key) {
+    const r = getStorage()[key];
+    if (!r) { toast(t('Nothing logged on this day.')); return; }
+    $('friendRunTitle').textContent = typeLabel(r.type);
+    $('friendRunDate').textContent = niceDate(key, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const body = $('friendRunBody');
+    body.innerHTML = '';
+    const line = (a, b) => { if (b == null || b === '') return; const d = document.createElement('div'); d.className = 'stat-line'; const x = document.createElement('span'); x.textContent = a; const y = document.createElement('span'); y.textContent = b; d.append(x, y); body.appendChild(d); };
+    line(t('Distance'), Number(r.actualDistance) > 0 ? `${Number(r.actualDistance).toFixed(2)} km` : (r.plannedDistance ? `${r.plannedDistance} km ${t('planned')}` : ''));
+    line(t('Pace'), r.actualPace ? `${r.actualPace} /km` : '');
+    line(t('Duration'), r.duration ? `${Math.round(r.duration)} min` : '');
+    line(t('Effort'), r.rpe ? `${r.rpe}/10` : '');
+    line(t('Shoe'), r.shoe || '');
+    if (r.notes) { const n = document.createElement('div'); n.className = 'muted'; n.textContent = r.notes; body.appendChild(n); }
+    const btn = $('kudosBtn');
+    const done = isDone(r);
+    const sent = friendKudos.mine.has(friendId + '|' + key);
+    btn.classList.toggle('hidden', !done);
+    btn.disabled = sent;
+    btn.textContent = sent ? t('👏 Kudos sent!') : t('👏 Give kudos');
+    btn.dataset.key = key;
+    const n = kudosCount(key);
+    $('kudosHint').textContent = n ? tf('{n} kudos so far', { n }) : '';
+    openDialog('friendRunModal');
+  }
+  $('kudosBtn').addEventListener('click', async () => {
+    const key = $('kudosBtn').dataset.key;
+    if (!currentUser) { toast(t('Log in to give kudos.')); return; }
+    if (!friendId || !key) return;
+    const name = getSettings().displayName || (currentUser.email || '').split('@')[0];
+    $('kudosBtn').disabled = true;
+    try {
+      const { error } = await supabase.rpc('give_kudos', { p_code: friendId, p_date: key, p_name: name });
+      if (error) throw error;
+      friendKudos.mine.add(friendId + '|' + key);
+      friendKudos.byDate[key] = (friendKudos.byDate[key] || 0) + 1;
+      $('kudosBtn').textContent = t('👏 Kudos sent!');
+      $('kudosHint').textContent = tf('{n} kudos so far', { n: friendKudos.byDate[key] });
+      renderCalendar();
+    } catch (e) {
+      console.error(e);
+      $('kudosBtn').disabled = false;
+      toast(/function|schema cache|does not exist/i.test(e.message || '') ? t('Kudos needs the new Supabase setup (supabase-social.sql).') : t('Could not send kudos. Try again.'), 'error');
+    }
+  });
+
+  // Called once per calendar render.
+  function afterRenderHooks() {
+    if (currentUser && !friendMode) loadMyKudos(false);
+    if (friendMode && friendId && friendKudos.code !== friendId) loadFriendKudos(friendId);
+    refreshWeather(false);
+  }
+
+  // ---------- offline ----------
+  window.addEventListener('offline', () => { toast(t("You're offline. Runs you log are saved on this device and will sync later.")); syncStatus.textContent = 'Offline'; });
+  window.addEventListener('online', () => {
+    toast(t('Back online, syncing…'), 'success');
+    if (currentUser && !friendMode) loadFromSupabase(currentUser.id);
+  });
+  function rememberUser() {
+    try {
+      if (currentUser) localStorage.setItem('runCalendarLastUser', JSON.stringify({ id: currentUser.id, email: currentUser.email }));
+      else localStorage.removeItem('runCalendarLastUser');
+    } catch (e) {}
+  }
+  function cachedUser() { try { return JSON.parse(localStorage.getItem('runCalendarLastUser') || 'null'); } catch (e) { return null; } }
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    const reg = () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service worker:', e));
+    if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg);
+  }
+
+  // ---------- calendar export title (also used for reminders) ----------
+  function icsTitle(r) {
+    const dist = r.plannedDistance ? ` – ${Number(r.plannedDistance).toFixed(1)} km` : '';
+    if (r.type === 'Race') return `🏁 ${t('Race')}${dist}`;
+    if (isCrossType(r.type)) return `${typeLabel(r.type)}${r.duration ? ` – ${Math.round(r.duration)} min` : ''}`;
+    return `${typeLabel(r.type)}${dist}`;
+  }
+
+  loadWxCache();
+
+  // ---------- start-up ----------
   syncSettingsUI();
   updateAuthUI();
+  applyStaticI18n();
 
   (async () => {
     const { data, error } = await supabase.auth.getSession();
@@ -3275,6 +5287,12 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       currentUser = data.session.user;
       updateAuthUI();
       await loadFromSupabase(currentUser.id);
+    } else if (!navigator.onLine && cachedUser()) {
+      // Offline start: keep showing your own saved runs; changes sync when back online.
+      currentUser = cachedUser();
+      updateAuthUI();
+      renderCalendar();
+      syncStatus.textContent = 'Offline';
     } else {
       renderCalendar();
     }
