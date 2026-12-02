@@ -1,818 +1,855 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- PWA manifest -->
-  <link rel="manifest" href="manifest.webmanifest">
-
-  <!-- iOS standalone mode -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="RUNCALENDAR">
-
-  <!-- iOS home-screen icon -->
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
-
-  <!-- Browser theme color -->
-  <meta name="theme-color" content="#070b1a">
-
-  <meta charset="UTF-8" />
-  <title>RunCalendar</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-
-  <!-- Libraries -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-
-  <style>
-    :root {
-      --bg: #0b1220;
-      --card: #020617;
-      --border: #1f2937;
-      --primary: #3b82f6;
-      --danger: #f97373;
-      --text: #e5e7eb;
-      --text-muted: #9ca3af;
-      --radius: 16px;
-      --shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
-      --bg-grad-highlight: rgba(37,99,235,0.3);
-    }
-
-    body[data-theme="light"] {
-      --bg: #f5f5f5;
-      --card: #ffffff;
-      --border: #e0e0e0;
-      --primary: #2563eb;
-      --danger: #ef4444;
-      --text: #111827;
-      --text-muted: #6b7280;
-      --shadow: 0 16px 32px rgba(15, 23, 42, 0.12);
-      --bg-grad-highlight: rgba(59,130,246,0.25);
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: radial-gradient(circle at top, var(--bg-grad-highlight), transparent 60%), var(--bg);
-      color: var(--text);
-      transition: background 0.25s ease, color 0.25s ease;
-    }
-
-    header {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      padding: 0.7rem 1rem 0.9rem;
-      background: linear-gradient(135deg, #020617, #020617);
-      color: #fff;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.6);
-    }
-
-    body[data-theme="light"] header {
-      background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
-    }
-
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    header h1 {
-      font-size: 1.05rem;
-      margin: 0;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    header button {
-      border: none;
-      padding: 0.3rem 0.6rem;
-      cursor: pointer;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      background: rgba(15,23,42,0.9);
-      color: #e5e7eb;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.2rem;
-    }
-
-    header button:hover {
-      background: rgba(31,41,55,0.95);
-    }
-
-    #monthLabel {
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-
-    .theme-toggle {
-      font-size: 0.8rem;
-      border-radius: 999px;
-      padding: 0.3rem 0.7rem;
-    }
-
-    .theme-toggle::after {
-      content: attr(data-label);
-      margin-left: 0.25rem;
-    }
-
-    .auth-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      align-items: center;
-      font-size: 0.8rem;
-      margin-top: 0.25rem;
-    }
-
-    .auth-bar input {
-      padding: 0.25rem 0.55rem;
-      border-radius: 999px;
-      border: 1px solid #4b5563;
-      background: #020617;
-      color: #e5e7eb;
-      font-size: 0.8rem;
-    }
-
-    body[data-theme="light"] .auth-bar input {
-      background: rgba(255,255,255,0.18);
-      border-color: rgba(15,23,42,0.3);
-      color: #0f172a;
-    }
-
-    .auth-bar button {
-      border-radius: 999px;
-      border: none;
-      padding: 0.25rem 0.6rem;
-      font-size: 0.8rem;
-      cursor: pointer;
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .auth-bar .secondary {
-      background: rgba(15,23,42,0.9);
-    }
-
-    .auth-bar .secondary:hover {
-      background: rgba(31,41,55,0.95);
-    }
-
-    .sync-status {
-      font-size: 0.75rem;
-      opacity: 0.85;
-    }
-
-    main {
-      padding: 0.8rem;
-      max-width: 1100px;
-      margin: 0 auto 1.2rem;
-    }
-
-    .toolbar {
-      margin: 0.8rem 0;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-    }
-
-    .toolbar-group {
-      background: rgba(2,6,23,0.9);
-      border-radius: 999px;
-      padding: 0.35rem 0.7rem;
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 0.8rem;
-      backdrop-filter: blur(10px);
-    }
-
-    body[data-theme="light"] .toolbar-group {
-      background: rgba(255,255,255,0.95);
-    }
-
-    .toolbar-group label {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .toolbar-group select,
-    .toolbar-group input[type="date"] {
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      padding: 0.2rem 0.4rem;
-      font-size: 0.8rem;
-      background: var(--card);
-      color: var(--text);
-    }
-
-    .toolbar-group button {
-      border: none;
-      border-radius: 999px;
-      padding: 0.25rem 0.6rem;
-      font-size: 0.78rem;
-      cursor: pointer;
-      background: var(--primary);
-      color: #fff;
-      white-space: nowrap;
-    }
-
-    .calendar-card {
-      background: rgba(2,6,23,0.95);
-      border-radius: var(--radius);
-      padding: 0.8rem;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(16px);
-    }
-
-    body[data-theme="light"] .calendar-card {
-      background: rgba(255,255,255,0.95);
-    }
-
-    .calendar {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-    }
-
-    .weekday {
-      font-weight: 600;
-      text-align: center;
-      padding: 0.3rem 0;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .day {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 0.3rem;
-      min-height: 74px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      border: 1px solid var(--border);
-      font-size: 0.75rem;
-      position: relative;
-      transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.08s ease;
-    }
-
-    .day:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
-      border-color: var(--primary);
-    }
-
-    .day-number {
-      font-weight: 600;
-      margin-bottom: 0.2rem;
-      font-size: 0.85rem;
-    }
-
-    .run-tag {
-      padding: 0.12rem 0.4rem;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      display: inline-block;
-      margin-bottom: 0.15rem;
-      white-space: nowrap;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .type-Rest      { background: #4b5563; color: #e5e7eb; }
-    .type-Easy      { background: #2563eb; color: #e5e7eb; }
-    .type-Tempo     { background: #f97316; color: #111827; }
-    .type-Intervals { background: #facc15; color: #111827; }
-    .type-Long      { background: #22c55e; color: #052e16; }
-
-    body[data-theme="light"] .type-Rest      { background: #e5e7eb; color: #111827; }
-    body[data-theme="light"] .type-Easy      { background: #bfdbfe; color: #1d4ed8; }
-    body[data-theme="light"] .type-Tempo     { background: #fed7aa; color: #9a3412; }
-    body[data-theme="light"] .type-Intervals { background: #fef08a; color: #854d0e; }
-    body[data-theme="light"] .type-Long      { background: #bbf7d0; color: #166534; }
-
-    .day-distance {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .day-distance span.done {
-      font-weight: 600;
-      color: var(--primary);
-    }
-
-    .today {
-      border: 2px solid var(--primary);
-    }
-
-    .today::after {
-      content: "Today";
-      position: absolute;
-      top: 4px;
-      right: 6px;
-      font-size: 0.6rem;
-      color: var(--primary);
-      opacity: 0.9;
-    }
-
-    .completed-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--primary);
-      position: absolute;
-      bottom: 4px;
-      right: 6px;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      z-index: 20;
-    }
-
-    .modal-backdrop.show { display: flex; }
-
-    .modal {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 1rem 1.1rem;
-      width: 100%;
-      max-width: 420px;
-      max-height: 90vh;
-      overflow-y: auto;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-    }
-
-    .modal h2 {
-      margin: 0 0 0.3rem;
-      font-size: 1rem;
-    }
-
-    #modalDate {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 0.6rem;
-    }
-
-    .form-group {
-      margin-bottom: 0.5rem;
-      display: flex;
-      flex-direction: column;
-      font-size: 0.85rem;
-    }
-
-    .form-group label { margin-bottom: 0.15rem; }
-
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      padding: 0.35rem 0.45rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 0.85rem;
-      background: var(--card);
-      color: var(--text);
-    }
-
-    textarea { resize: vertical; }
-
-    .help-text {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      margin-top: 0.2rem;
-    }
-
-    .form-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 0.7rem;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      padding: 0.4rem 0.7rem;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-      font-size: 0.85rem;
-      white-space: nowrap;
-    }
-
-    .btn-primary { background: var(--primary); color: white; }
-    .btn-secondary { background: #4b5563; color: #e5e7eb; }
-    .btn-danger   { background: var(--danger); color: white; }
-
-    body[data-theme="light"] .btn-secondary {
-      background: #e5e7eb;
-      color: #111827;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
-      gap: 0.8rem;
-      margin-top: 1rem;
-    }
-
-    .stats {
-      background: rgba(2,6,23,0.95);
-      border-radius: var(--radius);
-      padding: 0.7rem 0.9rem;
-      border: 1px solid var(--border);
-      font-size: 0.8rem;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(14px);
-    }
-
-    body[data-theme="light"] .stats {
-      background: rgba(255,255,255,0.95);
-    }
-
-    .stats h3 {
-      margin: 0 0 0.5rem;
-      font-size: 0.9rem;
-    }
-
-    .chart-container {
-      margin-top: 0.5rem;
-      background: rgba(15,23,42,0.7);
-      border-radius: 12px;
-      padding: 0.4rem;
-    }
-
-    body[data-theme="light"] .chart-container {
-      background: rgba(249,250,251,0.9);
-    }
-
-    #coachAdvice {
-      margin-top: 0.45rem;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    #streakCurrent, #streakBest {
-      font-weight: 600;
-    }
-
-    .stats-row {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 0.25rem;
-    }
-
-    .stats-row span.label {
-      color: var(--text-muted);
-    }
-
-    .stats-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .stats-header-row select {
-      font-size: 0.75rem;
-      border-radius: 999px;
-      padding: 0.15rem 0.35rem;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text-muted);
-    }
-
-    #shoeSummary, #sleepFatigueSummary {
-      margin-top: 0.4rem;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    #shoeSummary ul {
-      padding-left: 1.1rem;
-      margin: 0.2rem 0 0;
-    }
-
-    #shoeSummary li {
-      margin-bottom: 0.1rem;
-    }
-
-    .fab-today {
-      position: fixed;
-      right: 1rem;
-      bottom: 1rem;
-      border-radius: 999px;
-      padding: 0.6rem 0.9rem;
-      font-size: 0.85rem;
-      border: none;
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-      display: none;
-      z-index: 15;
-    }
-
-    /* MOBILE LAYOUT POLISH */
-    @media (max-width: 700px) {
-      main { padding: 0.9rem 0.9rem 1.4rem; }
-
-      .calendar-card {
-        width: 100%;
-        max-width: 100%;
-        padding: 1rem 1.1rem 1.2rem;
-        margin-top: 0.8rem;
-      }
-
-      .stats {
-        width: 100%;
-        max-width: 100%;
-        padding: 1rem 1.1rem 1.2rem;
-        margin-top: 0.8rem;
-      }
-
-      #analyticsBox { margin-top: 1rem; }
-
-      .stats-grid {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-        width: 100%;
-        margin-left: auto;
-        margin-right: auto;
-      }
-
-      .calendar { gap: 2px; width: 100%; max-width: 100%; grid-template-columns: repeat(7, 1fr); }
-
-      .day {
-        min-height: 70px;
-        padding: 0.35rem;
-        min-width: 0;
-        width: 100%;
-        box-sizing: border-box;
-      }
-
-      .weekday { font-size: 0.7rem; }
-
-      header { position: static; top: auto; box-shadow: none; }
-
-      .auth-bar {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.5rem;
-      }
-
-      .auth-bar input,
-      .auth-bar button,
-      .auth-bar .sync-status { width: 100%; }
-
-      .toolbar {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.75rem;
-        width: 100%;
-        margin-left: auto;
-        margin-right: auto;
-      }
-
-      .toolbar-group {
-        border-radius: 12px;
-        width: 100%;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.5rem;
-      }
-
-      .toolbar-group select,
-      .toolbar-group input,
-      .toolbar-group button { width: 100%; }
-
-      .fab-today {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.25rem;
-      }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>RunCalendar · Plan, log & analyze your running</title>
+<meta name="description" content="Plan your training, log your runs and track your progress." />
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RunCalendar">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="theme-color" content="#0a0f1c">
+
+<!-- Font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Libraries (pinned major versions) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+<style>
+/* ================= Design tokens ================= */
+:root {
+  --primary: #3b82f6;                 /* accent – overridden by colour theme */
+  --bg-grad-highlight: rgba(59,130,246,0.18);
+
+  --bg: #0a0f1c;
+  --surface: #111827;
+  --surface-2: #0d1424;
+  --surface-hover: #172033;
+  --border: rgba(148,163,184,0.12);
+  --border-strong: rgba(148,163,184,0.22);
+  --text: #e8ecf4;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+  --danger: #f43f5e;
+  --success: #22c55e;
+  --warning: #f59e0b;
+
+  --t-rest: #64748b;
+  --t-easy: #3b82f6;
+  --t-tempo: #f97316;
+  --t-intervals: #eab308;
+  --t-long: #22c55e;
+  --t-race: #f43f5e;
+
+  --radius-lg: 18px;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 10px 30px rgba(0,0,0,0.35);
+  --shadow-pop: 0 24px 60px rgba(0,0,0,0.55);
+  --font: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+body[data-theme="light"] {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-hover: #f1f5f9;
+  --border: rgba(15,23,42,0.08);
+  --border-strong: rgba(15,23,42,0.16);
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --text-faint: #94a3b8;
+  --shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 24px rgba(15,23,42,0.06);
+  --shadow-pop: 0 24px 60px rgba(15,23,42,0.22);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
+  background:
+    radial-gradient(1200px 500px at 50% -200px, var(--bg-grad-highlight), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .25s ease, color .25s ease;
+  min-height: 100vh;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.hidden { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+svg.icon { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ================= Buttons & inputs ================= */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  height: 38px; padding: 0 .95rem;
+  border-radius: 999px; border: 1px solid transparent;
+  font-size: .875rem; font-weight: 600; white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease, transform .05s ease, opacity .15s;
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { background: transparent; border-color: var(--border-strong); color: var(--text); }
+.btn-ghost:hover { background: var(--surface-hover); }
+.btn-soft { background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
+.btn-soft:hover { background: color-mix(in srgb, var(--primary) 22%, transparent); }
+.btn-danger { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.btn-danger:hover { background: color-mix(in srgb, var(--danger) 24%, transparent); }
+.btn-danger-solid { background: var(--danger); color: #fff; }
+.btn-sm { height: 32px; padding: 0 .75rem; font-size: .8rem; }
+.btn-block { width: 100%; }
+
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+  transition: background .15s, color .15s, border-color .15s;
+  flex: none;
+}
+.icon-btn:hover { background: var(--surface-hover); color: var(--text); border-color: var(--border-strong); }
+
+.input, select.input, textarea.input {
+  width: 100%; height: 40px; padding: 0 .8rem;
+  border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
+  background: var(--surface-2); color: var(--text);
+  outline: none; transition: border-color .15s, box-shadow .15s;
+}
+textarea.input { height: auto; padding: .6rem .8rem; resize: vertical; min-height: 74px; }
+.input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent); }
+.input.invalid { border-color: var(--danger); }
+.field { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.field > label { font-size: .78rem; font-weight: 600; color: var(--text-muted); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.hint { font-size: .74rem; color: var(--text-faint); min-height: 1em; }
+
+/* ================= App bar ================= */
+.appbar {
+  position: sticky; top: 0; z-index: 30;
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top);
+}
+.appbar-inner {
+  max-width: 1240px; margin: 0 auto;
+  display: flex; align-items: center; gap: .75rem;
+  padding: .7rem 1rem;
+}
+.brand { display: flex; align-items: center; gap: .6rem; font-weight: 800; letter-spacing: -.01em; font-size: 1.05rem; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 55%, #000));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 40%, transparent);
+}
+.brand-mark svg { width: 19px; height: 19px; }
+.appbar-spacer { flex: 1; }
+.appbar-actions { display: flex; align-items: center; gap: .4rem; }
+.account-chip {
+  display: inline-flex; align-items: center; gap: .5rem;
+  height: 38px; padding: 0 .35rem 0 .35rem; border-radius: 999px;
+  border: 1px solid var(--border); background: transparent; color: var(--text);
+  font-weight: 600; font-size: .85rem;
+}
+.account-chip:hover { background: var(--surface-hover); }
+.avatar {
+  width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center;
+  background: var(--primary); color: #fff; font-size: .8rem; font-weight: 700; text-transform: uppercase;
+}
+.account-chip .chip-label { padding-right: .45rem; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sync-pill { font-size: .75rem; color: var(--text-faint); white-space: nowrap; }
+
+/* ================= Layout ================= */
+main { max-width: 1240px; margin: 0 auto; padding: 1.1rem 1rem 5rem; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.card-pad { padding: 1.1rem 1.2rem; }
+.card-title { margin: 0; font-size: .95rem; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: .5rem; }
+.card-sub { margin: .15rem 0 0; font-size: .8rem; color: var(--text-muted); }
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; margin-bottom: .9rem; }
+
+/* Hero (logged out) */
+.hero {
+  display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem; align-items: center;
+  padding: 1.6rem 1.7rem; margin-bottom: 1.1rem; overflow: hidden; position: relative;
+}
+.hero::before {
+  content: ""; position: absolute; inset: -40% -10% auto auto; width: 420px; height: 420px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--primary) 28%, transparent), transparent 65%);
+  pointer-events: none;
+}
+.hero h2 { margin: 0 0 .5rem; font-size: 1.7rem; line-height: 1.15; letter-spacing: -.025em; font-weight: 800; }
+.hero p { margin: 0; color: var(--text-muted); max-width: 46ch; }
+.hero-points { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1rem; }
+.hero-points span { font-size: .75rem; font-weight: 600; padding: .3rem .6rem; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+.auth-form { display: grid; gap: .6rem; position: relative; }
+.auth-form .btns { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.auth-status { font-size: .78rem; color: var(--text-muted); min-height: 1.1em; }
+
+/* Friend banner */
+.friend-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  padding: .75rem 1rem; margin-bottom: 1rem; border-radius: var(--radius);
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  font-weight: 600; font-size: .88rem;
+}
+
+/* KPI tiles */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; margin-bottom: 1rem; }
+.kpi { padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; min-height: 132px; }
+.kpi-label { display: flex; align-items: center; gap: .45rem; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+.kpi-label svg { width: 15px; height: 15px; color: var(--primary); }
+.kpi-value { font-size: 1.65rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.kpi-value small { font-size: .85rem; font-weight: 600; color: var(--text-muted); letter-spacing: 0; }
+.kpi-meta { font-size: .78rem; color: var(--text-muted); }
+.kpi-meta b { color: var(--text); font-weight: 600; }
+.progress { height: 7px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; margin-top: auto; }
+.progress > span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 60%, #fff)); transition: width .5s ease; }
+.kpi-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: auto; }
+
+/* Main grid */
+.main-col { min-width: 0; }
+.grid-main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1rem; align-items: start; }
+.side { display: grid; gap: 1rem; }
+
+/* Calendar */
+.cal-card { padding: 1rem 1rem 1.1rem; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .9rem; flex-wrap: wrap; }
+.month-nav { display: flex; align-items: center; gap: .4rem; }
+#monthLabel { font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; min-width: 9.5em; text-align: center; }
+.month-summary { display: flex; gap: 1rem; font-size: .8rem; color: var(--text-muted); }
+.month-summary b { color: var(--text); font-weight: 700; }
+
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) 76px; gap: 6px; }
+.weekday { text-align: center; font-size: .7rem; font-weight: 700; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; padding: .2rem 0 .35rem; }
+.day {
+  position: relative; min-height: 92px; padding: .45rem .5rem .5rem;
+  border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2);
+  display: flex; flex-direction: column; gap: .3rem; min-width: 0; text-align: left;
+  transition: border-color .15s, background .15s, transform .08s;
+  cursor: pointer; outline: none;
+}
+.day:hover, .day:focus-visible { border-color: color-mix(in srgb, var(--primary) 55%, transparent); background: var(--surface-hover); }
+.day.empty { visibility: hidden; }
+.day.past:not(.has-run) .day-number { color: var(--text-faint); }
+.day-top { display: flex; align-items: center; justify-content: space-between; gap: .25rem; }
+.day-number { font-size: .82rem; font-weight: 700; }
+.today { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary) inset; }
+.today .day-number {
+  background: var(--primary); color: #fff; border-radius: 999px;
+  min-width: 22px; height: 22px; display: inline-grid; place-items: center; padding: 0 6px; font-size: .75rem;
+}
+.done-check { width: 18px; height: 18px; border-radius: 999px; display: grid; place-items: center; background: color-mix(in srgb, var(--success) 18%, transparent); color: var(--success); }
+.done-check svg { width: 12px; height: 12px; stroke-width: 3; }
+.missed-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--warning); opacity: .8; }
+
+.run-tag {
+  display: inline-flex; align-items: center; gap: .3rem; max-width: 100%;
+  font-size: .7rem; font-weight: 700; padding: .18rem .45rem; border-radius: 7px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  --c: var(--t-rest);
+  color: color-mix(in srgb, var(--c) 82%, var(--text));
+  background: color-mix(in srgb, var(--c) 17%, transparent);
+}
+.run-tag::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--c); flex: none; }
+.type-Rest { --c: var(--t-rest); }
+.type-Easy { --c: var(--t-easy); }
+.type-Tempo { --c: var(--t-tempo); }
+.type-Intervals { --c: var(--t-intervals); }
+.type-Long { --c: var(--t-long); }
+.type-Race { --c: var(--t-race); }
+.day.is-race { background: color-mix(in srgb, var(--t-race) 9%, var(--surface-2)); border-color: color-mix(in srgb, var(--t-race) 45%, transparent); }
+
+.day-distance { font-size: .72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.day-distance .done { color: var(--text); font-weight: 700; }
+
+.week-total {
+  border-radius: 12px; padding: .5rem .4rem; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .15rem;
+  background: transparent; border: 1px dashed var(--border-strong); text-align: center;
+}
+.week-total .wk-done { font-size: .95rem; font-weight: 800; letter-spacing: -.02em; }
+.week-total .wk-plan { font-size: .68rem; color: var(--text-muted); }
+.week-total .wk-bar { width: 80%; height: 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: .2rem; }
+.week-total .wk-bar span { display: block; height: 100%; background: var(--primary); }
+
+.legend { display: flex; flex-wrap: wrap; gap: .5rem .9rem; margin-top: .85rem; font-size: .74rem; color: var(--text-muted); }
+.legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.legend i { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+.shortcut-hint { margin-left: auto; color: var(--text-faint); }
+kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border-radius: 5px; border: 1px solid var(--border-strong); background: var(--surface-2); }
+
+/* Side cards */
+.coach-text { font-size: .86rem; line-height: 1.6; color: var(--text); margin: 0; }
+.coach-text + .analysis { margin-top: .8rem; padding-top: .8rem; border-top: 1px solid var(--border); font-size: .8rem; color: var(--text-muted); line-height: 1.55; }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
+.seg button { border: 0; background: transparent; color: var(--text-muted); font-size: .72rem; font-weight: 700; padding: .25rem .6rem; border-radius: 999px; }
+.seg button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+
+.stat-list { display: grid; gap: .55rem; }
+.stat-line { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: .84rem; }
+.stat-line span:first-child { color: var(--text-muted); }
+.stat-line span:last-child { font-weight: 700; }
+
+.shoe-item { display: grid; gap: .3rem; }
+.shoe-item + .shoe-item { margin-top: .7rem; }
+.shoe-top { display: flex; justify-content: space-between; gap: .5rem; font-size: .84rem; }
+.shoe-top b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shoe-top span { color: var(--text-muted); white-space: nowrap; }
+.shoe-bar { height: 6px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+.shoe-bar span { display: block; height: 100%; background: var(--success); }
+.shoe-bar span.warn { background: var(--warning); }
+.shoe-bar span.bad { background: var(--danger); }
+.muted { color: var(--text-muted); font-size: .82rem; }
+#shoeSummary ul, #shoeSummary li { display: none; } /* legacy markup, replaced by bars */
+
+/* Charts */
+.charts-card { margin-top: 1rem; }
+.charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.chart-panel { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: .85rem .9rem .7rem; min-width: 0; }
+.chart-panel h4 { margin: 0 0 .5rem; font-size: .8rem; font-weight: 700; color: var(--text-muted); }
+.chart-box { position: relative; height: 210px; }
+.chart-empty { height: 210px; display: grid; place-items: center; text-align: center; color: var(--text-faint); font-size: .8rem; padding: 1rem; }
+.chart-panel.wide { grid-column: 1 / -1; }
+
+/* Footer actions */
+.footer-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; justify-content: flex-end; }
+
+/* ================= Modals ================= */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(2,6,23,.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center; padding: 1rem;
+}
+.modal-backdrop.show { display: flex; animation: fadeIn .15s ease; }
+.modal {
+  width: 100%; max-width: 520px; max-height: min(92vh, 860px); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 22px;
+  box-shadow: var(--shadow-pop); animation: popIn .18s ease;
+}
+.modal-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 1.05rem 1.25rem .9rem; background: var(--surface); border-bottom: 1px solid var(--border); }
+.modal-head h2 { margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: -.01em; }
+.modal-head p { margin: .1rem 0 0; font-size: .8rem; color: var(--text-muted); }
+.modal-body { padding: 1.1rem 1.25rem; display: grid; gap: 1rem; }
+.modal-foot { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .85rem 1.25rem; border-top: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
+.modal-foot .right { display: flex; gap: .5rem; margin-left: auto; }
+.section-label { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; color: var(--text-faint); display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.section { display: grid; gap: .75rem; }
+.section + .section { padding-top: 1rem; border-top: 1px solid var(--border); }
+
+.type-picker { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .4rem; }
+.type-picker button {
+  --c: var(--t-rest);
+  height: 36px; border-radius: 10px; font-size: .74rem; font-weight: 700;
+  border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 .2rem;
+}
+.type-picker button.active { border-color: var(--c); color: color-mix(in srgb, var(--c) 80%, var(--text)); background: color-mix(in srgb, var(--c) 16%, transparent); }
+
+.scale { display: grid; grid-template-columns: repeat(10, minmax(0,1fr)); gap: 4px; }
+.scale button { height: 32px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-muted); font-size: .78rem; font-weight: 700; padding: 0; }
+.scale button.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+.swatches { display: flex; gap: .6rem; flex-wrap: wrap; }
+.swatch { width: 36px; height: 36px; border-radius: 999px; border: 3px solid transparent; outline: 1px solid var(--border-strong); background: var(--sw); }
+.swatch.active { border-color: var(--surface); outline: 2px solid var(--sw); }
+
+.code-box { display: flex; align-items: center; gap: .5rem; padding: .55rem .55rem .55rem .9rem; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px dashed var(--border-strong); }
+.code-box code { flex: 1; font-size: 1rem; font-weight: 700; letter-spacing: .06em; overflow: hidden; text-overflow: ellipsis; }
+
+.plan-preview { padding: .8rem .9rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--primary) 9%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent); font-size: .82rem; color: var(--text); line-height: 1.55; }
+.plan-preview:empty { display: none; }
+
+/* Toasts */
+.toasts { position: fixed; z-index: 80; left: 50%; bottom: calc(1.2rem + env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: .5rem; width: min(92vw, 420px); pointer-events: none; }
+.toast {
+  pointer-events: auto; display: flex; align-items: flex-start; gap: .6rem;
+  padding: .75rem .9rem; border-radius: 14px; font-size: .85rem; font-weight: 500;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-pop); animation: toastIn .2s ease;
+}
+.toast::before { content: ""; width: 8px; height: 8px; margin-top: .4rem; border-radius: 999px; background: var(--primary); flex: none; }
+.toast.error::before { background: var(--danger); }
+.toast.success::before { background: var(--success); }
+.toast.out { animation: toastOut .2s ease forwards; }
+
+/* Floating today button (mobile) */
+.fab-today { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 25; display: none; box-shadow: 0 12px 28px rgba(0,0,0,.4); }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ================= Responsive ================= */
+@media (max-width: 1080px) {
+  .grid-main { grid-template-columns: 1fr; }
+  .side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .side > .card:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 860px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  main { padding: .8rem .65rem 6rem; }
+  .appbar-inner { padding: .6rem .75rem; gap: .5rem; }
+  .brand-name { display: none; }
+  .account-chip .chip-label { display: none; }
+  .sync-pill { display: none; }
+  .kpis { gap: .6rem; }
+  .kpi { padding: .85rem .9rem; min-height: 118px; }
+  .kpi-value { font-size: 1.15rem; }
+  .kpi-label { font-size: .68rem; }
+  .side { grid-template-columns: 1fr; }
+  .charts-grid { grid-template-columns: 1fr; }
+  .cal-card { padding: .75rem .5rem .85rem; }
+  .cal-head { padding: 0 .3rem; }
+  #monthLabel { font-size: 1.02rem; min-width: 8.5em; }
+  .calendar { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+  .weekday.wk-col, .week-total { display: none; }
+  .day { min-height: 64px; padding: .3rem .25rem; border-radius: 9px; gap: .2rem; align-items: center; text-align: center; }
+  .day-top { justify-content: center; }
+  .done-check, .missed-dot { position: absolute; top: 3px; right: 3px; width: 14px; height: 14px; }
+  .missed-dot { width: 6px; height: 6px; top: 5px; right: 5px; }
+  .done-check svg { width: 9px; height: 9px; }
+  .run-tag { font-size: 0; padding: 0; background: none; gap: 0; }
+  .run-tag::before { width: 8px; height: 8px; }
+  .day-distance { font-size: .66rem; }
+  .day-distance .of { display: none; }
+  .legend .shortcut-hint { display: none; }
+  .hero { padding: 1.2rem; }
+  .hero h2 { font-size: 1.35rem; }
+  .modal-backdrop { align-items: flex-end; padding: 0; }
+  .modal { max-width: none; border-radius: 22px 22px 0 0; max-height: 94vh; }
+  .type-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .scale button { height: 30px; font-size: .72rem; }
+  .fab-today { display: inline-flex; }
+  .footer-actions { justify-content: stretch; }
+  .footer-actions .btn { flex: 1 1 100%; }
+}
+</style>
 </head>
 
 <body data-theme="dark">
-<header>
-  <div class="header-top">
-    <h1>RUNCALENDAR</h1>
-    <div class="header-controls">
-      <button id="prevMonthBtn">&lt;</button>
-      <div id="monthLabel"></div>
-      <button id="nextMonthBtn">&gt;</button>
-      <button id="themeToggleBtn" class="theme-toggle" data-label="Light">🌞</button>
-    </div>
-  </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-run" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v5"/><path d="M6 12l3-3 4 1 3 3 3 1"/><path d="M11 15l1.5-5"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+    <symbol id="i-plan" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-5 5-5 8-1-1-2-2-2-4-2 2-2 5-2 8 0 4 3 7 7 7z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></symbol>
+    <symbol id="i-coach" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-shoe" viewBox="0 0 24 24"><path d="M2 18h20v-2c0-1.5-1-2.5-3-3l-5-1.5L11 7H7L6 9 3 8 2 12z"/><path d="M2 18v2h20v-2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+  </defs>
+</svg>
 
-  <div class="auth-bar">
-    <input id="loginEmail" type="email" placeholder="Email" />
-    <input id="loginPassword" type="password" placeholder="Password" />
-    <button id="loginBtn" class="secondary">Log in</button>
-    <button id="signupBtn">Sign up</button>
-    <button id="logoutBtn" style="display:none;" class="secondary">Log out</button>
-    <span id="authStatus" class="sync-status">Not logged in</span>
-    <span id="shareCode" class="sync-status"></span>
-    <span id="syncStatus" class="sync-status"></span>
+<header class="appbar">
+  <div class="appbar-inner">
+    <div class="brand">
+      <div class="brand-mark"><svg class="icon"><use href="#i-run"/></svg></div>
+      <span class="brand-name">RunCalendar</span>
+    </div>
+    <div class="appbar-spacer"></div>
+    <span id="syncStatus" class="sync-pill" aria-live="polite"></span>
+    <div class="appbar-actions">
+      <button class="icon-btn" id="openPlanBtn" title="Training plan" aria-label="Training plan"><svg class="icon"><use href="#i-plan"/></svg></button>
+      <button class="icon-btn" id="openFriendsBtn" title="Friends" aria-label="Friends"><svg class="icon"><use href="#i-users"/></svg></button>
+      <button class="icon-btn" id="openSettingsBtn" title="Settings" aria-label="Settings"><svg class="icon"><use href="#i-sliders"/></svg></button>
+      <button class="account-chip hidden" id="accountChip" title="Account" aria-label="Account">
+        <span class="avatar" id="accountAvatar">?</span><span class="chip-label" id="accountLabel"></span>
+      </button>
+    </div>
   </div>
 </header>
 
 <main>
-  <div class="toolbar">
-    <div class="toolbar-group">
-      <label for="planSelect">Plan</label>
-      <select id="planSelect">
-        <option value="none">None</option>
-        <option value="5k-beginner">5K Beginner</option>
-        <option value="10k-build">10K Build</option>
-        <option value="hm-12w">Half Marathon</option>
-        <option value="marathon">Marathon</option>
-      </select>
-      <label for="planStartDate">Start</label>
-      <input type="date" id="planStartDate" />
-      <label for="planRaceDate">Race</label>
-      <input type="date" id="planRaceDate" />
-      <label for="planDaysPerWeek">Days/wk</label>
-      <select id="planDaysPerWeek">
-        <option value="3">3</option>
-        <option value="4" selected>4</option>
-        <option value="5">5</option>
-        <option value="6">6</option>
-      </select>
-      <button id="applyPlanBtn">Apply</button>
-      <button id="clearPlanBtn" style="background:var(--danger);color:white;">Clear plan</button>
-      <button id="forceClearPlanBtn" style="background:transparent;border:1px solid var(--danger);color:var(--danger);">
-        Force clear
-      </button>
-	<button id="exportICSBtn">Export Plan to Calendar (.ics)</button>
+  <!-- Logged-out hero with sign in -->
+  <section class="card hero hidden" id="hero">
+    <div>
+      <h2>Train smarter.<br>Every kilometre counts.</h2>
+      <p>Plan your build-up to race day, log every run, and get coaching feedback based on how training actually feels.</p>
+      <div class="hero-points">
+        <span>Plans with taper</span><span>Race prediction</span><span>Coach in EN / GR</span><span>Shoe tracking</span><span>Share with friends</span>
+      </div>
     </div>
-	
+    <form class="auth-form" id="authForm" onsubmit="return false;">
+      <div class="field"><label for="loginEmail">Email</label><input class="input" id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" /></div>
+      <div class="field"><label for="loginPassword">Password</label><input class="input" id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password" /></div>
+      <div class="btns">
+        <button class="btn btn-primary" id="loginBtn" type="submit">Log in</button>
+        <button class="btn btn-ghost" id="signupBtn" type="button">Create account</button>
+      </div>
+      <div class="auth-status" id="authStatus">Not logged in</div>
+    </form>
+  </section>
 
-    <div class="toolbar-group">
-      <label for="colorThemeSelect">Theme</label>
-      <select id="colorThemeSelect">
-        <option value="default">Default</option>
-        <option value="ocean">Ocean</option>
-        <option value="sunset">Sunset</option>
-        <option value="forest">Forest</option>
-        <option value="neon">Neon</option>
-      </select>
-    </div>
-
-    <div class="toolbar-group">
-      <label for="friendCodeInput">Friend code</label>
-      <input id="friendCodeInput" type="text" placeholder="paste code" />
-      <button id="viewFriendBtn">View</button>
-      <button id="backToMeBtn">Me</button>
-    </div>
+  <!-- Friend view banner -->
+  <div class="friend-banner hidden" id="friendBanner">
+    <span>👀 Viewing a friend's calendar (read-only)</span>
+    <button class="btn btn-sm btn-primary" id="backToMeBtn">Back to my calendar</button>
   </div>
 
-  <div class="calendar-card">
-    <div class="calendar" id="calendar"></div>
-  </div>
-
-  <div class="stats-grid">
-    <div class="stats" id="statsBox">
-      <h3>This Week</h3>
-      <div class="stats-row"><span class="label">Planned km</span><span id="statsPlannedKm">0</span></div>
-      <div class="stats-row"><span class="label">Done km</span><span id="statsDoneKm">0</span></div>
-      <div class="stats-row"><span class="label">Runs logged</span><span id="statsRuns">0</span></div>
-
-      <div class="stats-row" style="margin-top:0.4rem;"><span class="label">Current streak</span><span id="streakCurrent">0 days</span></div>
-      <div class="stats-row"><span class="label">Best streak</span><span id="streakBest">0 days</span></div>
-
-      <div id="sleepFatigueSummary"></div>
-      <div id="shoeSummary"></div>
-
-      <button class="btn btn-primary" id="pdfBtn" style="margin-top:0.6rem;">Download month report (PDF)</button>
+  <!-- KPI tiles -->
+  <section class="kpis" id="statsBox">
+    <div class="card kpi">
+      <div class="kpi-label"><svg class="icon"><use href="#i-bolt"/></svg>This week</div>
+      <div class="kpi-value"><span id="statsDoneKm">0</span> <small>/ <span id="statsPlannedKm">0</span> km</small></div>
+      <div class="kpi-meta"><b id="statsRuns">0</b> <span id="statsRunsLabel">runs</span> logged · <span id="weekPct">0% of plan</span></div>
+      <div class="progress"><span id="weekProgress"></span></div>
     </div>
+    <div class="card kpi">
+      <div class="kpi-label"><svg class="icon"><use href="#i-fire"/></svg>Streak</div>
+      <div class="kpi-value" id="streakCurrent">0 days</div>
+      <div class="kpi-meta">Best: <b id="streakBest">0 days</b></div>
+      <div class="kpi-meta" id="monthKmMeta" style="margin-top:auto;"></div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label"><svg class="icon"><use href="#i-next"/></svg>Next run</div>
+      <div class="kpi-value" id="nextRunTitle">—</div>
+      <div class="kpi-meta" id="nextRunMeta">Nothing planned yet</div>
+      <div class="kpi-row"><span class="kpi-meta" id="nextRunWhen"></span><button class="btn btn-sm btn-soft hidden" id="nextRunLogBtn">Log it</button></div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label"><svg class="icon"><use href="#i-flag"/></svg>Race day</div>
+      <div class="kpi-value" id="raceCountdown">—</div>
+      <div class="kpi-meta" id="raceMeta">No race planned</div>
+      <div class="kpi-meta" id="racePrediction" style="margin-top:auto;"></div>
+    </div>
+  </section>
 
-    <div class="stats" id="analyticsBox">
-      <div class="stats-header-row">
-        <h3>Progress & Coach</h3>
-        <div>
-          <label for="coachLangSelect" style="font-size:0.75rem;color:var(--text-muted);margin-right:0.2rem;">Coach lang</label>
-          <select id="coachLangSelect">
-            <option value="en">EN</option>
-            <option value="gr">GR</option>
-          </select>
+  <div class="grid-main">
+    <div class="main-col">
+    <!-- Calendar -->
+    <section class="card cal-card">
+      <div class="cal-head">
+        <div class="month-nav">
+          <button class="icon-btn" id="prevMonthBtn" aria-label="Previous month"><svg class="icon"><use href="#i-left"/></svg></button>
+          <div id="monthLabel"></div>
+          <button class="icon-btn" id="nextMonthBtn" aria-label="Next month"><svg class="icon"><use href="#i-right"/></svg></button>
+          <button class="btn btn-sm btn-ghost" id="todayBtn">Today</button>
         </div>
+        <div class="month-summary" id="monthSummary"></div>
       </div>
-
-      <div class="chart-container">
-        <canvas id="weekDistanceCanvas" height="120"></canvas>
+      <div class="calendar" id="calendar"></div>
+      <div class="legend">
+        <span><i style="background:var(--t-easy)"></i>Easy</span>
+        <span><i style="background:var(--t-tempo)"></i>Tempo</span>
+        <span><i style="background:var(--t-intervals)"></i>Intervals</span>
+        <span><i style="background:var(--t-long)"></i>Long</span>
+        <span><i style="background:var(--t-race)"></i>Race</span>
+        <span><i style="background:var(--t-rest)"></i>Rest</span>
+        <span class="shortcut-hint"><kbd>←</kbd> <kbd>→</kbd> month · <kbd>T</kbd> today</span>
       </div>
+    </section>
 
-      <div class="chart-container" style="margin-top:0.45rem;">
-        <canvas id="weekPaceCanvas" height="120"></canvas>
+  <!-- Charts -->
+    <section class="card card-pad charts-card">
+      <div class="card-head">
+        <div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-chart"/></svg>Progress</h3><p class="card-sub">Trends from your logged runs</p></div>
       </div>
-
-      <div class="chart-container" style="margin-top:0.45rem;">
-        <canvas id="rpePaceCanvas" height="120"></canvas>
+      <div class="charts-grid">
+        <div class="chart-panel"><h4>Weekly distance (km)</h4><div class="chart-box"><canvas id="weekDistanceCanvas"></canvas></div><div class="chart-empty hidden">Log a few runs to see your weekly volume.</div></div>
+        <div class="chart-panel"><h4>Average pace per week</h4><div class="chart-box"><canvas id="weekPaceCanvas"></canvas></div><div class="chart-empty hidden">Add actual pace to your runs to see the trend.</div></div>
+        <div class="chart-panel"><h4>Effort vs pace (last 60 days)</h4><div class="chart-box"><canvas id="rpePaceCanvas"></canvas></div><div class="chart-empty hidden">Log pace and RPE together to see how effort relates to speed.</div></div>
+        <div class="chart-panel"><h4>Run type mix (last 60 days)</h4><div class="chart-box"><canvas id="typeMixCanvas"></canvas></div><div class="chart-empty hidden">No runs in the last 60 days.</div></div>
+        <div class="chart-panel wide"><h4>Effort distribution (RPE, last 60 days)</h4><div class="chart-box"><canvas id="rpeHistogramCanvas"></canvas></div><div class="chart-empty hidden">Log RPE (how it felt) to see your effort distribution.</div></div>
       </div>
-
-      <div class="chart-container" style="margin-top:0.45rem;">
-        <canvas id="typeMixCanvas" height="120"></canvas>
-      </div>
-
-      <div class="chart-container" style="margin-top:0.45rem;">
-        <canvas id="rpeHistogramCanvas" height="120"></canvas>
-      </div>
-
-      <p id="coachAdvice"></p>
-      <div id="runningAnalysis" style="margin-top:0.5rem;font-size:0.78rem;color:var(--text-muted);"></div>
+    </section>
     </div>
+
+    <!-- Side -->
+    <aside class="side">
+      <section class="card card-pad" id="analyticsBox">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-coach"/></svg>Coach</h3>
+            <p class="card-sub">Based on your last 4 weeks</p>
+          </div>
+          <div class="seg" id="coachLangSeg">
+            <button data-lang="en">EN</button><button data-lang="gr">GR</button>
+          </div>
+          <select id="coachLangSelect" class="hidden"><option value="en">EN</option><option value="gr">GR</option></select>
+        </div>
+        <p class="coach-text" id="coachAdvice"></p>
+        <div class="analysis" id="runningAnalysis"></div>
+      </section>
+
+      <section class="card card-pad">
+        <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-heart"/></svg>Recovery</h3><p class="card-sub">Sleep & fatigue, last 7 days</p></div></div>
+        <div id="sleepFatigueSummary" class="hidden"></div>
+        <div class="stat-list" id="recoveryList"></div>
+      </section>
+
+      <section class="card card-pad">
+        <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-shoe"/></svg>Shoes</h3><p class="card-sub">Replace around 600–800 km</p></div></div>
+        <div id="shoeSummary" class="hidden"></div>
+        <div id="shoeList"></div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="footer-actions">
+    <button class="btn btn-ghost" id="exportICSBtn"><svg class="icon"><use href="#i-calendar"/></svg>Export to calendar (.ics)</button>
+    <button class="btn btn-ghost" id="pdfBtn"><svg class="icon"><use href="#i-download"/></svg>Month report (PDF)</button>
   </div>
 </main>
 
-<button class="fab-today" id="todayFab">📅 Today</button>
+<button class="btn btn-primary fab-today" id="todayFab"><svg class="icon"><use href="#i-plus"/></svg>Log today</button>
 
-<div class="modal-backdrop" id="modalBackdrop">
+<!-- ===== Run editor ===== -->
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="runModalTitle">
   <div class="modal">
-    <h2>Edit Run</h2>
-    <p id="modalDate"></p>
-
-    <div class="form-group">
-      <label>Type</label>
-      <select id="runType">
-        <option value="Rest">Rest</option>
-        <option value="Easy">Easy</option>
-        <option value="Tempo">Tempo</option>
-        <option value="Intervals">Intervals</option>
-        <option value="Long">Long</option>
-      </select>
+    <div class="modal-head">
+      <div><h2 id="runModalTitle">Edit run</h2><p id="modalDate"></p></div>
+      <button class="icon-btn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
     </div>
+    <div class="modal-body">
+      <div class="section">
+        <div class="section-label">Workout</div>
+        <div class="type-picker" id="typePicker">
+          <button type="button" data-type="Rest" style="--c:var(--t-rest)">Rest</button>
+          <button type="button" data-type="Easy" style="--c:var(--t-easy)">Easy</button>
+          <button type="button" data-type="Tempo" style="--c:var(--t-tempo)">Tempo</button>
+          <button type="button" data-type="Intervals" style="--c:var(--t-intervals)">Intervals</button>
+          <button type="button" data-type="Long" style="--c:var(--t-long)">Long</button>
+          <button type="button" data-type="Race" style="--c:var(--t-race)">Race</button>
+        </div>
+        <select id="runType" class="hidden">
+          <option value="Rest">Rest</option><option value="Easy">Easy</option><option value="Tempo">Tempo</option>
+          <option value="Intervals">Intervals</option><option value="Long">Long</option><option value="Race">Race</option>
+        </select>
+        <div class="field">
+          <label for="workoutTemplate">Workout template (optional)</label>
+          <select class="input" id="workoutTemplate">
+            <option value="">None</option>
+            <option value="4x400_1k_tempo">4×400m + 1 km tempo</option>
+            <option value="6x800_vo2">6×800m VO₂</option>
+            <option value="tempo20">20 min tempo</option>
+          </select>
+          <div class="hint" id="templateHint"></div>
+        </div>
+      </div>
 
-    <div class="form-group">
-      <label>Workout template (optional)</label>
-      <select id="workoutTemplate">
-        <option value="">None</option>
-        <option value="4x400_1k_tempo">4×400m + 1 km tempo</option>
-        <option value="6x800_vo2">6×800m VO₂</option>
-        <option value="tempo20">20 min tempo</option>
-      </select>
-      <div class="help-text" id="templateHint"></div>
+      <div class="section">
+        <div class="section-label">Plan</div>
+        <div class="field-row">
+          <div class="field"><label for="plannedDistance">Distance (km)</label><input class="input" type="number" inputmode="decimal" step="0.1" min="0" id="plannedDistance" /></div>
+          <div class="field"><label for="plannedPace">Pace (min/km)</label><input class="input" type="text" id="plannedPace" placeholder="6:00 or 5:30–5:40" /></div>
+        </div>
+        <div class="hint" id="plannedDuration"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Actual <button type="button" class="btn btn-sm btn-soft" id="markDoneBtn"><svg class="icon" style="width:14px;height:14px"><use href="#i-check"/></svg>Done as planned</button></div>
+        <div class="field-row">
+          <div class="field"><label for="actualDistance">Distance (km)</label><input class="input" type="number" inputmode="decimal" step="0.01" min="0" id="actualDistance" /></div>
+          <div class="field"><label for="actualPace">Pace (min/km)</label><input class="input" type="text" id="actualPace" placeholder="5:50" /></div>
+        </div>
+        <div class="hint" id="actualDuration"></div>
+        <div class="field">
+          <label>How it felt (RPE 1–10)</label>
+          <div class="scale" data-target="rpe"></div>
+          <input type="number" min="1" max="10" id="rpe" class="hidden" />
+        </div>
+        <div class="field">
+          <label for="shoe">Shoe</label>
+          <input class="input" type="text" id="shoe" placeholder="e.g. Pegasus 41" list="shoeOptions" />
+          <datalist id="shoeOptions"></datalist>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Wellness</div>
+        <div class="field"><label>Sleep quality (1–10)</label><div class="scale" data-target="sleep"></div><input type="number" min="1" max="10" id="sleep" class="hidden" /></div>
+        <div class="field"><label>Fatigue (1–10)</label><div class="scale" data-target="fatigue"></div><input type="number" min="1" max="10" id="fatigue" class="hidden" /></div>
+      </div>
+
+      <div class="section">
+        <div class="field"><label for="notes">Notes</label><textarea class="input" id="notes" rows="3" placeholder="Route, weather, splits…"></textarea></div>
+      </div>
     </div>
-
-    <div class="form-group"><label>Planned distance (km)</label><input type="number" step="0.1" id="plannedDistance" /></div>
-    <div class="form-group"><label>Planned pace (min/km)</label><input type="text" id="plannedPace" placeholder="e.g. 6:00 or 5:30–5:40" /></div>
-    <div class="form-group"><label>Actual distance (km)</label><input type="number" step="0.1" id="actualDistance" /></div>
-    <div class="form-group"><label>Actual pace (min/km)</label><input type="text" id="actualPace" placeholder="e.g. 5:50" /></div>
-    <div class="form-group"><label>How it felt (RPE 1–10)</label><input type="number" min="1" max="10" id="rpe" /></div>
-
-    <div class="form-group">
-      <label>Shoe</label>
-      <input type="text" id="shoe" placeholder="e.g. Pegasus 41" list="shoeOptions" />
-      <datalist id="shoeOptions"></datalist>
-    </div>
-
-    <div class="form-group"><label>Sleep quality (1–10)</label><input type="number" min="1" max="10" id="sleep" /></div>
-    <div class="form-group"><label>Fatigue (1–10)</label><input type="number" min="1" max="10" id="fatigue" /></div>
-
-    <div class="form-group">
-      <label>Notes (route, weather, splits…)</label>
-      <textarea id="notes" rows="3"></textarea>
-    </div>
-
-    <div class="form-actions">
-      <button class="btn btn-danger" id="deleteBtn">Clear</button>
-      <div>
-        <button class="btn btn-secondary" id="closeBtn">Cancel</button>
+    <div class="modal-foot">
+      <button class="btn btn-danger" id="deleteBtn">Clear day</button>
+      <div class="right">
+        <button class="btn btn-ghost" id="closeBtn">Cancel</button>
         <button class="btn btn-primary" id="saveBtn">Save</button>
       </div>
     </div>
   </div>
 </div>
 
+<!-- ===== Training plan ===== -->
+<div class="modal-backdrop" id="planModal" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h2 id="planModalTitle">Training plan</h2><p>Generates workouts up to race day, with a taper.</p></div>
+      <button class="icon-btn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="planSelect">Plan</label>
+        <select class="input" id="planSelect">
+          <option value="none">Choose a plan…</option>
+          <option value="5k-beginner">5K Beginner</option>
+          <option value="10k-build">10K Build</option>
+          <option value="hm-12w">Half Marathon</option>
+          <option value="marathon">Marathon</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="planStartDate">Start date</label><input class="input" type="date" id="planStartDate" /></div>
+        <div class="field"><label for="planRaceDate">Race date</label><input class="input" type="date" id="planRaceDate" /></div>
+      </div>
+      <div class="field">
+        <label for="planDaysPerWeek">Runs per week</label>
+        <select class="input" id="planDaysPerWeek">
+          <option value="3">3 days</option><option value="4" selected>4 days</option><option value="5">5 days</option><option value="6">6 days</option>
+        </select>
+      </div>
+      <div class="plan-preview" id="planPreview"></div>
+      <div class="hint">Days you've already filled in are never overwritten.</div>
+    </div>
+    <div class="modal-foot">
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-danger" id="clearPlanBtn" title="Removes plan days you haven't logged yet">Clear plan</button>
+        <button class="btn btn-sm btn-ghost" id="forceClearPlanBtn" title="Removes ALL days from this plan, including logged runs">Remove everything</button>
+      </div>
+      <div class="right"><button class="btn btn-primary" id="applyPlanBtn">Apply plan</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Friends ===== -->
+<div class="modal-backdrop" id="friendsModal" role="dialog" aria-modal="true" aria-labelledby="friendsModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h2 id="friendsModalTitle">Friends</h2><p>Share your calendar or view a friend's (read-only).</p></div>
+      <button class="icon-btn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="section">
+        <div class="section-label">Your share code</div>
+        <div class="code-box">
+          <code id="shareCodeValue">Log in to get a code</code>
+          <button class="btn btn-sm btn-soft" id="copyShareCodeBtn"><svg class="icon" style="width:14px;height:14px"><use href="#i-copy"/></svg>Copy</button>
+        </div>
+        <span id="shareCode" class="hidden"></span>
+        <div class="hint">Anyone with this code can see your runs. Don't post it publicly.</div>
+      </div>
+      <div class="section">
+        <div class="section-label">View a friend</div>
+        <div style="display:flex;gap:.5rem;">
+          <input class="input" id="friendCodeInput" type="text" placeholder="Paste their code" autocomplete="off" />
+          <button class="btn btn-primary" id="viewFriendBtn">View</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Settings ===== -->
+<div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h2 id="settingsModalTitle">Settings</h2></div>
+      <button class="icon-btn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="section">
+        <div class="section-label">Appearance</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;">
+          <span>Theme</span>
+          <div class="seg" id="themeSeg"><button data-theme="light">Light</button><button data-theme="dark">Dark</button></div>
+          <button id="themeToggleBtn" class="hidden" data-label="Light"></button>
+        </div>
+        <div style="display:grid;gap:.5rem;">
+          <span>Accent colour</span>
+          <div class="swatches" id="swatches">
+            <button class="swatch" data-color="default" style="--sw:#3b82f6" title="Blue" aria-label="Blue"></button>
+            <button class="swatch" data-color="ocean" style="--sw:#0ea5e9" title="Ocean" aria-label="Ocean"></button>
+            <button class="swatch" data-color="sunset" style="--sw:#f97316" title="Sunset" aria-label="Sunset"></button>
+            <button class="swatch" data-color="forest" style="--sw:#22c55e" title="Forest" aria-label="Forest"></button>
+            <button class="swatch" data-color="neon" style="--sw:#a855f7" title="Neon" aria-label="Neon"></button>
+          </div>
+          <select id="colorThemeSelect" class="hidden">
+            <option value="default">Default</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="forest">Forest</option><option value="neon">Neon</option>
+          </select>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-label">Your data</div>
+        <button class="btn btn-ghost" id="backupBtn"><svg class="icon"><use href="#i-download"/></svg>Download backup (JSON)</button>
+        <div class="hint">A full copy of all your runs, in case you ever want to move them.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Account ===== -->
+<div class="modal-backdrop" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <div><h2 id="accountModalTitle">Account</h2><p id="accountEmail"></p></div>
+      <button class="icon-btn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="muted">Your runs sync automatically across devices when you're logged in.</div>
+      <button class="btn btn-danger btn-block" id="logoutBtn">Log out</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
 <script>
 (() => {
+  // In-app notifications instead of blocking browser alerts.
+  const alert = (msg) => toast(msg);
   // 🔧 Your Supabase config
   const SUPABASE_URL = "https://bdhqktzwchswzwlmrpmd.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJkaHFrdHp3Y2hzd3p3bG1ycG1kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUwMzY2NTUsImV4cCI6MjA4MDYxMjY1NX0.WAElPc6oei5haF1qqgqaEKmKrb82g4GYTQ6m-uVXdPk";
@@ -855,7 +892,11 @@
   const TRAINING_PLANS = {
     '5k-beginner': {
       name: '5K Beginner',
-      daysOrder: [6, 2, 0, 4],
+      raceDistance: 5,
+      taperWeeks: 1,
+      fillerEasy: { dist: 3, pace: '6:20' },
+      // Day indexes: 0 = Monday ... 6 = Sunday. Order = which days are added first as days/week grows.
+      daysOrder: [6, 2, 0, 4, 3, 1],
       generator: (week, totalWeeks, dow) => {
         const progress = totalWeeks > 1 ? week / (totalWeeks - 1) : 0;
         const longDist = 4 + Math.round(progress * 4);
@@ -869,7 +910,10 @@
     },
     '10k-build': {
       name: '10K Build',
-      daysOrder: [6, 4, 2, 0],
+      raceDistance: 10,
+      taperWeeks: 1,
+      fillerEasy: { dist: 5, pace: '6:20' },
+      daysOrder: [6, 4, 2, 0, 3, 1],
       generator: (week, totalWeeks, dow) => {
         const progress = totalWeeks > 1 ? week / (totalWeeks - 1) : 0;
         const longDist = 6 + Math.round(progress * 8);
@@ -883,7 +927,10 @@
     },
     'hm-12w': {
       name: 'Half Marathon',
-      daysOrder: [6, 4, 2, 0, 3],
+      raceDistance: 21.1,
+      taperWeeks: 2,
+      fillerEasy: { dist: 6, pace: '6:20' },
+      daysOrder: [6, 4, 2, 0, 3, 1],
       generator: (week, totalWeeks, dow) => {
         const progress = totalWeeks > 1 ? week / (totalWeeks - 1) : 0;
         const longDist = 8 + Math.round(progress * 13);
@@ -899,7 +946,10 @@
     },
     'marathon': {
       name: 'Marathon',
-      daysOrder: [6, 4, 2, 0, 3],
+      raceDistance: 42.2,
+      taperWeeks: 3,
+      fillerEasy: { dist: 8, pace: '6:20' },
+      daysOrder: [6, 4, 2, 0, 3, 1],
       generator: (week, totalWeeks, dow) => {
         const progress = totalWeeks > 1 ? week / (totalWeeks - 1) : 0;
         const longDist = 14 + Math.round(progress * 18);
@@ -1068,11 +1118,10 @@
   function renderCalendar() {
     calendarEl.innerHTML = '';
 
-    const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    weekDays.forEach(d => {
+    ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Week'].forEach((d, i) => {
       const div = document.createElement('div');
       div.textContent = d;
-      div.className = 'weekday';
+      div.className = 'weekday' + (i === 7 ? ' wk-col' : '');
       calendarEl.appendChild(div);
     });
 
@@ -1082,66 +1131,133 @@
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const runs = getStorage();
     const todayKey = formatDateKey(new Date());
+    const rows = Math.ceil((firstDayOfWeek + daysInMonth) / 7);
 
-    monthLabel.textContent = currentMonth.toLocaleString('default', { month: 'long', year: 'numeric' });
+    monthLabel.textContent = currentMonth.toLocaleString('en-GB', { month: 'long', year: 'numeric' });
+    friendBannerEl.classList.toggle('hidden', !friendMode);
+    if (friendMode) closeDialog($('friendsModal'));
 
-    for (let i = 0; i < firstDayOfWeek; i++) {
-      const empty = document.createElement('div');
-      calendarEl.appendChild(empty);
-    }
+    for (let row = 0; row < rows; row++) {
+      let weekDone = 0, weekPlanned = 0;
 
-    for (let day = 1; day <= daysInMonth; day++) {
-      const cell = document.createElement('div');
-      cell.className = 'day';
-      const dateObj = new Date(year, month, day);
-      const key = formatDateKey(dateObj);
-
-      if (key === todayKey) cell.classList.add('today');
-
-      const num = document.createElement('div');
-      num.className = 'day-number';
-      num.textContent = day;
-      cell.appendChild(num);
-
-      const run = runs[key];
-      if (run) {
-        const tag = document.createElement('div');
-        tag.className = 'run-tag type-' + (run.type || 'Rest');
-        tag.textContent = run.type || 'Rest';
-        cell.appendChild(tag);
-
-        const dist = document.createElement('div');
-        dist.className = 'day-distance';
-
-        if (run.actualDistance) {
-          dist.innerHTML = `<span class="done">${run.actualDistance.toFixed(1)} km</span>` +
-            (run.plannedDistance ? ` / ${run.plannedDistance.toFixed(1)} km` : '');
-        } else if (run.plannedDistance) {
-          dist.textContent = `${run.plannedDistance.toFixed(1)} km planned`;
-        } else {
-          dist.textContent = 'No distance set';
+      for (let col = 0; col < 7; col++) {
+        const dateObj = new Date(year, month, 1 - firstDayOfWeek + row * 7 + col);
+        const key = formatDateKey(dateObj);
+        const run = runs[key];
+        if (run) {
+          weekDone += Number(run.actualDistance) || 0;
+          weekPlanned += Number(run.plannedDistance) || 0;
         }
-        cell.appendChild(dist);
 
-        if (run.actualDistance) {
-          const dot = document.createElement('div');
-          dot.className = 'completed-dot';
-          cell.appendChild(dot);
+        if (dateObj.getMonth() !== month) {
+          const empty = document.createElement('div');
+          empty.className = 'day empty';
+          empty.setAttribute('aria-hidden', 'true');
+          calendarEl.appendChild(empty);
+          continue;
         }
+
+        const cell = document.createElement('div');
+        cell.className = 'day';
+        cell.tabIndex = 0;
+        cell.setAttribute('role', 'button');
+        if (key === todayKey) cell.classList.add('today');
+        if (key < todayKey) cell.classList.add('past');
+        if (run) cell.classList.add('has-run');
+        if (run && run.type === 'Race') cell.classList.add('is-race');
+
+        const top = document.createElement('div');
+        top.className = 'day-top';
+        const num = document.createElement('span');
+        num.className = 'day-number';
+        num.textContent = dateObj.getDate();
+        top.appendChild(num);
+
+        let label = dateObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+
+        if (run && Number(run.actualDistance) > 0) {
+          const chk = document.createElement('span');
+          chk.className = 'done-check';
+          chk.title = 'Completed';
+          chk.innerHTML = '<svg class="icon"><use href="#i-check"/></svg>';
+          top.appendChild(chk);
+        } else if (run && key < todayKey && run.type !== 'Rest' && Number(run.plannedDistance) > 0) {
+          const miss = document.createElement('span');
+          miss.className = 'missed-dot';
+          miss.title = 'Planned but not logged';
+          top.appendChild(miss);
+        }
+        cell.appendChild(top);
+
+        if (run) {
+          const type = TYPE_VARS[run.type] ? run.type : 'Rest';
+          const tag = document.createElement('span');
+          tag.className = 'run-tag type-' + type;
+          tag.textContent = type;
+          cell.appendChild(tag);
+
+          const dist = document.createElement('div');
+          dist.className = 'day-distance';
+          const act = Number(run.actualDistance) || 0;
+          const plan = Number(run.plannedDistance) || 0;
+          if (act > 0) {
+            const doneSpan = document.createElement('span');
+            doneSpan.className = 'done';
+            doneSpan.textContent = `${act.toFixed(1)} km`;
+            dist.appendChild(doneSpan);
+            if (plan > 0) {
+              const of = document.createElement('span');
+              of.className = 'of';
+              of.textContent = ` / ${plan.toFixed(1)}`;
+              dist.appendChild(of);
+            }
+          } else if (plan > 0) {
+            dist.textContent = `${plan.toFixed(1)} km`;
+          }
+          if (dist.childNodes.length) cell.appendChild(dist);
+          label += `, ${type}` + (act > 0 ? `, ${act.toFixed(1)} km done` : plan > 0 ? `, ${plan.toFixed(1)} km planned` : '');
+        }
+        cell.setAttribute('aria-label', label);
+
+        const open = () => {
+          if (friendMode) { toast("You're viewing a friend's calendar (read-only)."); return; }
+          openModal(key);
+        };
+        cell.addEventListener('click', open);
+        cell.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+        calendarEl.appendChild(cell);
       }
 
-      cell.addEventListener('click', () => {
-        if (friendMode) { alert("You are viewing a friend's calendar (read-only)."); return; }
-        openModal(key);
-      });
-
-      calendarEl.appendChild(cell);
+      // Weekly total (whole Mon–Sun week, including days in neighbouring months)
+      const wk = document.createElement('div');
+      wk.className = 'week-total';
+      const wd = document.createElement('div');
+      wd.className = 'wk-done';
+      wd.textContent = weekDone ? weekDone.toFixed(1) : '0';
+      const wp = document.createElement('div');
+      wp.className = 'wk-plan';
+      wp.textContent = weekPlanned ? `of ${weekPlanned.toFixed(0)} km` : 'km';
+      wk.append(wd, wp);
+      if (weekPlanned > 0) {
+        const bar = document.createElement('div');
+        bar.className = 'wk-bar';
+        const fill = document.createElement('span');
+        fill.style.width = Math.min(100, weekDone / weekPlanned * 100) + '%';
+        bar.appendChild(fill);
+        wk.appendChild(bar);
+      }
+      calendarEl.appendChild(wk);
     }
 
     updateAnalytics(runs);
   }
 
   function openModal(dateKey) {
+    if (!currentUser && !friendMode) {
+      toast('Log in or create an account to start logging runs.');
+      if (loginEmailEl) loginEmailEl.focus();
+      return;
+    }
     selectedDateKey = dateKey;
     const runs = getStorage();
     const run = runs[dateKey] || { type: 'Rest' };
@@ -1163,6 +1279,7 @@
     fatigueEl.value = run.fatigue ?? '';
     notesEl.value = run.notes ?? '';
 
+    syncModalControls();
     modalBackdrop.classList.add('show');
   }
 
@@ -1373,7 +1490,7 @@
       weekDistanceCanvas.parentElement.style.display = "block";
       weekDistanceChart = new Chart(weekDistanceCanvas.getContext('2d'), {
         type: 'bar',
-        data: { labels, datasets: [{ label: 'Weekly distance (km)', data: distData }] },
+        data: { labels, datasets: [{ label: 'Weekly distance (km)', data: distData, backgroundColor: withAlpha(chartColors().accent, 0.8), hoverBackgroundColor: chartColors().accent, borderRadius: 6, maxBarThickness: 34 }] },
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -1390,7 +1507,7 @@
       weekPaceCanvas.parentElement.style.display = "block";
       weekPaceChart = new Chart(weekPaceCanvas.getContext('2d'), {
         type: 'line',
-        data: { labels, datasets: [{ label: 'Average pace (min/km)', data: paceData, tension: 0.3 }] },
+        data: { labels, datasets: [{ label: 'Average pace (min/km)', data: paceData, tension: 0.35, borderColor: chartColors().accent, backgroundColor: withAlpha(chartColors().accent, 0.12), fill: true, pointRadius: 3, pointBackgroundColor: chartColors().accent, spanGaps: true }] },
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -1400,7 +1517,7 @@
           },
           scales: {
             x: weeklyXAxis,
-            y: { ticks: { callback: (v) => secondsToPace(v) || '' } }
+            y: { reverse: true, ticks: { callback: (v) => secondsToPace(v) || '' } }
           }
         }
       });
@@ -1427,7 +1544,7 @@
       rpePaceCanvas.parentElement.style.display = "block";
       rpePaceChart = new Chart(rpePaceCanvas.getContext('2d'), {
         type: 'scatter',
-        data: { datasets: [{ label: 'RPE vs pace', data: points }] },
+        data: { datasets: [{ label: 'RPE vs pace', data: points, backgroundColor: withAlpha(chartColors().accent, 0.75), pointRadius: 5, pointHoverRadius: 7 }] },
         options: {
           responsive: true,
           plugins: {
@@ -1447,7 +1564,7 @@
     if (typeof typeMixCanvas !== "undefined") {
       if (typeMixChart) typeMixChart.destroy();
       const typeMixContainer = typeMixCanvas.parentElement;
-      const typeCounts = { Rest: 0, Easy: 0, Tempo: 0, Intervals: 0, Long: 0 };
+      const typeCounts = { Rest: 0, Easy: 0, Tempo: 0, Intervals: 0, Long: 0, Race: 0 };
 
       Object.keys(runs).forEach(key => {
         const r = runs[key];
@@ -1469,8 +1586,8 @@
         typeMixContainer.style.display = "block";
         typeMixChart = new Chart(typeMixCanvas.getContext('2d'), {
           type: 'doughnut',
-          data: { labels: labelsType, datasets: [{ data: dataType }] },
-          options: { responsive: true, plugins: { legend: { display: true, position: 'bottom' }, title: { display: true, text: 'Run type mix (last 60 days)' } } }
+          data: { labels: labelsType, datasets: [{ data: dataType, backgroundColor: labelsType.map(t => chartColors().types[t] || chartColors().accent), borderColor: chartColors().surface, borderWidth: 3, hoverOffset: 6 }] },
+          options: { responsive: true, cutout: '64%', plugins: { legend: { display: true, position: 'right', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 12 } }, title: { display: false } } }
         });
       } else typeMixContainer.style.display = "none";
     }
@@ -1499,11 +1616,11 @@
         histContainer.style.display = "block";
         rpeHistogramChart = new Chart(rpeHistogramCanvas.getContext('2d'), {
           type: 'bar',
-          data: { labels: histLabels, datasets: [{ label: 'RPE count (last 60 days)', data: histData }] },
+          data: { labels: histLabels, datasets: [{ label: 'RPE count (last 60 days)', data: histData, borderRadius: 6, maxBarThickness: 40, backgroundColor: histLabels.map((_, i) => `hsla(${Math.round(140 - i * 15)}, 70%, 50%, 0.85)`) }] },
           options: {
             responsive: true,
-            plugins: { legend: { display: false }, title: { display: true, text: 'RPE distribution (1–10)' } },
-            scales: { x: { title: { display: true, text: 'RPE' } }, y: { beginAtZero: true, title: { display: true, text: 'Number of runs' } } }
+            plugins: { legend: { display: false }, title: { display: false } },
+            scales: { x: { grid: { display: false }, title: { display: true, text: 'RPE (how hard it felt)' } }, y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Runs' } } }
           }
         });
       } else histContainer.style.display = "none";
@@ -1734,16 +1851,19 @@
       return;
     }
 
-    let html = 'Shoes km total:';
-    html += '<ul>';
+    // Build with textContent (not innerHTML) so a shoe name can never inject HTML/scripts,
+    // e.g. when viewing a friend's calendar.
+    shoeSummaryEl.textContent = 'Shoes km total:';
+    const ul = document.createElement('ul');
     Object.entries(shoeTotals).forEach(([name, km]) => {
       let label = `${name}: ${km.toFixed(1)} km`;
       if (km >= 800) label += ' ⚠ time to retire soon';
       else if (km >= 600) label += ' ⚡ getting high';
-      html += `<li>${label}</li>`;
+      const li = document.createElement('li');
+      li.textContent = label;
+      ul.appendChild(li);
     });
-    html += '</ul>';
-    shoeSummaryEl.innerHTML = html;
+    shoeSummaryEl.appendChild(ul);
   }
 
   function updateRunningAnalysis(runs) {
@@ -1782,7 +1902,7 @@
     last60.forEach(r => {
       const t = r.type;
       const isEasy = t === 'Easy' || t === 'Long';
-      const isQuality = t === 'Tempo' || t === 'Intervals' || (r.rpe != null && r.rpe >= 7);
+      const isQuality = t === 'Tempo' || t === 'Intervals' || t === 'Race' || (r.rpe != null && r.rpe >= 7);
       if (isQuality) qualCount++;
       else if (isEasy) easyCount++;
     });
@@ -1820,18 +1940,53 @@
   }
 
   function updateAnalytics(runs) {
-    updateThisWeekStats(runs);
-    updateStreaks(runs);
-    updateCharts(runs);
-    updateCoach(runs);
-    updateSleepFatigueSummary(runs);
-    updateShoeSummary(runs);
-    updateRunningAnalysis(runs);
+    // Each part is isolated so one failure (e.g. charts library offline) can't blank the page.
+    applyChartTheme();
+    [updateThisWeekStats, updateStreaks, updateCharts, updateCoach, updateSleepFatigueSummary,
+     updateShoeSummary, updateRunningAnalysis, updateDashboardExtras].forEach(fn => {
+      try { fn(runs); } catch (err) { console.error(fn.name, err); }
+    });
+  }
+
+  // ---- Offline / failed-sync queue ----
+  // If a save or delete fails (offline, server error), remember it and retry on next load,
+  // so nothing gets lost and deletes propagate between devices.
+  function pendingStorageKey() { return currentUser ? 'runCalendarPending_' + currentUser.id : null; }
+  function getPending() {
+    const k = pendingStorageKey();
+    if (!k) return {};
+    try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; }
+  }
+  function setPending(p) { const k = pendingStorageKey(); if (k) localStorage.setItem(k, JSON.stringify(p)); }
+  function markPending(dateKey, op) { const p = getPending(); p[dateKey] = op; setPending(p); }
+  function clearPending(dateKey) { const p = getPending(); delete p[dateKey]; setPending(p); }
+
+  async function flushPending(userId) {
+    const pending = getPending();
+    const local = getStorage();
+    for (const [dateKey, op] of Object.entries(pending)) {
+      try {
+        if (op === 'delete') {
+          const { error } = await supabase.from('runs').delete().eq('sync_id', userId).eq('date', dateKey);
+          if (!error) clearPending(dateKey);
+        } else if (local[dateKey]) {
+          const { error } = await supabase.from('runs')
+            .upsert({ sync_id: userId, date: dateKey, data: local[dateKey] }, { onConflict: 'sync_id,date' });
+          if (!error) clearPending(dateKey);
+        } else {
+          clearPending(dateKey);
+        }
+      } catch (e) {
+        console.error('Retry sync failed for', dateKey, e);
+      }
+    }
   }
 
   async function loadFromSupabase(userId) {
     syncStatus.textContent = 'Loading...';
     try {
+      await flushPending(userId);
+
       const { data, error } = await supabase.from('runs').select('date, data').eq('sync_id', userId);
       if (error) {
         console.error('Supabase load error:', error);
@@ -1839,11 +1994,21 @@
         alert('Supabase load error: ' + (error.message || JSON.stringify(error)));
         return;
       }
+
+      // The server is the source of truth (so runs deleted on another device disappear here too),
+      // except for local changes that still haven't reached the server.
+      const fresh = {};
+      data.forEach(row => { fresh[row.date] = row.data; });
       const local = getStorage();
-      data.forEach(row => { local[row.date] = row.data; });
-      setStorage(local);
+      Object.entries(getPending()).forEach(([dateKey, op]) => {
+        if (op === 'delete') delete fresh[dateKey];
+        else if (local[dateKey]) fresh[dateKey] = local[dateKey];
+      });
+
+      setStorage(fresh);
       renderCalendar();
-      syncStatus.textContent = 'Loaded';
+      const stillPending = Object.keys(getPending()).length;
+      syncStatus.textContent = stillPending ? `Loaded (${stillPending} change${stillPending === 1 ? '' : 's'} waiting to sync)` : 'Loaded';
     } catch (e) {
       console.error('Unexpected load error:', e);
       syncStatus.textContent = 'Error';
@@ -1851,20 +2016,49 @@
     }
   }
 
-  async function loadFriendFromSupabase(friendSyncId) {
-    friendMode = true;
-    friendId = friendSyncId;
+  // ---- Sharing ----
+  // Friends see your calendar via a random share code (not your account ID).
+  // Requires running supabase-setup.sql once in the Supabase SQL editor.
+  async function getOrCreateShareCode(userId) {
+    const { data, error } = await supabase.from('share_codes').select('code').eq('owner', userId).maybeSingle();
+    if (error) throw error;
+    if (data && data.code) return data.code;
+    const ins = await supabase.from('share_codes').insert({ owner: userId }).select('code').single();
+    if (ins.error) throw ins.error;
+    return ins.data.code;
+  }
+
+  async function refreshShareCode() {
+    if (!shareCodeEl) return;
+    if (!currentUser) { shareCodeEl.textContent = ''; return; }
+    try {
+      const code = await getOrCreateShareCode(currentUser.id);
+      if (!friendMode) shareCodeEl.textContent = `Share code: ${code}`;
+    } catch (e) {
+      console.error('Share code error:', e);
+      shareCodeEl.textContent = 'Sharing not set up yet';
+    }
+  }
+
+  async function loadFriendFromSupabase(code) {
     syncStatus.textContent = 'Loading friend...';
     try {
-      const { data, error } = await supabase.from('runs').select('date, data').eq('sync_id', friendSyncId);
+      const { data, error } = await supabase.rpc('get_shared_runs', { p_code: code });
       if (error) {
         console.error('Supabase friend load error:', error);
         syncStatus.textContent = 'Error loading friend';
         alert('Could not load friend data: ' + (error.message || JSON.stringify(error)));
         return;
       }
+      if (!data || !data.length) {
+        syncStatus.textContent = '';
+        alert('No calendar found for that code. Check that your friend copied the right share code.');
+        return;
+      }
+      friendMode = true;
+      friendId = code;
       friendRunsCache = {};
-      data.forEach(row => { friendRunsCache[row.date] = row.data; });
+      data.forEach(row => { friendRunsCache[String(row.date).slice(0, 10)] = row.data; });
       if (shareCodeEl) shareCodeEl.textContent = '';
       authStatus.textContent = "Viewing friend calendar (read-only)";
       renderCalendar();
@@ -1882,11 +2076,12 @@
       const { error } = await supabase
         .from('runs')
         .upsert({ sync_id: userId, date: dateKey, data: runObj }, { onConflict: 'sync_id,date' });
-      syncStatus.textContent = error ? 'Sync error' : 'Synced';
-      if (error) console.error(error);
+      if (error) { console.error(error); markPending(dateKey, 'upsert'); syncStatus.textContent = 'Sync error (will retry)'; }
+      else { clearPending(dateKey); syncStatus.textContent = 'Synced'; }
     } catch (e) {
       console.error(e);
-      syncStatus.textContent = 'Sync error';
+      markPending(dateKey, 'upsert');
+      syncStatus.textContent = 'Offline (will retry)';
     }
   }
 
@@ -1894,23 +2089,22 @@
     syncStatus.textContent = 'Syncing...';
     try {
       const { error } = await supabase.from('runs').delete().eq('sync_id', userId).eq('date', dateKey);
-      syncStatus.textContent = error ? 'Sync error' : 'Synced';
-      if (error) console.error(error);
+      if (error) { console.error(error); markPending(dateKey, 'delete'); syncStatus.textContent = 'Sync error (will retry)'; }
+      else { clearPending(dateKey); syncStatus.textContent = 'Synced'; }
     } catch (e) {
       console.error(e);
-      syncStatus.textContent = 'Sync error';
+      markPending(dateKey, 'delete');
+      syncStatus.textContent = 'Offline (will retry)';
     }
   }
 
-  function updateAuthUI() {
+  function updateAuthUIBase() {
     if (currentUser) {
       authStatus.textContent = `Logged in as ${currentUser.email}`;
-      if (shareCodeEl) shareCodeEl.textContent = `Share code: ${currentUser.id}`;
-      logoutBtn.style.display = 'inline-block';
+      refreshShareCode();
     } else {
       authStatus.textContent = 'Not logged in';
       if (shareCodeEl) shareCodeEl.textContent = '';
-      logoutBtn.style.display = 'none';
     }
   }
 
@@ -2054,57 +2248,112 @@
 
     if (raceDate < startDate) { alert('Race date must be after start date.'); return; }
 
-    const diffDays = Math.floor((raceDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
-    const totalWeeks = Math.max(1, Math.ceil(diffDays / 7));
+    const DAY_MS = 1000 * 60 * 60 * 24;
+    const mondayIndex = (d) => (d.getDay() + 6) % 7; // 0 = Mon ... 6 = Sun
+
+    // Weeks always run Monday–Sunday, so "dow 6" really is Sunday even if the
+    // plan starts mid-week. Days before the start date are simply skipped.
+    const planMonday = new Date(startDate);
+    planMonday.setDate(startDate.getDate() - mondayIndex(startDate));
+    const weekOf = (d) => Math.floor(Math.round((d - planMonday) / DAY_MS) / 7);
+    const totalWeeks = weekOf(raceDate) + 1;
+
+    // Taper: the last `taperWeeks` weeks reduce volume instead of building it.
+    // Only taper if there's enough time to build first.
+    const taperWeeks = totalWeeks >= (plan.taperWeeks || 1) + 3 ? (plan.taperWeeks || 1) : 0;
+    const buildWeeks = Math.max(1, totalWeeks - taperWeeks);
+    // Volume multipliers by weeks-to-race (index 0 = race week).
+    const TAPER_FACTORS = { 1: [0.6], 2: [0.5, 0.7], 3: [0.45, 0.6, 0.75] };
+    const roundHalf = (x) => Math.max(1, Math.round(x * 2) / 2);
 
     const daysPerWeek = parseInt(planDaysPerWeekSelect.value, 10) || 3;
     const activeDays = new Set((plan.daysOrder || []).slice(0, daysPerWeek));
 
     const runs = getStorage();
+    const touchedKeys = [];
+    const raceKey = formatDateKey(raceDate);
 
-    for (let week = 0; week < totalWeeks; week++) {
-      for (let dow = 0; dow < 7; dow++) {
-        const dayDate = new Date(startDate);
-        dayDate.setDate(startDate.getDate() + week * 7 + dow);
-        if (dayDate > raceDate) continue;
-        if (!activeDays.has(dow)) continue;
+    for (let dayDate = new Date(startDate); dayDate <= raceDate; dayDate.setDate(dayDate.getDate() + 1)) {
+      const key = formatDateKey(dayDate);
+      if (key === raceKey) continue; // race day handled below
+      const dow = mondayIndex(dayDate);
+      if (!activeDays.has(dow)) continue;
 
-        const key = formatDateKey(dayDate);
-        const { type, dist, pace, notes } = plan.generator(week, totalWeeks, dow);
+      const week = weekOf(dayDate);
+      const weeksToRace = totalWeeks - 1 - week;
+      const inTaper = weeksToRace < taperWeeks;
 
-        if (!runs[key]) {
-          if (type === 'Rest' && (!dist || dist === 0)) continue;
-          runs[key] = {
-            type: type || 'Rest',
-            plannedDistance: dist || null,
-            plannedPace: pace || null,
-            actualDistance: null,
-            actualPace: null,
-            rpe: null,
-            shoe: null,
-            sleep: null,
-            fatigue: null,
-            notes: notes || '',
-            planId: planId
-          };
-        }
+      // During taper use peak-week workouts scaled down; otherwise build normally.
+      const genWeek = inTaper ? buildWeeks - 1 : week;
+      let { type, dist, pace, notes } = plan.generator(genWeek, buildWeeks, dow);
+
+      // Days with no defined workout (e.g. 6 days/week) get an easy filler run.
+      if ((!type || type === 'Rest') && plan.fillerEasy) {
+        type = 'Easy';
+        dist = plan.fillerEasy.dist;
+        pace = plan.fillerEasy.pace;
+        notes = 'Short easy run. Keep it relaxed.';
+      }
+      if (!type || type === 'Rest' || !dist) continue;
+
+      if (inTaper) {
+        const factor = TAPER_FACTORS[taperWeeks][weeksToRace];
+        dist = roundHalf(dist * factor);
+        notes = `Taper week (${weeksToRace === 0 ? 'race week' : weeksToRace + ' wk to race'}): reduced volume, keep some intensity. ` + (notes || '');
+      }
+
+      if (!runs[key]) {
+        runs[key] = {
+          type,
+          plannedDistance: dist,
+          plannedPace: pace || null,
+          actualDistance: null,
+          actualPace: null,
+          rpe: null,
+          shoe: null,
+          sleep: null,
+          fatigue: null,
+          notes: notes || '',
+          planId: planId
+        };
+        touchedKeys.push(key);
       }
     }
 
-    setStorage(runs);
-    renderCalendar();
+    // Race day itself. Replaces a planned-but-not-done entry, never a logged run.
+    const existingRace = runs[raceKey];
+    if (!existingRace || !existingRace.actualDistance) {
+      runs[raceKey] = {
+        type: 'Race',
+        plannedDistance: plan.raceDistance || null,
+        plannedPace: null,
+        actualDistance: null,
+        actualPace: null,
+        rpe: null,
+        shoe: null,
+        sleep: null,
+        fatigue: null,
+        notes: `🏁 RACE DAY: ${plan.name}. Good luck!`,
+        planId: planId
+      };
+      touchedKeys.push(raceKey);
+    }
 
-    if (currentUser) {
+    setStorage(runs);
+    onPlanApplied(startDate, touchedKeys.length);
+
+    if (currentUser && touchedKeys.length) {
       (async () => {
         syncStatus.textContent = 'Syncing plan...';
-        const upserts = Object.keys(runs).map(dateKey => ({ sync_id: currentUser.id, date: dateKey, data: runs[dateKey] }));
+        const upserts = touchedKeys.map(dateKey => ({ sync_id: currentUser.id, date: dateKey, data: runs[dateKey] }));
         try {
           const { error } = await supabase.from('runs').upsert(upserts, { onConflict: 'sync_id,date' });
           syncStatus.textContent = error ? 'Sync error' : 'Synced';
-          if (error) console.error(error);
+          if (error) { console.error(error); touchedKeys.forEach(k => markPending(k, 'upsert')); }
         } catch (e) {
           console.error(e);
           syncStatus.textContent = 'Sync error';
+          touchedKeys.forEach(k => markPending(k, 'upsert'));
         }
       })();
     }
@@ -2134,16 +2383,18 @@
     renderCalendar();
 
     if (!datesToDelete.length) { alert('No plan days found to clear (or all have logged runs).'); return; }
+    toast(`Removed ${datesToDelete.length} planned day${datesToDelete.length === 1 ? '' : 's'}`, 'success');
 
     syncStatus.textContent = 'Clearing plan...';
     try {
       const { error } = await supabase.from('runs').delete().eq('sync_id', currentUser.id).in('date', datesToDelete);
-      syncStatus.textContent = error ? 'Sync error' : 'Synced';
-      if (error) { console.error(error); alert('Error clearing plan from server.'); }
+      syncStatus.textContent = error ? 'Sync error (will retry)' : 'Synced';
+      if (error) { console.error(error); datesToDelete.forEach(k => markPending(k, 'delete')); }
+      else datesToDelete.forEach(k => clearPending(k));
     } catch (e) {
       console.error(e);
-      syncStatus.textContent = 'Sync error';
-      alert('Error clearing plan from server.');
+      syncStatus.textContent = 'Offline (will retry)';
+      datesToDelete.forEach(k => markPending(k, 'delete'));
     }
   }
 
@@ -2178,28 +2429,605 @@
     setStorage(runs);
     renderCalendar();
 
-    if (!datesToDelete.length) { alert('No days found with this planId.'); return; }
+    if (!datesToDelete.length) { alert('No days found with this plan.'); return; }
+    toast(`Removed ${datesToDelete.length} day${datesToDelete.length === 1 ? '' : 's'} from this plan`, 'success');
 
     syncStatus.textContent = 'Force clearing plan...';
     try {
       const { error } = await supabase.from('runs').delete().eq('sync_id', currentUser.id).in('date', datesToDelete);
-      syncStatus.textContent = error ? 'Sync error' : 'Synced';
-      if (error) { console.error(error); alert('Error force clearing plan from server.'); }
+      syncStatus.textContent = error ? 'Sync error (will retry)' : 'Synced';
+      if (error) { console.error(error); datesToDelete.forEach(k => markPending(k, 'delete')); }
+      else datesToDelete.forEach(k => clearPending(k));
     } catch (e) {
       console.error(e);
-      syncStatus.textContent = 'Sync error';
-      alert('Error force clearing plan from server.');
+      syncStatus.textContent = 'Offline (will retry)';
+      datesToDelete.forEach(k => markPending(k, 'delete'));
     }
   }
 
   forceClearPlanBtn.addEventListener('click', forceClearTrainingPlan);
 
+  // ===== Calendar export (.ics) =====
+  // Exports the planned runs that are in YOUR calendar (today onward) as all-day events.
+  // UIDs are stable per date, so re-importing updates events instead of duplicating them.
+  function escapeICS(text = '') {
+    return String(text)
+      .replace(/\\/g, '\\\\')
+      .replace(/\n/g, '\\n')
+      .replace(/,/g, '\\,')
+      .replace(/;/g, '\\;');
+  }
+
+  function buildICSFromRuns(runs, ownerId) {
+    const now = new Date();
+    const p2 = (n) => String(n).padStart(2, '0');
+    const stamp = `${now.getUTCFullYear()}${p2(now.getUTCMonth() + 1)}${p2(now.getUTCDate())}` +
+      `T${p2(now.getUTCHours())}${p2(now.getUTCMinutes())}${p2(now.getUTCSeconds())}Z`;
+    const todayKey = formatDateKey(now);
+
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//RunCalendar//Training Plan//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'X-WR-CALNAME:RunCalendar'
+    ];
+
+    let count = 0;
+    Object.keys(runs).sort().forEach(dateKey => {
+      const r = runs[dateKey];
+      if (!r || dateKey < todayKey) return;
+      if (!r.type || r.type === 'Rest') return;
+
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const start = `${y}${p2(m)}${p2(d)}`;
+      const next = new Date(y, m - 1, d + 1);
+      const end = `${next.getFullYear()}${p2(next.getMonth() + 1)}${p2(next.getDate())}`;
+
+      const dist = r.plannedDistance ? ` – ${Number(r.plannedDistance).toFixed(1)} km` : '';
+      const title = r.type === 'Race' ? `🏁 Race${dist}` : `${r.type} run${dist}`;
+      const descParts = [];
+      if (r.plannedPace) descParts.push(`Pace: ${r.plannedPace} min/km`);
+      if (r.notes) descParts.push(r.notes);
+
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${dateKey}-${ownerId || 'local'}@runcalendar`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${start}`,
+        `DTEND;VALUE=DATE:${end}`,
+        `SUMMARY:${escapeICS(title)}`,
+        `DESCRIPTION:${escapeICS(descParts.join('\n'))}`,
+        'END:VEVENT'
+      );
+      count++;
+    });
+
+    lines.push('END:VCALENDAR');
+    return { ics: lines.join('\r\n'), count };
+  }
+
+  document.getElementById('exportICSBtn').addEventListener('click', () => {
+    try {
+      const { ics, count } = buildICSFromRuns(getStorage(), currentUser && currentUser.id);
+      if (!count) { alert('No upcoming planned runs to export. Apply a plan or add runs first.'); return; }
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'RunCalendar-Plan.ics';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch (e) {
+      alert('ICS export error: ' + (e?.message || e));
+      console.error(e);
+    }
+  });
+
   coachLangSelect.addEventListener('change', () => {
     coachLang = coachLangSelect.value;
     localStorage.setItem('runCalendarCoachLang', coachLang);
-    updateCoach(getStorage());
-    updateRunningAnalysis(getStorage());
+    updateAnalytics(getStorage());
   });
+
+
+  // =====================================================================
+  //  UI layer: modals, toasts, dashboard tiles, chart theming, shortcuts
+  // =====================================================================
+  const $ = (id) => document.getElementById(id);
+  const heroEl = $('hero');
+  const friendBannerEl = $('friendBanner');
+  const accountChipEl = $('accountChip');
+  const TYPE_VARS = { Rest: '--t-rest', Easy: '--t-easy', Tempo: '--t-tempo', Intervals: '--t-intervals', Long: '--t-long', Race: '--t-race' };
+
+  // ---------- small helpers ----------
+  function cssVar(name) { return getComputedStyle(document.body).getPropertyValue(name).trim(); }
+  function withAlpha(color, a) {
+    const c = (color || '').trim();
+    const m = c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (!m) return c || `rgba(59,130,246,${a})`;
+    let h = m[1];
+    if (h.length === 3) h = h.split('').map(x => x + x).join('');
+    const n = parseInt(h, 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+  function chartColors() {
+    const accent = cssVar('--primary') || '#3b82f6';
+    const types = {};
+    Object.entries(TYPE_VARS).forEach(([t, v]) => { types[t] = cssVar(v) || '#64748b'; });
+    return { accent, types, surface: cssVar('--surface') || '#111827' };
+  }
+  function parsePaceAvg(str) {
+    if (!str) return null;
+    const parts = String(str).split(/[–-]/).map(p => p.trim()).filter(Boolean);
+    const secs = parts.map(p => { const m = p.match(/^(\d{1,2}):(\d{2})$/); return m ? (+m[1]) * 60 + (+m[2]) : null; });
+    if (!secs.length || secs.some(s => s == null)) return null;
+    return secs.reduce((a, b) => a + b, 0) / secs.length;
+  }
+  function formatDuration(totalSec) {
+    if (!totalSec || !isFinite(totalSec)) return '';
+    totalSec = Math.round(totalSec);
+    const h = Math.floor(totalSec / 3600), m = Math.floor((totalSec % 3600) / 60), s = totalSec % 60;
+    return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
+  }
+  function parseKey(key) { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); }
+  function niceDate(key, opts) { return parseKey(key).toLocaleDateString('en-GB', opts || { weekday: 'short', day: 'numeric', month: 'short' }); }
+  function relDay(key) {
+    const today = parseKey(formatDateKey(new Date()));
+    const diff = Math.round((parseKey(key) - today) / 86400000);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Tomorrow';
+    if (diff > 1 && diff < 7) return parseKey(key).toLocaleDateString('en-GB', { weekday: 'long' });
+    return niceDate(key);
+  }
+  const PACE_RE = /^\s*\d{1,2}:\d{2}\s*([–-]\s*\d{1,2}:\d{2}\s*)?$/;
+
+  // ---------- toasts ----------
+  function toast(msg, kind) {
+    const wrap = $('toasts');
+    if (!wrap) return;
+    const text = String(msg);
+    if (!kind) kind = /error|could not|failed|unexpected/i.test(text) ? 'error' : 'info';
+    const el = document.createElement('div');
+    el.className = 'toast ' + kind;
+    el.textContent = text;
+    wrap.appendChild(el);
+    while (wrap.children.length > 3) wrap.firstChild.remove();
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 220); }, kind === 'error' ? 6000 : 3500);
+  }
+
+  // ---------- generic modals ----------
+  function openDialog(id) { const m = $(id); if (m) m.classList.add('show'); }
+  function closeDialog(el) {
+    if (!el) return;
+    if (el === modalBackdrop) closeModal();
+    else el.classList.remove('show');
+  }
+  document.querySelectorAll('.modal-backdrop').forEach(bd => {
+    if (bd !== modalBackdrop) bd.addEventListener('click', (e) => { if (e.target === bd) closeDialog(bd); });
+    bd.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeDialog(bd)));
+  });
+
+  $('openPlanBtn').addEventListener('click', () => {
+    if (!planStartDateInput.value) planStartDateInput.value = formatDateKey(new Date());
+    updatePlanPreview();
+    openDialog('planModal');
+  });
+  $('openFriendsBtn').addEventListener('click', () => openDialog('friendsModal'));
+  $('openSettingsBtn').addEventListener('click', () => { syncSettingsUI(); openDialog('settingsModal'); });
+  accountChipEl.addEventListener('click', () => openDialog('accountModal'));
+  logoutBtn.addEventListener('click', () => { closeDialog($('accountModal')); toast('Logged out'); });
+
+  // ---------- auth chrome ----------
+  function updateAuthUI() {
+    updateAuthUIBase();
+    const logged = !!currentUser;
+    heroEl.classList.toggle('hidden', logged);
+    accountChipEl.classList.toggle('hidden', !logged);
+    if (logged) {
+      const email = currentUser.email || '';
+      $('accountAvatar').textContent = (email[0] || '?');
+      $('accountLabel').textContent = email.split('@')[0];
+      $('accountEmail').textContent = email;
+    } else {
+      $('shareCodeValue').textContent = 'Log in to get a code';
+    }
+  }
+
+  // Mirror the share code (set by the sync layer) into the Friends dialog.
+  new MutationObserver(() => {
+    const t = shareCodeEl.textContent || '';
+    if (t.startsWith('Share code: ')) $('shareCodeValue').textContent = t.slice('Share code: '.length);
+    else if (t) $('shareCodeValue').textContent = t;
+  }).observe(shareCodeEl, { childList: true, characterData: true, subtree: true });
+
+  $('copyShareCodeBtn').addEventListener('click', async () => {
+    const code = $('shareCodeValue').textContent.trim();
+    if (!currentUser || !code || /\s/.test(code)) { toast('Log in (and run the sharing setup) to get a share code.'); return; }
+    try { await navigator.clipboard.writeText(code); toast('Share code copied', 'success'); }
+    catch (e) { toast('Could not copy automatically — select the code and copy it manually.'); }
+  });
+  friendCodeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') viewFriendBtn.click(); });
+
+  // ---------- run editor controls ----------
+  const typePickerEl = $('typePicker');
+  typePickerEl.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-type]');
+    if (!b) return;
+    runTypeEl.value = b.dataset.type;
+    syncTypePicker();
+  });
+  function syncTypePicker() {
+    typePickerEl.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.type === runTypeEl.value));
+  }
+  workoutTemplateEl.addEventListener('change', () => { syncTypePicker(); updateDurations(); });
+
+  document.querySelectorAll('.scale').forEach(scale => {
+    const input = $(scale.dataset.target);
+    for (let i = 1; i <= 10; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = String(i);
+      b.addEventListener('click', () => {
+        input.value = (String(input.value) === String(i)) ? '' : String(i); // click again to clear
+        syncScales();
+      });
+      scale.appendChild(b);
+    }
+  });
+  function syncScales() {
+    document.querySelectorAll('.scale').forEach(scale => {
+      const v = String($(scale.dataset.target).value || '');
+      scale.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.textContent === v));
+    });
+  }
+
+  function updateDurations() {
+    const fmt = (distEl, paceEl, label) => {
+      const dist = parseFloat(distEl.value);
+      const pace = parsePaceAvg(paceEl.value);
+      if (!dist || !pace) return '';
+      return `${label} ≈ ${formatDuration(dist * pace)}`;
+    };
+    $('plannedDuration').textContent = fmt(plannedDistanceEl, plannedPaceEl, 'Planned time');
+    $('actualDuration').textContent = fmt(actualDistanceEl, actualPaceEl, 'Total time');
+    actualPaceEl.classList.toggle('invalid', !!actualPaceEl.value && !PACE_RE.test(actualPaceEl.value));
+  }
+  [plannedDistanceEl, plannedPaceEl, actualDistanceEl, actualPaceEl].forEach(el => el.addEventListener('input', updateDurations));
+
+  $('markDoneBtn').addEventListener('click', () => {
+    if (!plannedDistanceEl.value) { toast('No planned distance to copy. Enter what you ran instead.'); actualDistanceEl.focus(); return; }
+    actualDistanceEl.value = plannedDistanceEl.value;
+    const avg = parsePaceAvg(plannedPaceEl.value);
+    if (avg && !actualPaceEl.value) actualPaceEl.value = secondsToPace(avg);
+    if (runTypeEl.value === 'Rest') { runTypeEl.value = 'Easy'; syncTypePicker(); }
+    updateDurations();
+    toast('Copied plan into actual — adjust if needed, then Save.', 'success');
+  });
+
+  // Called from openModal() after the fields are filled.
+  function syncModalControls() {
+    const runs = getStorage();
+    const existing = runs[selectedDateKey];
+    $('runModalTitle').textContent = existing ? 'Edit run' : 'Add run';
+    modalDateEl.textContent = niceDate(selectedDateKey, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    actualPaceEl.classList.remove('invalid');
+    syncTypePicker();
+    syncScales();
+    updateDurations();
+  }
+
+  // Validate before the save handler runs (capture phase on an ancestor fires first).
+  modalBackdrop.addEventListener('click', (e) => {
+    if (e.target.closest('#saveBtn')) {
+      if (actualPaceEl.value && !PACE_RE.test(actualPaceEl.value)) {
+        e.stopPropagation();
+        actualPaceEl.classList.add('invalid');
+        actualPaceEl.focus();
+        toast('Actual pace should look like 5:30 (minutes:seconds per km).', 'error');
+        return;
+      }
+      const d = parseFloat(actualDistanceEl.value);
+      if (actualDistanceEl.value && (!(d >= 0) || d > 400)) {
+        e.stopPropagation();
+        actualDistanceEl.focus();
+        toast('Actual distance looks wrong. Enter kilometres, e.g. 8.5', 'error');
+        return;
+      }
+      if (!friendMode && currentUser) setTimeout(() => toast('Run saved', 'success'), 0);
+    }
+    if (e.target.closest('#deleteBtn')) {
+      const r = getStorage()[selectedDateKey];
+      if (r && r.actualDistance && !window.confirm('This day has a logged run. Clear it anyway?')) {
+        e.stopPropagation();
+      }
+    }
+  }, true);
+
+  // ---------- plan dialog ----------
+  const MIN_WEEKS = { '5k-beginner': 4, '10k-build': 6, 'hm-12w': 10, 'marathon': 14 };
+  function updatePlanPreview() {
+    const el = $('planPreview');
+    const plan = TRAINING_PLANS[planSelect.value];
+    const s = planStartDateInput.value, r = planRaceDateInput.value;
+    if (!plan || !s || !r) { el.textContent = plan ? 'Pick a start date and your race date to see the plan outline.' : ''; return; }
+    const start = parseKey(s), race = parseKey(r);
+    if (race < start) { el.textContent = '⚠ Race date must be after the start date.'; return; }
+    const monday = new Date(start); monday.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+    const totalWeeks = Math.floor(Math.round((race - monday) / 86400000) / 7) + 1;
+    const taper = totalWeeks >= (plan.taperWeeks || 1) + 3 ? (plan.taperWeeks || 1) : 0;
+    const days = planDaysPerWeekSelect.value;
+    let text = `${plan.name}: ${totalWeeks} week${totalWeeks === 1 ? '' : 's'}` +
+      (taper ? ` (${totalWeeks - taper} build + ${taper} taper)` : '') +
+      ` · ${days} runs/week · race ${niceDate(r, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} (${plan.raceDistance} km).`;
+    if (totalWeeks < (MIN_WEEKS[planSelect.value] || 0)) {
+      text += ` ⚠ That's a short build for this distance; ${MIN_WEEKS[planSelect.value]}+ weeks is safer.`;
+    }
+    el.textContent = text;
+  }
+  [planSelect, planStartDateInput, planRaceDateInput, planDaysPerWeekSelect].forEach(el => el.addEventListener('change', updatePlanPreview));
+
+  function onPlanApplied(startDate, count) {
+    closeDialog($('planModal'));
+    currentMonth = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+    renderCalendar();
+    toast(`Plan applied — ${count} day${count === 1 ? '' : 's'} added to your calendar`, 'success');
+  }
+
+  // ---------- settings ----------
+  function syncSettingsUI() {
+    const theme = document.body.getAttribute('data-theme');
+    $('themeSeg').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+    $('swatches').querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.color === colorThemeSelect.value));
+    $('coachLangSeg').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.lang === coachLangSelect.value));
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f6fb' : '#0a0f1c');
+  }
+  $('themeSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-theme]');
+    if (!b) return;
+    applyTheme(b.dataset.theme);
+    syncSettingsUI();
+    renderCalendar(); // re-colour charts
+  });
+  $('swatches').addEventListener('click', (e) => {
+    const b = e.target.closest('.swatch');
+    if (!b) return;
+    colorThemeSelect.value = b.dataset.color;
+    colorThemeSelect.dispatchEvent(new Event('change'));
+    syncSettingsUI();
+    renderCalendar();
+  });
+  $('coachLangSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-lang]');
+    if (!b) return;
+    coachLangSelect.value = b.dataset.lang;
+    coachLangSelect.dispatchEvent(new Event('change'));
+    syncSettingsUI();
+  });
+
+  $('backupBtn').addEventListener('click', () => {
+    if (!currentUser || friendMode) { toast('Log in to your own calendar to download a backup.'); return; }
+    const data = getStorage();
+    const blob = new Blob([JSON.stringify({ app: 'RunCalendar', exportedAt: new Date().toISOString(), runs: data }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `RunCalendar-backup-${formatDateKey(new Date())}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast(`Backup downloaded (${Object.keys(data).length} days)`, 'success');
+  });
+
+  // ---------- chart theme ----------
+  function applyChartTheme() {
+    if (!window.Chart) return;
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    Chart.defaults.font.size = 11;
+    Chart.defaults.color = cssVar('--text-muted') || '#94a3b8';
+    Chart.defaults.borderColor = cssVar('--border') || 'rgba(148,163,184,0.12)';
+    Chart.defaults.maintainAspectRatio = false;
+    Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(15,23,42,0.95)';
+    Chart.defaults.plugins.tooltip.padding = 10;
+    Chart.defaults.plugins.tooltip.cornerRadius = 8;
+    Chart.defaults.plugins.tooltip.titleColor = '#fff';
+    Chart.defaults.plugins.tooltip.bodyColor = '#e2e8f0';
+  }
+  function syncChartEmptyStates() {
+    [weekDistanceCanvas, weekPaceCanvas, rpePaceCanvas, typeMixCanvas, rpeHistogramCanvas].forEach(c => {
+      if (!c) return;
+      const box = c.parentElement;
+      const empty = box.parentElement.querySelector('.chart-empty');
+      const isEmpty = !window.Chart || box.style.display === 'none';
+      if (empty) {
+        empty.classList.toggle('hidden', !isEmpty);
+        if (!window.Chart) empty.textContent = 'Charts could not load. Check your connection and refresh.';
+      }
+      box.classList.toggle('hidden', isEmpty);
+    });
+  }
+
+  // ---------- dashboard tiles ----------
+  function updateDashboardExtras(runs) {
+    const todayKey = formatDateKey(new Date());
+    const keys = Object.keys(runs).sort();
+
+    // Drop the 'Coach:' / 'Analysis:' prefixes – the card titles already say it.
+    coachAdviceEl.textContent = coachAdviceEl.textContent.replace(/^(Coach|Προπονητής):\s*/, '');
+    runningAnalysisEl.textContent = runningAnalysisEl.textContent.replace(/^(Analysis|Ανάλυση):\s*/, '');
+    $('statsRunsLabel').textContent = statsRuns.textContent === '1' ? 'run' : 'runs';
+
+    // This week progress
+    const done = parseFloat(statsDoneKm.textContent) || 0;
+    const planned = parseFloat(statsPlannedKm.textContent) || 0;
+    const pct = planned > 0 ? Math.min(100, Math.round(done / planned * 100)) : (done > 0 ? 100 : 0);
+    $('weekProgress').style.width = pct + '%';
+    $('weekPct').textContent = planned > 0 ? `${pct}% of plan` : 'no plan this week';
+
+    // Last 4 weeks
+    const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 27);
+    const cutoffKey = formatDateKey(cutoff);
+    let km28 = 0;
+    keys.forEach(k => { if (k >= cutoffKey && k <= todayKey && runs[k] && runs[k].actualDistance) km28 += Number(runs[k].actualDistance) || 0; });
+    $('monthKmMeta').innerHTML = '';
+    const b = document.createElement('b'); b.textContent = `${km28.toFixed(1)} km`;
+    $('monthKmMeta').append('Last 4 weeks: ', b);
+
+    // Next run
+    const nextKey = keys.find(k => k >= todayKey && runs[k] && runs[k].type && runs[k].type !== 'Rest' && !runs[k].actualDistance);
+    const logBtn = $('nextRunLogBtn');
+    if (nextKey) {
+      const r = runs[nextKey];
+      $('nextRunTitle').textContent = `${r.type}${r.plannedDistance ? ' · ' + Number(r.plannedDistance).toFixed(1) + ' km' : ''}`;
+      $('nextRunMeta').textContent = r.plannedPace ? `Target ${r.plannedPace}${PACE_RE.test(r.plannedPace) ? ' min/km' : ''}` : (r.notes ? r.notes.slice(0, 60) : 'No target pace');
+      $('nextRunWhen').textContent = relDay(nextKey);
+      logBtn.dataset.key = nextKey;
+      logBtn.classList.toggle('hidden', friendMode || nextKey !== todayKey);
+    } else {
+      $('nextRunTitle').textContent = '—';
+      $('nextRunMeta').textContent = friendMode ? 'Nothing planned' : 'Nothing planned. Apply a plan or tap a day.';
+      $('nextRunWhen').textContent = '';
+      logBtn.classList.add('hidden');
+    }
+
+    // Race countdown + Riegel prediction
+    const raceKey = keys.find(k => k >= todayKey && runs[k] && runs[k].type === 'Race');
+    if (raceKey) {
+      const race = runs[raceKey];
+      const days = Math.round((parseKey(raceKey) - parseKey(todayKey)) / 86400000);
+      $('raceCountdown').textContent = days === 0 ? 'Race day! 🏁' : `${days} day${days === 1 ? '' : 's'}`;
+      const raceDist = Number(race.plannedDistance) || 0;
+      $('raceMeta').textContent = `${niceDate(raceKey, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}${raceDist ? ' · ' + raceDist + ' km' : ''}`;
+      let best = null;
+      const from = new Date(); from.setDate(from.getDate() - 90);
+      const fromKey = formatDateKey(from);
+      if (raceDist) {
+        keys.forEach(k => {
+          const r = runs[k];
+          if (k < fromKey || k > todayKey || !r || !r.actualDistance || r.actualDistance < 3) return;
+          const pace = parsePaceAvg(r.actualPace);
+          if (!pace) return;
+          const t = pace * r.actualDistance;
+          const predicted = t * Math.pow(raceDist / r.actualDistance, 1.06);
+          if (!best || predicted < best.t) best = { t: predicted, from: r.actualDistance };
+        });
+      }
+      const predEl = $('racePrediction');
+      predEl.textContent = '';
+      if (best) {
+        const bb = document.createElement('b'); bb.textContent = formatDuration(best.t);
+        predEl.append('Predicted: ', bb, ` (${formatDuration(best.t / raceDist)}/km)`);
+        predEl.title = `Riegel formula from your best recent run (${best.from.toFixed(1)} km). Longer recent runs give better predictions.`;
+      } else if (raceDist) {
+        predEl.textContent = 'Log runs with pace to get a finish-time prediction';
+      }
+    } else {
+      $('raceCountdown').textContent = '—';
+      $('raceMeta').textContent = 'No race planned';
+      $('racePrediction').textContent = friendMode ? '' : 'Set one in Training plan';
+    }
+
+    // Month summary (visible month)
+    const y = currentMonth.getFullYear(), m = currentMonth.getMonth();
+    const prefix = `${y}-${String(m + 1).padStart(2, '0')}-`;
+    let mDone = 0, mPlan = 0, mRuns = 0;
+    keys.forEach(k => {
+      if (!k.startsWith(prefix)) return;
+      const r = runs[k];
+      if (r.actualDistance) { mDone += Number(r.actualDistance) || 0; mRuns++; }
+      if (r.plannedDistance) mPlan += Number(r.plannedDistance) || 0;
+    });
+    const ms = $('monthSummary');
+    ms.innerHTML = '';
+    const item = (val, label) => { const s = document.createElement('span'); const bb = document.createElement('b'); bb.textContent = val; s.append(bb, ' ' + label); return s; };
+    ms.append(item(`${mDone.toFixed(1)} km`, 'done'), item(String(mRuns), mRuns === 1 ? 'run logged' : 'runs logged'), item(`${mPlan.toFixed(0)} km`, 'planned'));
+
+    // Recovery (last 7 days)
+    const rec = $('recoveryList');
+    rec.innerHTML = '';
+    const sleeps = [], fatigues = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const r = runs[formatDateKey(d)];
+      if (!r) continue;
+      if (r.sleep != null) sleeps.push(Number(r.sleep));
+      if (r.fatigue != null) fatigues.push(Number(r.fatigue));
+    }
+    const avg = a => a.length ? a.reduce((x, y2) => x + y2, 0) / a.length : null;
+    const aS = avg(sleeps), aF = avg(fatigues);
+    const line = (label, value) => { const div = document.createElement('div'); div.className = 'stat-line'; const a1 = document.createElement('span'); a1.textContent = label; const a2 = document.createElement('span'); a2.textContent = value; div.append(a1, a2); rec.appendChild(div); };
+    if (aS == null && aF == null) {
+      const p = document.createElement('div'); p.className = 'muted'; p.textContent = 'Rate sleep and fatigue when you log runs to see how recovered you are.'; rec.appendChild(p);
+    } else {
+      if (aS != null) line('Avg sleep', `${aS.toFixed(1)} / 10`);
+      if (aF != null) line('Avg fatigue', `${aF.toFixed(1)} / 10`);
+      const score = aS != null && aF != null ? (aS + (11 - aF)) / 2 : (aS != null ? aS : 11 - aF);
+      line('Readiness', score >= 7 ? '🟢 Good to train' : score >= 5 ? '🟡 Take it steady' : '🔴 Prioritise rest');
+    }
+
+    // Shoes with wear bars
+    const shoeList = $('shoeList');
+    shoeList.innerHTML = '';
+    const totals = {};
+    keys.forEach(k => { const r = runs[k]; if (r && r.shoe && r.actualDistance) { const n = String(r.shoe).trim(); if (n) totals[n] = (totals[n] || 0) + (Number(r.actualDistance) || 0); } });
+    const entries = Object.entries(totals).sort((a, b2) => b2[1] - a[1]);
+    if (!entries.length) {
+      const p = document.createElement('div'); p.className = 'muted'; p.textContent = 'Add the shoe you wore when logging a run to track its mileage.'; shoeList.appendChild(p);
+    }
+    entries.forEach(([name, km]) => {
+      const it = document.createElement('div'); it.className = 'shoe-item';
+      const top = document.createElement('div'); top.className = 'shoe-top';
+      const nb = document.createElement('b'); nb.textContent = name;
+      const ks = document.createElement('span'); ks.textContent = `${km.toFixed(0)} / 800 km${km >= 800 ? ' · replace' : km >= 600 ? ' · getting worn' : ''}`;
+      top.append(nb, ks);
+      const bar = document.createElement('div'); bar.className = 'shoe-bar';
+      const fill = document.createElement('span');
+      fill.style.width = Math.min(100, km / 800 * 100) + '%';
+      if (km >= 800) fill.className = 'bad'; else if (km >= 600) fill.className = 'warn';
+      bar.appendChild(fill);
+      it.append(top, bar);
+      shoeList.appendChild(it);
+    });
+
+    syncChartEmptyStates();
+  }
+
+  $('nextRunLogBtn').addEventListener('click', (e) => { const k = e.currentTarget.dataset.key; if (k) openModal(k); });
+
+  // ---------- navigation: Today, keyboard, swipe ----------
+  function goToToday() {
+    const t = new Date();
+    currentMonth = new Date(t.getFullYear(), t.getMonth(), 1);
+    renderCalendar();
+  }
+  $('todayBtn').addEventListener('click', goToToday);
+
+  document.addEventListener('keydown', (e) => {
+    const open = document.querySelector('.modal-backdrop.show');
+    if (e.key === 'Escape') { if (open) closeDialog(open); return; }
+    if (open || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevMonthBtn.click(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); nextMonthBtn.click(); }
+    else if (e.key === 't' || e.key === 'T') { goToToday(); }
+  });
+
+  let touchX = null, touchY = null;
+  calendarEl.addEventListener('touchstart', (e) => { const t = e.touches[0]; touchX = t.clientX; touchY = t.clientY; }, { passive: true });
+  calendarEl.addEventListener('touchend', (e) => {
+    if (touchX == null) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchX, dy = t.clientY - touchY;
+    touchX = touchY = null;
+    if (Math.abs(dx) > 60 && Math.abs(dy) < 45) (dx < 0 ? nextMonthBtn : prevMonthBtn).click();
+  }, { passive: true });
+
+  syncSettingsUI();
+  updateAuthUI();
 
   (async () => {
     const { data, error } = await supabase.auth.getSession();
@@ -2215,173 +3043,8 @@
 })();
 
 
-// ===== ICS builder (required) =====
-function pad(n){ return String(n).padStart(2, "0"); }
-
-function formatLocalDT(dateStr, hh=8, mm=0) {
-  const [y,m,d] = dateStr.split("-").map(Number);
-  return `${y}${pad(m)}${pad(d)}T${pad(hh)}${pad(mm)}00`;
-}
-
-function escapeICS(text="") {
-  return String(text)
-    .replace(/\\/g, "\\\\")
-    .replace(/\n/g, "\\n")
-    .replace(/,/g, "\\,")
-    .replace(/;/g, "\\;");
-}
-
-function buildICS(events) {
-  const now = new Date();
-  const stamp =
-    `${now.getUTCFullYear()}${pad(now.getUTCMonth()+1)}${pad(now.getUTCDate())}` +
-    `T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
-
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//RunCalendar//Training Plan//EN",
-    "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH"
-  ];
-
-  for (const ev of events) {
-    // 08:00-09:00 by default (change if you want)
-    const dtStart = formatLocalDT(ev.date, 8, 0);
-    const dtEnd   = formatLocalDT(ev.date, 9, 0);
-    const uid = `${ev.date}-${Math.random().toString(16).slice(2)}@runcalendar`;
-
-    lines.push(
-      "BEGIN:VEVENT",
-      `UID:${uid}`,
-      `DTSTAMP:${stamp}`,
-      `DTSTART:${dtStart}`,
-      `DTEND:${dtEnd}`,
-      `SUMMARY:${escapeICS(ev.title || "Run")}`,
-      `DESCRIPTION:${escapeICS(ev.desc || "")}`,
-      "END:VEVENT"
-    );
-  }
-
-  lines.push("END:VCALENDAR");
-  return lines.join("\r\n");
-}
-
-
-	// ===== Calendar export (.ics) =====
-
-function addDays(date, days) {
-  const d = new Date(date);
-  d.setDate(d.getDate() + days);
-  return d;
-}
-function toYYYYMMDD(d) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
-// Put the REAL Monday of your Week 5 here:
-const week5Monday = new Date("2025-12-22"); // <-- change this
-
-// Your plan (Week 5–18)
-const planWeeks = {
-  5: { Mon:"6 km easy", Wed:"5 km total: 3 km tempo", Fri:"4-5 km easy + 4x20s strides", Sat:"10 km long" },
-  6: { Mon:"6 km easy", Wed:"6 km total: 4x400m hard + 200m easy", Fri:"5 km easy", Sat:"11 km long" },
-  7: { Mon:"6 km easy", Wed:"6-7 km total: 3-4 km tempo", Fri:"5 km easy + 4x20s strides", Sat:"12 km long" },
-  8: { Mon:"6 km easy", Wed:"6 km total: 4 km tempo", Fri:"4-5 km easy", Sat:"12 km long" },
-  9: { Mon:"6 km easy", Wed:"7 km total: 4 km tempo", Fri:"5 km easy", Sat:"13 km long" },
-  10:{ Mon:"6-7 km easy", Wed:"7 km total: 4x400m hard + 1 km tempo", Fri:"5 km easy + 4x20s strides", Sat:"14 km long" },
-  11:{ Mon:"7 km easy", Wed:"8-9 km total: 6 km tempo", Fri:"5 km easy", Sat:"15 km long" },
-  12:{ Mon:"6 km easy", Wed:"7-8 km total: 5 km tempo", Fri:"4-5 km easy + 4x20s strides", Sat:"15 km long" },
-  13:{ Mon:"7 km easy", Wed:"8-9 km total: 6 km tempo", Fri:"5 km easy", Sat:"16 km long" },
-  14:{ Mon:"7 km easy", Wed:"7 km total: 5x400m hard + 200m easy", Fri:"5 km easy + 4x20s strides", Sat:"18 km long" },
-  15:{ Mon:"6 km easy", Wed:"6 km total: 4 km tempo", Fri:"4 km easy", Sat:"14 km long" },
-  16:{ Mon:"6 km easy", Wed:"5-6 km easy + 6x20s strides", Fri:"4 km easy", Sat:"12 km long" },
-  17:{ Mon:"5 km easy", Wed:"5 km total: 1 km light tempo", Fri:"3-4 km easy + 4x15s strides", Sat:"8 km long" },
-  18:{ Mon:"4-5 km easy", Wed:"3 km easy + 4x15-20s strides", Fri:"Optional 2 km shakeout", Sat:"RACE DAY: Half Marathon" },
-};
-
-function buildTrainingEventsFromPlan() {
-  const events = [];
-  const weekNums = Object.keys(planWeeks).map(Number).sort((a,b)=>a-b);
-  const firstWeek = weekNums[0];
-
-  for (const wk of weekNums) {
-    const weekOffsetDays = (wk - firstWeek) * 7;
-    const base = addDays(week5Monday, weekOffsetDays);
-
-    // Mon=0, Wed=2, Fri=4, Sat=5
-    const mapping = [
-      { key:"Mon", add:0, title:"Easy Run" },
-      { key:"Wed", add:2, title:"Tempo/Intervals" },
-      { key:"Fri", add:4, title:"Easy + Strides" },
-      { key:"Sat", add:5, title:"Long Run" },
-    ];
-
-    for (const m of mapping) {
-      const d = addDays(base, m.add);
-      events.push({
-        date: toYYYYMMDD(d),
-        title: m.title,
-        desc: planWeeks[wk][m.key]
-      });
-    }
-  }
-  return events;
-}
-
-// Then in your export button click:
-document.getElementById("exportICSBtn")?.addEventListener("click", () => {
-  const trainingEvents = buildTrainingEventsFromPlan();
-  const ics = buildICS(trainingEvents);   // buildICS is your existing function
-  downloadICS("RunCalendar-Plan.ics", ics);
-});
-
-document.addEventListener("DOMContentLoaded", () => {
-  const btn = document.getElementById("exportICSBtn");
-  if (!btn) {
-    alert("Export button not found. Check id='exportICSBtn'.");
-    return;
-  }
-
-  btn.addEventListener("click", () => {
-    try {
-      // quick proof the click works
-      // (remove this alert later if you want)
-      // alert("Export clicked!");
-
-      const trainingEvents = buildTrainingEventsFromPlan(); // your function
-      const ics = buildICS(trainingEvents);                 // your function
-
-      // try normal download
-      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "RunCalendar-Plan.ics";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-
-      // iOS/PWA fallback: open the file link
-      setTimeout(() => {
-        URL.revokeObjectURL(url);
-      }, 2000);
-
-    } catch (e) {
-      alert("ICS export error: " + (e?.message || e));
-      console.error(e);
-    }
-  });
-});
-
 
 </script>
 
 </body>
 </html>
-
-
