@@ -361,6 +361,118 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
 .day.drag-over { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--surface-2)); }
 .day[draggable="true"] { cursor: grab; }
 
+/* ================= Phone layout (tabs) ================= */
+.mobile-only { display: none !important; }
+@media (max-width: 760px) {
+  .mobile-only { display: block !important; }
+  .bottom-nav.mobile-only { display: grid !important; }
+
+  /* show only the active screen */
+  body[data-tab="today"] main [data-tab]:not([data-tab="today"]),
+  body[data-tab="calendar"] main [data-tab]:not([data-tab="calendar"]),
+  body[data-tab="progress"] main [data-tab]:not([data-tab="progress"]),
+  body[data-tab="more"] main [data-tab]:not([data-tab="more"]) { display: none !important; }
+  .footer-actions, .fab-today { display: none !important; }
+  .appbar-actions .icon-btn { display: none; }
+
+  /* one clean column, with a sensible order per screen */
+  main { padding: .9rem .9rem calc(96px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: .9rem; }
+  main > * { margin: 0 !important; }
+  .grid-main, .main-col, .side { display: contents; }
+  #todayHero { order: 1; } .week-strip-card { order: 2; } #statsBox { order: 3; } #analyticsBox { order: 4; }
+  .cal-card { order: 10; } #upcomingCard { order: 11; }
+  #loadCard { order: 20; } #goalsCard { order: 21; } #recordsCard { order: 22; } .charts-card { order: 23; }
+  #recoveryCard { order: 24; } #shoesCard { order: 25; } #leaderboardCard { order: 26; }
+  .more-menu { order: 30; }
+  #hero { order: 0; } .friend-banner { order: 0; }
+
+  /* Today: tiles */
+  .kpis { grid-template-columns: 1fr 1fr; gap: .9rem; }
+  .kpi-week, .kpi-next { display: none !important; }
+  .kpi { min-height: 0; padding: .9rem 1rem; }
+  .kpi-value { font-size: 1.3rem; }
+
+  /* AI coach text: short by default */
+  #analyticsBox .coach-text { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+  #analyticsBox .analysis { display: none; }
+  #analyticsBox.expanded .coach-text { display: block; -webkit-line-clamp: unset; }
+  #analyticsBox.expanded .analysis { display: block; }
+  .read-more { margin-top: .6rem; padding: 0; border: 0; background: none; color: var(--primary); font-weight: 700; font-size: .85rem; }
+
+  /* cards */
+  .card { border-radius: 20px; }
+  .card-pad { padding: 1rem 1.05rem; }
+  .card-head { margin-bottom: .7rem; }
+  .charts-grid { gap: .7rem; }
+  .chart-box, .chart-empty { height: 190px; }
+
+  /* calendar screen */
+  .cal-card { padding: .8rem .55rem .9rem; }
+}
+
+/* Bottom navigation */
+.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  grid-template-columns: repeat(5, 1fr); align-items: end;
+  padding: .35rem .5rem calc(.45rem + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px);
+  border-top: 1px solid var(--border); }
+.bottom-nav button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: .35rem 0 .1rem; border: 0; background: none;
+  color: var(--text-faint); font-size: .68rem; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+.bottom-nav button svg { width: 23px; height: 23px; }
+.bottom-nav button.active { color: var(--primary); }
+.bottom-nav .nav-plus { justify-self: center; width: 54px; height: 54px; margin-bottom: .2rem; border-radius: 18px; padding: 0; justify-content: center;
+  background: var(--primary); color: #fff; box-shadow: 0 8px 22px color-mix(in srgb, var(--primary) 45%, transparent); }
+.bottom-nav .nav-plus svg { width: 26px; height: 26px; stroke-width: 2.4; }
+
+/* Today hero */
+.today-hero { padding: 1.15rem 1.15rem 1.1rem; position: relative; overflow: hidden;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--primary) 24%, var(--surface)) 0%, var(--surface) 70%); }
+.today-hero .th-date { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); }
+.today-hero .th-label { margin-top: .9rem; font-size: .78rem; font-weight: 700; color: var(--text-muted); }
+.today-hero .th-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; margin-top: .2rem; }
+.today-hero .th-sub { margin-top: .35rem; color: var(--text-muted); font-size: .9rem; }
+.today-hero .th-note { margin-top: .75rem; font-size: .82rem; line-height: 1.45; padding: .55rem .7rem; border-radius: 12px; background: color-mix(in srgb, var(--surface-2) 80%, transparent); border: 1px solid var(--border); }
+.today-hero .th-actions { display: flex; gap: .5rem; margin-top: 1rem; }
+.today-hero .th-actions .btn { flex: 1; height: 44px; font-size: .92rem; }
+.today-hero .th-tag { position: absolute; top: 1rem; right: 1rem; }
+.today-hero .th-done { color: var(--success); }
+
+/* Week strip */
+.ws-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .55rem; }
+.ws-title { font-weight: 800; font-size: .95rem; }
+.ws-km { font-size: .85rem; color: var(--text-muted); }
+.ws-km b { color: var(--text); }
+.week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: .8rem; }
+.ws-day { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .5rem 0 .45rem; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
+.ws-day.today { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary) inset; }
+.ws-day .wd { font-size: .64rem; font-weight: 700; color: var(--text-faint); text-transform: uppercase; }
+.ws-day .dn { font-size: .9rem; font-weight: 800; }
+.ws-day .dot { width: 9px; height: 9px; border-radius: 999px; background: transparent; border: 1.5px solid var(--border-strong); }
+.ws-day .dot.has { border: 0; background: var(--c); }
+.ws-day .dot.done { border: 0; background: var(--success); }
+.ws-day .km { font-size: .62rem; color: var(--text-muted); min-height: .8em; }
+
+/* Upcoming list */
+.up-item { display: grid; grid-template-columns: 52px 1fr auto; gap: .7rem; align-items: center; width: 100%; padding: .65rem .2rem; border: 0; background: none; color: var(--text); text-align: left; }
+.up-item + .up-item { border-top: 1px solid var(--border); }
+.up-date { text-align: center; }
+.up-date b { display: block; font-size: 1.1rem; line-height: 1.1; }
+.up-date span { font-size: .66rem; font-weight: 700; color: var(--text-faint); text-transform: uppercase; }
+.up-main { min-width: 0; }
+.up-main .up-sub { font-size: .78rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: .15rem; }
+.up-val { font-weight: 700; font-size: .88rem; }
+
+/* More menu */
+.screen-title { margin: .2rem .2rem 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; }
+.menu-list { padding: .3rem 0; }
+.menu-row { display: flex; align-items: center; gap: .85rem; width: 100%; padding: .8rem 1rem; border: 0; background: none; color: var(--text); font-size: .95rem; font-weight: 600; text-align: left; }
+.menu-row + .menu-row { border-top: 1px solid var(--border); }
+.menu-row .mi { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); flex: none; }
+.menu-row .mi svg { width: 18px; height: 18px; }
+.menu-row .ml { flex: 1; }
+.menu-row .chev { color: var(--text-faint); width: 18px; height: 18px; }
+
 /* Coach */
 .modal .cross-only { display: none; }
 .modal.is-cross .cross-only { display: flex; }
@@ -524,7 +636,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
 @media (max-width: 640px) {
   main { padding: .8rem .65rem 6rem; }
   .appbar-inner { padding: .6rem .75rem; gap: .5rem; }
-  .brand-name { display: none; }
+  .brand-name { font-size: 1rem; }
   .account-chip .chip-label { display: none; }
   .sync-pill { display: none; }
   .kpis { gap: .6rem; }
@@ -550,8 +662,8 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
   .done-check, .missed-dot { position: absolute; top: 3px; right: 3px; width: 14px; height: 14px; }
   .missed-dot { width: 6px; height: 6px; top: 5px; right: 5px; }
   .done-check svg { width: 9px; height: 9px; }
-  .run-tag { font-size: 0; padding: 0; background: none; gap: 0; }
-  .run-tag::before { width: 8px; height: 8px; }
+  #calendar .run-tag { font-size: 0; padding: 0; background: none; gap: 0; }
+  #calendar .run-tag::before { width: 8px; height: 8px; }
   .day-distance { font-size: .66rem; }
   .day-distance .of { display: none; }
   .legend .shortcut-hint { display: none; }
@@ -571,7 +683,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
 </style>
 </head>
 
-<body data-theme="dark">
+<body data-theme="dark" data-tab="today">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-run" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v5"/><path d="M6 12l3-3 4 1 3 3 3 1"/><path d="M11 15l1.5-5"/></symbol>
@@ -601,6 +713,9 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
     <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
   </defs>
 </svg>
@@ -628,7 +743,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
 
 <main>
   <!-- Logged-out hero with sign in -->
-  <section class="card hero hidden" id="hero">
+  <section class="card hero hidden" id="hero" data-tab="today">
     <div>
       <h2>Train smarter.<br>Every kilometre counts.</h2>
       <p>Plan your build-up to race day, log every run, and get coaching feedback based on how training actually feels.</p>
@@ -653,9 +768,17 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     <button class="btn btn-sm btn-primary" id="backToMeBtn">Back to my calendar</button>
   </div>
 
+  <!-- Phone: Today screen -->
+  <section class="card today-hero mobile-only" id="todayHero" data-tab="today" data-i18n-skip></section>
+  <section class="card card-pad week-strip-card mobile-only" data-tab="today">
+    <div class="ws-head"><span class="ws-title">This week</span><span class="ws-km" id="wsKm" data-i18n-skip></span></div>
+    <div class="progress"><span id="wsProgress"></span></div>
+    <div class="week-strip" id="weekStrip" data-i18n-skip></div>
+  </section>
+
   <!-- KPI tiles -->
-  <section class="kpis" id="statsBox">
-    <div class="card kpi">
+  <section class="kpis" id="statsBox" data-tab="today">
+    <div class="card kpi kpi-week">
       <div class="kpi-label"><svg class="icon"><use href="#i-bolt"/></svg>This week</div>
       <div class="kpi-value"><span id="statsDoneKm">0</span> <small>/ <span id="statsPlannedKm">0</span> km</small></div>
       <div class="kpi-meta" id="weekMeta" data-i18n-skip></div><span id="statsRuns" class="hidden">0</span>
@@ -667,7 +790,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
       <div class="kpi-meta">Best: <b id="streakBest" data-i18n-skip>0 days</b></div>
       <div class="kpi-meta" id="monthKmMeta" style="margin-top:auto;" data-i18n-skip></div>
     </div>
-    <div class="card kpi">
+    <div class="card kpi kpi-next">
       <div class="kpi-label"><svg class="icon"><use href="#i-next"/></svg>Next run</div>
       <div class="kpi-value" id="nextRunTitle" data-i18n-skip>—</div>
       <div class="kpi-meta" id="nextRunMeta" data-i18n-skip>Nothing planned yet</div>
@@ -684,7 +807,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
   <div class="grid-main">
     <div class="main-col">
     <!-- Calendar -->
-    <section class="card cal-card">
+    <section class="card cal-card" data-tab="calendar">
       <div class="cal-head">
         <div class="month-nav">
           <button class="icon-btn" id="prevMonthBtn" aria-label="Previous month"><svg class="icon"><use href="#i-left"/></svg></button>
@@ -708,8 +831,14 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
       </div>
     </section>
 
+    <!-- Phone: upcoming workouts under the calendar -->
+    <section class="card card-pad mobile-only" id="upcomingCard" data-tab="calendar">
+      <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-next"/></svg>Upcoming</h3><p class="card-sub">Your next planned workouts</p></div></div>
+      <div id="upcomingList" data-i18n-skip></div>
+    </section>
+
   <!-- Charts -->
-    <section class="card card-pad charts-card">
+    <section class="card card-pad charts-card" data-tab="progress">
       <div class="card-head">
         <div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-chart"/></svg>Progress</h3><p class="card-sub">Trends from your logged runs</p></div>
       </div>
@@ -725,7 +854,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
 
     <!-- Side -->
     <aside class="side">
-      <section class="card card-pad" id="analyticsBox">
+      <section class="card card-pad" id="analyticsBox" data-tab="today">
         <div class="card-head">
           <div>
             <h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-coach"/></svg>Coach</h3>
@@ -740,23 +869,23 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
         <div class="analysis" id="runningAnalysis"></div>
       </section>
 
-      <section class="card card-pad" id="loadCard">
+      <section class="card card-pad" id="loadCard" data-tab="progress">
         <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-gauge"/></svg>Training load</h3><p class="card-sub">Last 7 days vs your 4-week average</p></div></div>
         <div id="loadBody"></div>
       </section>
 
-      <section class="card card-pad">
+      <section class="card card-pad" id="recoveryCard" data-tab="progress">
         <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-heart"/></svg>Recovery</h3><p class="card-sub">Sleep & fatigue, last 7 days</p></div></div>
         <div id="sleepFatigueSummary" class="hidden"></div>
         <div class="stat-list" id="recoveryList"></div>
       </section>
 
-      <section class="card card-pad">
+      <section class="card card-pad" id="recordsCard" data-tab="progress">
         <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-trophy"/></svg>Personal records</h3><p class="card-sub">Best efforts from your logged runs</p></div></div>
         <div class="stat-list" id="prList"></div>
       </section>
 
-      <section class="card card-pad">
+      <section class="card card-pad" id="goalsCard" data-tab="progress">
         <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-medal"/></svg>Goals & badges</h3><p class="card-sub" id="goalSub">This month</p></div>
           <button class="btn btn-sm btn-ghost" id="editGoalBtn">Set goal</button></div>
         <div class="goal-wrap">
@@ -766,13 +895,13 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
         <div class="badges" id="badgeGrid"></div>
       </section>
 
-      <section class="card card-pad">
+      <section class="card card-pad" id="shoesCard" data-tab="progress">
         <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-shoe"/></svg>Shoes</h3><p class="card-sub">Replace around 600–800 km</p></div></div>
         <div id="shoeSummary" class="hidden"></div>
         <div id="shoeList"></div>
       </section>
 
-      <section class="card card-pad" id="leaderboardCard">
+      <section class="card card-pad" id="leaderboardCard" data-tab="progress">
         <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-users"/></svg>Friends this week</h3><p class="card-sub">Kilometres run, Monday to today</p></div>
           <button class="btn btn-sm btn-ghost" id="manageFriendsBtn">Friends</button></div>
         <div id="leaderboard"></div>
@@ -780,12 +909,40 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     </aside>
   </div>
 
+  <!-- Phone: More menu -->
+  <section class="mobile-only more-menu" data-tab="more">
+    <h2 class="screen-title">More</h2>
+    <div class="card menu-list">
+      <button class="menu-row" data-action="plan"><span class="mi"><svg class="icon"><use href="#i-plan"/></svg></span><span class="ml">Training plan</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
+      <button class="menu-row" data-action="coach"><span class="mi"><svg class="icon"><use href="#i-clipboard"/></svg></span><span class="ml">Coach</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
+      <button class="menu-row" data-action="friends"><span class="mi"><svg class="icon"><use href="#i-users"/></svg></span><span class="ml">Friends</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
+      <button class="menu-row" data-action="search"><span class="mi"><svg class="icon"><use href="#i-search"/></svg></span><span class="ml">Search runs</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
+    </div>
+    <div class="card menu-list">
+      <button class="menu-row" data-action="year"><span class="mi"><svg class="icon"><use href="#i-star"/></svg></span><span class="ml">Year in review</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
+      <button class="menu-row" data-action="ics"><span class="mi"><svg class="icon"><use href="#i-calendar"/></svg></span><span class="ml">Export to calendar (.ics)</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
+      <button class="menu-row" data-action="pdf"><span class="mi"><svg class="icon"><use href="#i-download"/></svg></span><span class="ml">Month report (PDF)</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
+    </div>
+    <div class="card menu-list">
+      <button class="menu-row" data-action="settings"><span class="mi"><svg class="icon"><use href="#i-sliders"/></svg></span><span class="ml">Settings</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
+      <button class="menu-row" data-action="account"><span class="mi"><svg class="icon"><use href="#i-users"/></svg></span><span class="ml">Account</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
+    </div>
+  </section>
+
   <div class="footer-actions">
     <button class="btn btn-ghost" id="yearReviewBtn"><svg class="icon"><use href="#i-star"/></svg>Year in review</button>
     <button class="btn btn-ghost" id="exportICSBtn"><svg class="icon"><use href="#i-calendar"/></svg>Export to calendar (.ics)</button>
     <button class="btn btn-ghost" id="pdfBtn"><svg class="icon"><use href="#i-download"/></svg>Month report (PDF)</button>
   </div>
 </main>
+
+<nav class="bottom-nav mobile-only" id="bottomNav" aria-label="Main">
+  <button data-go="today" class="active"><svg class="icon"><use href="#i-home"/></svg><span>Today</span></button>
+  <button data-go="calendar"><svg class="icon"><use href="#i-calendar"/></svg><span>Calendar</span></button>
+  <button class="nav-plus" id="navPlus" aria-label="Log a workout"><svg class="icon"><use href="#i-plus"/></svg></button>
+  <button data-go="progress"><svg class="icon"><use href="#i-chart"/></svg><span>Progress</span></button>
+  <button data-go="more"><svg class="icon"><use href="#i-menu"/></svg><span>More</span></button>
+</nav>
 
 <button class="btn btn-primary fab-today" id="todayFab"><svg class="icon"><use href="#i-plus"/></svg>Log today</button>
 
@@ -1668,6 +1825,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
 
     updateAnalytics(runs);
     afterRenderHooks();
+    renderPhoneViews(runs);
   }
 
   function openModal(dateKey) {
@@ -3637,6 +3795,25 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     'Could not join. Try again.': 'Δεν έγινε η σύνδεση. Δοκίμασε ξανά.',
     'You joined {name}. They can now see your training and send you workouts.': 'Συνδέθηκες με: {name}. Μπορεί πλέον να βλέπει την προπόνησή σου και να σου στέλνει προπονήσεις.',
     'From your coach: {name}': 'Από τον προπονητή σου: {name}',
+
+    // --- phone layout
+    'Calendar': 'Ημερολόγιο',
+    'Progress': 'Πρόοδος',
+    'More': 'Περισσότερα',
+    'Main': 'Κύριο μενού',
+    'Log a workout': 'Καταγραφή προπόνησης',
+    'Upcoming': 'Επόμενες',
+    'Your next planned workouts': 'Οι επόμενες προγραμματισμένες προπονήσεις σου',
+    'Done today': 'Έγινε σήμερα',
+    "Today's workout": 'Η σημερινή προπόνηση',
+    'Rest day': 'Μέρα ξεκούρασης',
+    'No workout today': 'Καμία προπόνηση σήμερα',
+    'Recover well': 'Καλή αποκατάσταση',
+    'Free day': 'Ελεύθερη μέρα',
+    'Next:': 'Επόμενη:',
+    'Log a run': 'Καταγραφή τρεξίματος',
+    'Read more': 'Περισσότερα',
+    'Show less': 'Λιγότερα',
 
     // --- misc (orig code)
     'PDF library not loaded.': 'Η βιβλιοθήκη PDF δεν φόρτωσε.',
@@ -5907,6 +6084,191 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
   });
   $('openFriendsBtn').addEventListener('click', renderMyCoach);
   $('manageFriendsBtn').addEventListener('click', renderMyCoach);
+
+
+  // =====================================================================
+  //  Phone layout: bottom tabs, Today hero, week strip, upcoming, More menu
+  // =====================================================================
+  const TABS = ['today', 'calendar', 'progress', 'more'];
+  function setTab(tab) {
+    if (!TABS.includes(tab)) tab = 'today';
+    document.body.dataset.tab = tab;
+    document.querySelectorAll('#bottomNav [data-go]').forEach(b => b.classList.toggle('active', b.dataset.go === tab));
+    try { sessionStorage.setItem('runCalendarTab', tab); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('#bottomNav [data-go]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.go)));
+  $('navPlus').addEventListener('click', () => {
+    const k = formatDateKey(new Date());
+    if (friendMode && !coachState.viewing) { toast(t("You're viewing a friend's calendar (read-only).")); return; }
+    if (friendMode) { openAssign(k); return; }
+    openModal(k);
+  });
+  try { const saved = sessionStorage.getItem('runCalendarTab'); if (saved) setTab(saved); } catch (e) {}
+
+  // More menu → existing actions
+  const MENU_ACTIONS = {
+    plan: () => $('openPlanBtn').click(),
+    coach: () => $('openCoachBtn').click(),
+    friends: () => $('openFriendsBtn').click(),
+    search: () => $('openHistoryBtn').click(),
+    year: () => $('yearReviewBtn').click(),
+    ics: () => $('exportICSBtn').click(),
+    pdf: () => $('pdfBtn').click(),
+    settings: () => $('openSettingsBtn').click(),
+    account: () => { if (currentUser) accountChipEl.click(); else { setTab('today'); loginEmailEl.focus(); toast(t('Log in or create an account to start logging runs.')); } }
+  };
+  document.querySelectorAll('.menu-row[data-action]').forEach(b => b.addEventListener('click', () => MENU_ACTIONS[b.dataset.action]()));
+
+  // AI coach card: "Read more" on phones
+  const readMore = document.createElement('button');
+  readMore.type = 'button';
+  readMore.className = 'read-more mobile-only';
+  readMore.dataset.i18nSkip = '';
+  $('analyticsBox').appendChild(readMore);
+  function syncReadMore() { readMore.textContent = $('analyticsBox').classList.contains('expanded') ? t('Show less') : t('Read more'); }
+  readMore.addEventListener('click', () => { $('analyticsBox').classList.toggle('expanded'); syncReadMore(); });
+
+  function openDayFromPhone(key, run) {
+    if (friendMode && coachState.viewing) { if (run && isDone(run)) openFriendRun(key); else openAssign(key); return; }
+    if (friendMode) { if (run) openFriendRun(key); else toast(t("You're viewing a friend's calendar (read-only).")); return; }
+    openModal(key);
+  }
+
+  function runSummary(r) {
+    if (!r) return '';
+    if (isCrossType(r.type)) { const m = r.duration || r.plannedDuration; return m ? `${Math.round(m)} min` : ''; }
+    const d = Number(r.actualDistance) || Number(r.plannedDistance) || 0;
+    const pace = r.actualPace || r.plannedPace;
+    return [d ? `${d.toFixed(1)} km` : '', pace ? `${pace}${PACE_RE.test(pace) ? ' /km' : ''}` : ''].filter(Boolean).join(' · ');
+  }
+
+  function renderTodayHero(runs) {
+    const el = $('todayHero');
+    el.innerHTML = '';
+    const todayKey = formatDateKey(new Date());
+    const r = runs[todayKey];
+    const add = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; el.appendChild(e); return e; };
+    const date = niceDate(todayKey, { weekday: 'long', day: 'numeric', month: 'long' });
+    add('div', 'th-date', date);
+
+    let key = todayKey, run = r, label, title, sub = '', note = '', btnText, btnClass = 'btn btn-primary';
+    if (r && isDone(r)) {
+      label = t('Done today');
+      title = '✓ ' + typeLabel(r.type);
+      sub = runSummary(r);
+      btnText = t('View');
+      btnClass = 'btn btn-ghost';
+    } else if (r && r.type && r.type !== 'Rest') {
+      label = t("Today's workout");
+      title = typeLabel(r.type);
+      sub = runSummary(r);
+      note = heatAdviceText(todayKey, r) || (r.notes ? r.notes : '');
+      btnText = friendMode ? t('View') : t('Log it');
+    } else {
+      const keys = Object.keys(runs).sort();
+      const nextKey = keys.find(k => k > todayKey && runs[k] && runs[k].type && runs[k].type !== 'Rest' && !isDone(runs[k]));
+      label = r && r.type === 'Rest' ? t('Rest day') : t('No workout today');
+      title = r && r.type === 'Rest' ? '😌 ' + t('Recover well') : t('Free day');
+      if (nextKey) {
+        const n = runs[nextKey];
+        sub = `${t('Next:')} ${typeLabel(n.type)}${runSummary(n) ? ' · ' + runSummary(n) : ''} · ${relDay(nextKey)}`;
+        note = heatAdviceText(nextKey, n);
+      } else if (!friendMode) sub = t('Nothing planned. Apply a plan or tap a day.');
+      btnText = friendMode ? null : t('Log a run');
+    }
+    add('div', 'th-label', label);
+    const ttl = add('div', 'th-title' + (r && isDone(r) ? ' th-done' : ''), title);
+    if (sub) add('div', 'th-sub', sub);
+    if (run && run.assignedBy) add('div', 'th-sub', '📋 ' + tf('From your coach: {name}', { name: run.assignedBy }));
+    if (note) add('div', 'th-note', note);
+    if (btnText && (currentUser || friendMode)) {
+      const acts = add('div', 'th-actions');
+      const b = document.createElement('button');
+      b.className = btnClass;
+      b.textContent = btnText;
+      b.addEventListener('click', () => openDayFromPhone(key, run));
+      acts.appendChild(b);
+    }
+    ttl.title = title;
+  }
+
+  function renderWeekStrip(runs) {
+    const strip = $('weekStrip');
+    strip.innerHTML = '';
+    const now = new Date();
+    const todayKey = formatDateKey(now);
+    const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    let done = 0, planned = 0;
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(mon); d.setDate(mon.getDate() + i);
+      const k = formatDateKey(d);
+      const r = runs[k];
+      done += Number(r && r.actualDistance) || 0;
+      planned += Number(r && r.plannedDistance) || 0;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ws-day' + (k === todayKey ? ' today' : '');
+      const wd = document.createElement('span'); wd.className = 'wd'; wd.textContent = d.toLocaleDateString(locale(), { weekday: 'narrow' });
+      const dn = document.createElement('span'); dn.className = 'dn'; dn.textContent = d.getDate();
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      if (r && r.type && r.type !== 'Rest') {
+        dot.classList.add(isDone(r) ? 'done' : 'has');
+        dot.style.setProperty('--c', `var(${TYPE_VARS[r.type] || '--t-rest'})`);
+      }
+      const km = document.createElement('span'); km.className = 'km';
+      const v = Number(r && r.actualDistance) || Number(r && r.plannedDistance) || 0;
+      km.textContent = v ? v.toFixed(v >= 10 ? 0 : 1) : (r && isCrossType(r.type) ? '💪' : '');
+      b.append(wd, dn, dot, km);
+      b.setAttribute('aria-label', d.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }) + (r ? ', ' + typeLabel(r.type) : ''));
+      b.addEventListener('click', () => openDayFromPhone(k, r));
+      strip.appendChild(b);
+    }
+    const kmEl = $('wsKm');
+    kmEl.innerHTML = '';
+    const bb = document.createElement('b'); bb.textContent = done.toFixed(1);
+    kmEl.append(bb, ` / ${planned.toFixed(0)} km`);
+    $('wsProgress').style.width = (planned ? Math.min(100, done / planned * 100) : 0) + '%';
+  }
+
+  function renderUpcoming(runs) {
+    const list = $('upcomingList');
+    list.innerHTML = '';
+    const todayKey = formatDateKey(new Date());
+    const keys = Object.keys(runs).sort().filter(k => k >= todayKey && runs[k] && runs[k].type && runs[k].type !== 'Rest' && !isDone(runs[k])).slice(0, 8);
+    if (!keys.length) {
+      const m = document.createElement('div'); m.className = 'muted';
+      m.textContent = friendMode ? t('Nothing planned') : t('Nothing planned. Apply a plan or tap a day.');
+      list.appendChild(m);
+      return;
+    }
+    keys.forEach(k => {
+      const r = runs[k];
+      const d = parseKey(k);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'up-item';
+      const dt = document.createElement('span'); dt.className = 'up-date';
+      const n = document.createElement('b'); n.textContent = d.getDate();
+      const w = document.createElement('span'); w.textContent = d.toLocaleDateString(locale(), { weekday: 'short' });
+      dt.append(n, w);
+      const main = document.createElement('span'); main.className = 'up-main';
+      const tag = document.createElement('span'); tag.className = 'run-tag type-' + (TYPE_VARS[r.type] ? r.type : 'Rest'); tag.textContent = typeLabel(r.type);
+      const sub = document.createElement('div'); sub.className = 'up-sub';
+      sub.textContent = [relDay(k), r.notes].filter(Boolean).join(' · ');
+      main.append(tag, sub);
+      const val = document.createElement('span'); val.className = 'up-val'; val.textContent = runSummary(r).split(' · ')[0] || '';
+      b.append(dt, main, val);
+      b.addEventListener('click', () => openDayFromPhone(k, r));
+      list.appendChild(b);
+    });
+  }
+
+  function renderPhoneViews(runs) {
+    try { renderTodayHero(runs); } catch (e) { console.error('today hero', e); }
+    try { renderWeekStrip(runs); } catch (e) { console.error('week strip', e); }
+    try { renderUpcoming(runs); } catch (e) { console.error('upcoming', e); }
+    syncReadMore();
+  }
 
   // ---------- start-up ----------
   syncSettingsUI();
