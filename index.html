@@ -271,6 +271,11 @@ main { max-width: 1240px; margin: 0 auto; padding: 1.1rem 1rem 5rem; }
 }
 .done-check { width: 18px; height: 18px; border-radius: 999px; display: grid; place-items: center; background: color-mix(in srgb, var(--success) 18%, transparent); color: var(--success); }
 .done-check svg { width: 12px; height: 12px; stroke-width: 3; }
+.pr-badge { font-size: .72rem; line-height: 1; margin-left: auto; margin-right: .15rem; }
+.pr-row .when { color: var(--text-faint); font-weight: 500; font-size: .76rem; margin-left: .35rem; }
+.plan-preview .paces { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .2rem .9rem; margin-top: .5rem; }
+.plan-preview .paces b { font-weight: 700; }
+.plan-preview .warn { display: block; margin-top: .45rem; color: var(--warning); font-weight: 600; }
 .missed-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--warning); opacity: .8; }
 
 .run-tag {
@@ -392,7 +397,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
 /* Toasts */
 .toasts { position: fixed; z-index: 80; left: 50%; bottom: calc(1.2rem + env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: .5rem; width: min(92vw, 420px); pointer-events: none; }
 .toast {
-  pointer-events: auto; display: flex; align-items: flex-start; gap: .6rem;
+  pointer-events: none; display: flex; align-items: flex-start; gap: .6rem;
   padding: .75rem .9rem; border-radius: 14px; font-size: .85rem; font-weight: 500;
   background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-pop); animation: toastIn .2s ease;
@@ -440,6 +445,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
   .weekday.wk-col, .week-total { display: none; }
   .day { min-height: 64px; padding: .3rem .25rem; border-radius: 9px; gap: .2rem; align-items: center; text-align: center; }
   .day-top { justify-content: center; }
+  .pr-badge { position: absolute; bottom: 3px; right: 3px; margin: 0; font-size: .6rem; }
   .done-check, .missed-dot { position: absolute; top: 3px; right: 3px; width: 14px; height: 14px; }
   .missed-dot { width: 6px; height: 6px; top: 5px; right: 5px; }
   .done-check svg { width: 9px; height: 9px; }
@@ -484,6 +490,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
   </defs>
 </svg>
@@ -626,6 +633,11 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       </section>
 
       <section class="card card-pad">
+        <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-trophy"/></svg>Personal records</h3><p class="card-sub">Best efforts from your logged runs</p></div></div>
+        <div class="stat-list" id="prList"></div>
+      </section>
+
+      <section class="card card-pad">
         <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-shoe"/></svg>Shoes</h3><p class="card-sub">Replace around 600–800 km</p></div></div>
         <div id="shoeSummary" class="hidden"></div>
         <div id="shoeList"></div>
@@ -750,6 +762,23 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
         <select class="input" id="planDaysPerWeek">
           <option value="3">3 days</option><option value="4" selected>4 days</option><option value="5">5 days</option><option value="6">6 days</option>
         </select>
+      </div>
+      <div class="section">
+        <div class="section-label">Your current fitness <span style="text-transform:none;letter-spacing:0;font-weight:600;">optional</span></div>
+        <div class="field-row">
+          <div class="field">
+            <label for="fitnessDist">Recent race or time trial</label>
+            <select class="input" id="fitnessDist">
+              <option value="">None</option>
+              <option value="5">5K</option>
+              <option value="10">10K</option>
+              <option value="21.0975">Half marathon</option>
+              <option value="42.195">Marathon</option>
+            </select>
+          </div>
+          <div class="field"><label for="fitnessTime">Finish time</label><input class="input" id="fitnessTime" placeholder="25:00 or 1:52:30" autocomplete="off" /></div>
+        </div>
+        <div class="hint">Sets easy, tempo, interval and race paces that fit you. A hard parkrun counts.</div>
       </div>
       <div class="plan-preview" id="planPreview"></div>
       <div class="hint">Days you've already filled in are never overwritten.</div>
@@ -1132,6 +1161,8 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     const runs = getStorage();
     const todayKey = formatDateKey(new Date());
     const rows = Math.ceil((firstDayOfWeek + daysInMonth) / 7);
+    let prKeys = new Set();
+    try { prKeys = recordKeys(computeRecords(runs)); } catch (e) { console.error(e); }
 
     monthLabel.textContent = currentMonth.toLocaleString('en-GB', { month: 'long', year: 'numeric' });
     friendBannerEl.classList.toggle('hidden', !friendMode);
@@ -1175,6 +1206,14 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
 
         let label = dateObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
+        if (prKeys.has(key)) {
+          const pr = document.createElement('span');
+          pr.className = 'pr-badge';
+          pr.textContent = '🏆';
+          pr.title = 'Personal record';
+          top.appendChild(pr);
+          label += ', personal record';
+        }
         if (run && Number(run.actualDistance) > 0) {
           const chk = document.createElement('span');
           chk.className = 'done-check';
@@ -1425,8 +1464,9 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
 
   function secondsToPace(sec) {
     if (!sec || !isFinite(sec)) return null;
-    const m = Math.floor(sec / 60);
-    const s = Math.round(sec % 60);
+    const t = Math.round(sec);
+    const m = Math.floor(t / 60);
+    const s = t % 60;
     return `${m}:${String(s).padStart(2,'0')}`;
   }
 
@@ -2228,6 +2268,131 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     doc.save(`RunCalendar_${year}_${month+1}.pdf`);
   });
 
+  // ================= Plan engine =================
+  // Personal paces from a recent race (Riegel formula -> equivalent 5K pace).
+  const FITNESS_KEY = 'runCalendarFitness';
+
+  function parseRaceTime(str) {
+    if (!str) return null;
+    const parts = String(str).trim().split(':');
+    if (parts.length < 2 || parts.length > 3 || parts.some(p => !/^\d{1,3}$/.test(p.trim()))) return null;
+    const n = parts.map(p => parseInt(p, 10));
+    if (n[n.length - 1] >= 60) return null;            // seconds
+    if (n.length === 3 && n[1] >= 60) return null;     // minutes in h:mm:ss
+    const sec = n.length === 3 ? n[0] * 3600 + n[1] * 60 + n[2] : n[0] * 60 + n[1];
+    return sec > 0 ? sec : null;
+  }
+
+  function paceText(sec) {
+    const t = Math.round(sec);
+    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+  }
+
+  // Returns null if no/invalid input; { error } if implausible; otherwise paces.
+  function personalPaces(distKm, timeSec) {
+    if (!distKm || !timeSec) return null;
+    const p5 = (timeSec * Math.pow(5 / distKm, 1.06)) / 5;      // equivalent 5K pace, s/km
+    if (p5 < 150 || p5 > 720) return { error: 'That time looks unrealistic for this distance. Check the format (mm:ss or h:mm:ss).' };
+    const range = (lo, hi) => `${paceText(p5 * lo)}–${paceText(p5 * hi)}`;
+    return {
+      p5,
+      easy: range(1.24, 1.34),
+      long: range(1.26, 1.36),
+      tempo: range(1.05, 1.09),
+      intervals: range(0.97, 1.00),
+      predict: (D) => timeSec * Math.pow(D / distKm, 1.06)
+    };
+  }
+
+  function readFitnessInputs() {
+    const distEl = document.getElementById('fitnessDist');
+    const timeEl = document.getElementById('fitnessTime');
+    const dist = distEl ? parseFloat(distEl.value) : NaN;
+    const raw = timeEl ? timeEl.value.trim() : '';
+    if (!dist && !raw) return { paces: null };
+    if (!dist) return { error: 'Choose which race distance your time is for.' };
+    if (!raw) return { error: 'Enter your finish time (e.g. 25:00 or 1:52:30).' };
+    const sec = parseRaceTime(raw);
+    if (!sec) return { error: 'Finish time should look like 25:00 or 1:52:30.' };
+    const p = personalPaces(dist, sec);
+    if (p && p.error) return { error: p.error };
+    return { paces: p, dist, raw };
+  }
+
+  // Builds the list of plan days. Pure: does not touch storage.
+  //  - Weeks run Monday–Sunday.
+  //  - Each workout grows at most ~10% (or +1 km) per week.
+  //  - Every 4th build week is a recovery week (~75% volume).
+  //  - The last 1–3 weeks taper down from the peak actually reached.
+  function buildPlanDays(plan, startDate, raceDate, daysPerWeek, paces) {
+    const DAY_MS = 1000 * 60 * 60 * 24;
+    const mondayIndex = (d) => (d.getDay() + 6) % 7; // 0 = Mon ... 6 = Sun
+    const planMonday = new Date(startDate);
+    planMonday.setDate(startDate.getDate() - mondayIndex(startDate));
+    const weekOf = (d) => Math.floor(Math.round((d - planMonday) / DAY_MS) / 7);
+    const totalWeeks = weekOf(raceDate) + 1;
+
+    const taperWeeks = totalWeeks >= (plan.taperWeeks || 1) + 3 ? (plan.taperWeeks || 1) : 0;
+    const buildWeeks = Math.max(1, totalWeeks - taperWeeks);
+    const TAPER_FACTORS = { 1: [0.6], 2: [0.5, 0.7], 3: [0.45, 0.6, 0.75] };
+    const roundHalf = (x) => Math.max(1, Math.round(x * 2) / 2);
+    const activeDays = new Set((plan.daysOrder || []).slice(0, daysPerWeek));
+    const raceKey = formatDateKey(raceDate);
+
+    const lastByDow = {};   // last normal-week distance per weekday
+    const peakByDow = {};   // highest distance reached per weekday
+    const recoveryWeeks = new Set();
+    let peakLong = 0;
+    const days = [];
+
+    for (let dayDate = new Date(startDate); dayDate <= raceDate; dayDate.setDate(dayDate.getDate() + 1)) {
+      const key = formatDateKey(dayDate);
+      if (key === raceKey) continue;
+      const dow = mondayIndex(dayDate);
+      if (!activeDays.has(dow)) continue;
+
+      const week = weekOf(dayDate);
+      const weeksToRace = totalWeeks - 1 - week;
+      const inTaper = weeksToRace < taperWeeks;
+      const isRecovery = !inTaper && buildWeeks >= 6 && week % 4 === 3 && week < buildWeeks - 1;
+
+      let { type, dist, pace, notes } = plan.generator(inTaper ? buildWeeks - 1 : week, buildWeeks, dow);
+      if ((!type || type === 'Rest') && plan.fillerEasy) {
+        type = 'Easy';
+        dist = plan.fillerEasy.dist;
+        pace = plan.fillerEasy.pace;
+        notes = 'Short easy run. Keep it relaxed.';
+      }
+      if (!type || type === 'Rest' || !dist) continue;
+
+      if (inTaper) {
+        const base = peakByDow[dow] != null ? peakByDow[dow] : dist;
+        dist = roundHalf(base * TAPER_FACTORS[taperWeeks][weeksToRace]);
+        notes = `Taper (${weeksToRace === 0 ? 'race week' : weeksToRace + ' wk to race'}): less volume, keep some intensity. ` + (notes || '');
+      } else {
+        const prev = lastByDow[dow];
+        if (prev != null) dist = Math.min(dist, Math.max(roundHalf(prev * 1.1), prev + 1));
+        if (isRecovery) {
+          dist = roundHalf((prev != null ? prev : dist) * 0.75);
+          notes = 'Recovery week: easier volume so your body absorbs the training. ' + (notes || '');
+          recoveryWeeks.add(week);
+        } else {
+          lastByDow[dow] = dist;
+          peakByDow[dow] = Math.max(peakByDow[dow] || 0, dist);
+        }
+      }
+
+      if (paces) {
+        const p = paces[type.toLowerCase()];
+        if (p) pace = p;
+      }
+      if (type === 'Long') peakLong = Math.max(peakLong, dist);
+      days.push({ key, type, dist, pace: pace || null, notes: notes || '', week });
+    }
+
+    return { days, totalWeeks, taperWeeks, buildWeeks, recoveryCount: recoveryWeeks.size, peakLong, raceKey };
+  }
+
   function applyTrainingPlan() {
     if (friendMode) { alert('You cannot apply a plan while viewing a friend. Switch back to your calendar.'); return; }
     if (!currentUser) { alert('Log in to apply a training plan.'); return; }
@@ -2245,95 +2410,59 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
     const [yr, mr, dr] = race.split('-').map(Number);
     const startDate = new Date(ys, ms - 1, ds);
     const raceDate = new Date(yr, mr - 1, dr);
-
     if (raceDate < startDate) { alert('Race date must be after start date.'); return; }
 
-    const DAY_MS = 1000 * 60 * 60 * 24;
-    const mondayIndex = (d) => (d.getDay() + 6) % 7; // 0 = Mon ... 6 = Sun
-
-    // Weeks always run Monday–Sunday, so "dow 6" really is Sunday even if the
-    // plan starts mid-week. Days before the start date are simply skipped.
-    const planMonday = new Date(startDate);
-    planMonday.setDate(startDate.getDate() - mondayIndex(startDate));
-    const weekOf = (d) => Math.floor(Math.round((d - planMonday) / DAY_MS) / 7);
-    const totalWeeks = weekOf(raceDate) + 1;
-
-    // Taper: the last `taperWeeks` weeks reduce volume instead of building it.
-    // Only taper if there's enough time to build first.
-    const taperWeeks = totalWeeks >= (plan.taperWeeks || 1) + 3 ? (plan.taperWeeks || 1) : 0;
-    const buildWeeks = Math.max(1, totalWeeks - taperWeeks);
-    // Volume multipliers by weeks-to-race (index 0 = race week).
-    const TAPER_FACTORS = { 1: [0.6], 2: [0.5, 0.7], 3: [0.45, 0.6, 0.75] };
-    const roundHalf = (x) => Math.max(1, Math.round(x * 2) / 2);
+    const fitness = readFitnessInputs();
+    if (fitness.error) { toast(fitness.error, 'error'); return; }
+    if (fitness.paces) {
+      try { localStorage.setItem(FITNESS_KEY, JSON.stringify({ dist: fitness.dist, time: fitness.raw })); } catch (e) {}
+    }
 
     const daysPerWeek = parseInt(planDaysPerWeekSelect.value, 10) || 3;
-    const activeDays = new Set((plan.daysOrder || []).slice(0, daysPerWeek));
+    const built = buildPlanDays(plan, startDate, raceDate, daysPerWeek, fitness.paces);
 
     const runs = getStorage();
     const touchedKeys = [];
-    const raceKey = formatDateKey(raceDate);
-
-    for (let dayDate = new Date(startDate); dayDate <= raceDate; dayDate.setDate(dayDate.getDate() + 1)) {
-      const key = formatDateKey(dayDate);
-      if (key === raceKey) continue; // race day handled below
-      const dow = mondayIndex(dayDate);
-      if (!activeDays.has(dow)) continue;
-
-      const week = weekOf(dayDate);
-      const weeksToRace = totalWeeks - 1 - week;
-      const inTaper = weeksToRace < taperWeeks;
-
-      // During taper use peak-week workouts scaled down; otherwise build normally.
-      const genWeek = inTaper ? buildWeeks - 1 : week;
-      let { type, dist, pace, notes } = plan.generator(genWeek, buildWeeks, dow);
-
-      // Days with no defined workout (e.g. 6 days/week) get an easy filler run.
-      if ((!type || type === 'Rest') && plan.fillerEasy) {
-        type = 'Easy';
-        dist = plan.fillerEasy.dist;
-        pace = plan.fillerEasy.pace;
-        notes = 'Short easy run. Keep it relaxed.';
-      }
-      if (!type || type === 'Rest' || !dist) continue;
-
-      if (inTaper) {
-        const factor = TAPER_FACTORS[taperWeeks][weeksToRace];
-        dist = roundHalf(dist * factor);
-        notes = `Taper week (${weeksToRace === 0 ? 'race week' : weeksToRace + ' wk to race'}): reduced volume, keep some intensity. ` + (notes || '');
-      }
-
-      if (!runs[key]) {
-        runs[key] = {
-          type,
-          plannedDistance: dist,
-          plannedPace: pace || null,
-          actualDistance: null,
-          actualPace: null,
-          rpe: null,
-          shoe: null,
-          sleep: null,
-          fatigue: null,
-          notes: notes || '',
-          planId: planId
-        };
-        touchedKeys.push(key);
-      }
-    }
-
-    // Race day itself. Replaces a planned-but-not-done entry, never a logged run.
-    const existingRace = runs[raceKey];
-    if (!existingRace || !existingRace.actualDistance) {
-      runs[raceKey] = {
-        type: 'Race',
-        plannedDistance: plan.raceDistance || null,
-        plannedPace: null,
+    built.days.forEach(d => {
+      if (runs[d.key]) return; // never overwrite a day you've already filled in
+      runs[d.key] = {
+        type: d.type,
+        plannedDistance: d.dist,
+        plannedPace: d.pace,
         actualDistance: null,
         actualPace: null,
         rpe: null,
         shoe: null,
         sleep: null,
         fatigue: null,
-        notes: `🏁 RACE DAY: ${plan.name}. Good luck!`,
+        notes: d.notes,
+        planId: planId
+      };
+      touchedKeys.push(d.key);
+    });
+
+    // Race day. Replaces a planned-but-not-done entry, never a logged run.
+    const raceKey = built.raceKey;
+    const existingRace = runs[raceKey];
+    if (!existingRace || !existingRace.actualDistance) {
+      let raceNotes = `🏁 RACE DAY: ${plan.name}. Good luck!`;
+      let racePace = null;
+      if (fitness.paces && plan.raceDistance) {
+        const t = fitness.paces.predict(plan.raceDistance);
+        racePace = paceText(t / plan.raceDistance);
+        raceNotes += ` Predicted finish from your current fitness: ${formatDuration(t)} (${racePace}/km). Start a little slower than this and finish strong.`;
+      }
+      runs[raceKey] = {
+        type: 'Race',
+        plannedDistance: plan.raceDistance || null,
+        plannedPace: racePace,
+        actualDistance: null,
+        actualPace: null,
+        rpe: null,
+        shoe: null,
+        sleep: null,
+        fatigue: null,
+        notes: raceNotes,
         planId: planId
       };
       touchedKeys.push(raceKey);
@@ -2348,11 +2477,11 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
         const upserts = touchedKeys.map(dateKey => ({ sync_id: currentUser.id, date: dateKey, data: runs[dateKey] }));
         try {
           const { error } = await supabase.from('runs').upsert(upserts, { onConflict: 'sync_id,date' });
-          syncStatus.textContent = error ? 'Sync error' : 'Synced';
+          syncStatus.textContent = error ? 'Sync error (will retry)' : 'Synced';
           if (error) { console.error(error); touchedKeys.forEach(k => markPending(k, 'upsert')); }
         } catch (e) {
           console.error(e);
-          syncStatus.textContent = 'Sync error';
+          syncStatus.textContent = 'Offline (will retry)';
           touchedKeys.forEach(k => markPending(k, 'upsert'));
         }
       })();
@@ -2614,6 +2743,10 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
 
   $('openPlanBtn').addEventListener('click', () => {
     if (!planStartDateInput.value) planStartDateInput.value = formatDateKey(new Date());
+    try {
+      const saved = JSON.parse(localStorage.getItem(FITNESS_KEY) || 'null');
+      if (saved && !$('fitnessTime').value) { $('fitnessDist').value = String(saved.dist); $('fitnessTime').value = saved.time; }
+    } catch (e) {}
     updatePlanPreview();
     openDialog('planModal');
   });
@@ -2738,7 +2871,11 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
         toast('Actual distance looks wrong. Enter kilometres, e.g. 8.5', 'error');
         return;
       }
-      if (!friendMode && currentUser) setTimeout(() => toast('Run saved', 'success'), 0);
+      if (!friendMode && currentUser) {
+        const key = selectedDateKey;
+        const before = computeRecords(getStorage());
+        setTimeout(() => announceRecords(before, computeRecords(getStorage()), key), 0);
+      }
     }
     if (e.target.closest('#deleteBtn')) {
       const r = getStorage()[selectedDateKey];
@@ -2752,24 +2889,57 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
   const MIN_WEEKS = { '5k-beginner': 4, '10k-build': 6, 'hm-12w': 10, 'marathon': 14 };
   function updatePlanPreview() {
     const el = $('planPreview');
+    el.innerHTML = '';
     const plan = TRAINING_PLANS[planSelect.value];
     const s = planStartDateInput.value, r = planRaceDateInput.value;
-    if (!plan || !s || !r) { el.textContent = plan ? 'Pick a start date and your race date to see the plan outline.' : ''; return; }
+    if (!plan) return;
+    if (!s || !r) { el.textContent = 'Pick a start date and your race date to see the plan outline.'; return; }
     const start = parseKey(s), race = parseKey(r);
     if (race < start) { el.textContent = '⚠ Race date must be after the start date.'; return; }
-    const monday = new Date(start); monday.setDate(start.getDate() - ((start.getDay() + 6) % 7));
-    const totalWeeks = Math.floor(Math.round((race - monday) / 86400000) / 7) + 1;
-    const taper = totalWeeks >= (plan.taperWeeks || 1) + 3 ? (plan.taperWeeks || 1) : 0;
-    const days = planDaysPerWeekSelect.value;
-    let text = `${plan.name}: ${totalWeeks} week${totalWeeks === 1 ? '' : 's'}` +
-      (taper ? ` (${totalWeeks - taper} build + ${taper} taper)` : '') +
-      ` · ${days} runs/week · race ${niceDate(r, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} (${plan.raceDistance} km).`;
-    if (totalWeeks < (MIN_WEEKS[planSelect.value] || 0)) {
-      text += ` ⚠ That's a short build for this distance; ${MIN_WEEKS[planSelect.value]}+ weeks is safer.`;
+
+    const fitness = readFitnessInputs();
+    const days = parseInt(planDaysPerWeekSelect.value, 10) || 4;
+    const built = buildPlanDays(plan, start, race, days, fitness.paces || null);
+
+    const head = document.createElement('div');
+    const parts = [`${plan.name}: ${built.totalWeeks} week${built.totalWeeks === 1 ? '' : 's'}`];
+    if (built.taperWeeks) parts.push(`${built.taperWeeks}-week taper`);
+    if (built.recoveryCount) parts.push(`${built.recoveryCount} recovery week${built.recoveryCount === 1 ? '' : 's'}`);
+    parts.push(`${days} runs/week`);
+    if (built.peakLong) parts.push(`longest run ${built.peakLong} km`);
+    head.textContent = parts.join(' · ') + '.';
+    el.appendChild(head);
+
+    if (fitness.error) {
+      const w = document.createElement('span'); w.className = 'warn'; w.textContent = fitness.error; el.appendChild(w);
+    } else if (fitness.paces) {
+      const P = fitness.paces;
+      const grid = document.createElement('div'); grid.className = 'paces';
+      const add = (label, val) => { const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = val; d.append(label + ': ', b); grid.appendChild(d); };
+      add('Easy', P.easy + '/km');
+      add('Long', P.long + '/km');
+      add('Tempo', P.tempo + '/km');
+      add('Intervals', P.intervals + '/km');
+      if (plan.raceDistance) {
+        const t = P.predict(plan.raceDistance);
+        add('Race goal', `${formatDuration(t)} (${paceText(t / plan.raceDistance)}/km)`);
+      }
+      el.appendChild(grid);
+    } else {
+      const hint = document.createElement('div'); hint.className = 'hint'; hint.style.marginTop = '.4rem';
+      hint.textContent = 'Tip: add a recent race time above to get paces that fit you.';
+      el.appendChild(hint);
     }
-    el.textContent = text;
+
+    const min = MIN_WEEKS[planSelect.value] || 0;
+    if (built.totalWeeks < min) {
+      const w = document.createElement('span'); w.className = 'warn';
+      w.textContent = `⚠ That's a short build for this distance; ${min}+ weeks is safer. The plan caps weekly increases, so you may not reach the full peak distance.`;
+      el.appendChild(w);
+    }
   }
-  [planSelect, planStartDateInput, planRaceDateInput, planDaysPerWeekSelect].forEach(el => el.addEventListener('change', updatePlanPreview));
+  [planSelect, planStartDateInput, planRaceDateInput, planDaysPerWeekSelect, $('fitnessDist')].forEach(el => el.addEventListener('change', updatePlanPreview));
+  $('fitnessTime').addEventListener('input', updatePlanPreview);
 
   function onPlanApplied(startDate, count) {
     closeDialog($('planModal'));
@@ -2849,6 +3019,75 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       }
       box.classList.toggle('hidden', isEmpty);
     });
+  }
+
+  // ---------- personal records ----------
+  function computeRecords(runs) {
+    const DISTS = [['5K', 5], ['10K', 10], ['Half marathon', 21.0975], ['Marathon', 42.195]];
+    const rec = { best: {}, longest: null, bigWeek: null };
+    const weeks = {};
+    Object.keys(runs).forEach(k => {
+      const r = runs[k];
+      const d = Number(r && r.actualDistance) || 0;
+      if (d <= 0) return;
+      if (!rec.longest || d > rec.longest.dist) rec.longest = { dist: d, key: k };
+      const dt = parseKey(k);
+      const mon = new Date(dt); mon.setDate(dt.getDate() - ((dt.getDay() + 6) % 7));
+      const mk = formatDateKey(mon);
+      weeks[mk] = (weeks[mk] || 0) + d;
+      const pace = parsePaceAvg(r.actualPace);
+      if (!pace) return;
+      // A run counts for a distance if it's that distance (or up to 15% longer);
+      // the time is your average pace over that distance.
+      DISTS.forEach(([name, D]) => {
+        if (d >= D * 0.98 && d <= D * 1.15) {
+          const t = pace * D;
+          if (!rec.best[name] || t < rec.best[name].t) rec.best[name] = { t, key: k };
+        }
+      });
+    });
+    Object.entries(weeks).forEach(([mk, km]) => { if (!rec.bigWeek || km > rec.bigWeek.km) rec.bigWeek = { km, key: mk }; });
+    rec.order = DISTS.map(x => x[0]);
+    return rec;
+  }
+
+  function recordKeys(rec) {
+    const set = new Set();
+    Object.values(rec.best).forEach(v => set.add(v.key));
+    if (rec.longest) set.add(rec.longest.key);
+    return set;
+  }
+
+  function renderRecords(runs) {
+    const list = $('prList');
+    list.innerHTML = '';
+    const rec = computeRecords(runs);
+    const row = (label, value, key, prefix) => {
+      const div = document.createElement('div'); div.className = 'stat-line pr-row';
+      const a = document.createElement('span'); a.textContent = label;
+      const b = document.createElement('span'); b.textContent = value;
+      if (key) { const w = document.createElement('span'); w.className = 'when'; w.textContent = (prefix || '') + niceDate(key, { day: 'numeric', month: 'short', year: '2-digit' }); b.appendChild(w); }
+      div.append(a, b); list.appendChild(div);
+    };
+    rec.order.forEach(name => {
+      const v = rec.best[name];
+      row(name, v ? formatDuration(v.t) : '—', v && v.key);
+    });
+    row('Longest run', rec.longest ? `${rec.longest.dist.toFixed(1)} km` : '—', rec.longest && rec.longest.key);
+    row('Biggest week', rec.bigWeek ? `${rec.bigWeek.km.toFixed(1)} km` : '—', rec.bigWeek && rec.bigWeek.key, 'week of ');
+  }
+
+  function announceRecords(before, after, key) {
+    const msgs = [];
+    after.order.forEach(name => {
+      const a = after.best[name], b = before.best[name];
+      if (a && a.key === key && (!b || a.t < b.t - 0.5)) msgs.push(`${name} ${formatDuration(a.t)}`);
+    });
+    if (before.longest && after.longest && after.longest.key === key && after.longest.dist > before.longest.dist) {
+      msgs.push(`longest run ${after.longest.dist.toFixed(1)} km`);
+    }
+    if (msgs.length) toast(`🎉 New personal record! ${msgs.join(' · ')}`, 'success');
+    else toast('Run saved', 'success');
   }
 
   // ---------- dashboard tiles ----------
@@ -2993,6 +3232,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
       shoeList.appendChild(it);
     });
 
+    renderRecords(runs);
     syncChartEmptyStates();
   }
 
