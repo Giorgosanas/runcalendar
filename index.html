@@ -379,7 +379,7 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
   main { padding: .9rem .9rem calc(96px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: .9rem; }
   main > * { margin: 0 !important; }
   .grid-main, .main-col, .side { display: contents; }
-  #todayHero { order: 1; } .week-strip-card { order: 2; } #statsBox { order: 3; } #analyticsBox { order: 4; }
+  #todayHero { order: 1; } .week-strip-card { order: 2; } #groupRunsCard { order: 3; } #statsBox { order: 4; } #analyticsBox { order: 5; }
   .cal-card { order: 10; } #upcomingCard { order: 11; }
   #loadCard { order: 20; } #goalsCard { order: 21; } #recordsCard { order: 22; } .charts-card { order: 23; }
   #recoveryCard { order: 24; } #shoesCard { order: 25; } #leaderboardCard { order: 26; }
@@ -581,6 +581,41 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
 .modal-body { padding: 1.1rem 1.25rem; display: grid; gap: 1rem; }
 .modal-foot { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .85rem 1.25rem; border-top: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
 .modal-foot .right { display: flex; gap: .5rem; margin-left: auto; }
+/* Group runs */
+.gr-item { display: grid; grid-template-columns: 44px 1fr auto; gap: .7rem; align-items: center; width: 100%; padding: .6rem .15rem; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text); text-align: left; cursor: pointer; }
+.gr-item:last-child { border-bottom: 0; }
+.gr-item:hover .gr-title { color: var(--primary); }
+.gr-main { display: flex; flex-direction: column; min-width: 0; gap: .1rem; }
+.gr-title { font-weight: 700; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gr-sub { font-size: .76rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gr-side { display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; }
+.gr-count { font-size: .8rem; font-weight: 700; }
+.gr-chip { font-size: .66rem; font-weight: 700; padding: .1rem .45rem; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
+.gr-chip.gr-going, .gr-chip.gr-host { background: color-mix(in srgb, var(--success) 15%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success); }
+.gr-chip.gr-maybe { background: color-mix(in srgb, var(--warning) 14%, transparent); border-color: color-mix(in srgb, var(--warning) 35%, transparent); color: var(--warning); }
+.gr-cancelled .gr-title { text-decoration: line-through; color: var(--text-muted); }
+.gr-empty { padding: .4rem 0; line-height: 1.45; }
+.gr-row { display: flex; gap: .6rem; align-items: flex-start; padding: .35rem 0; font-size: .92rem; }
+.gr-row a { color: var(--primary); font-weight: 600; text-decoration: none; }
+.gr-ic { width: 1.4rem; text-align: center; flex: none; }
+.gr-notes { margin-top: .5rem; padding: .6rem .75rem; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: .85rem; line-height: 1.5; white-space: pre-wrap; }
+.gr-banner { margin-bottom: .5rem; padding: .55rem .75rem; border-radius: 12px; font-weight: 700; font-size: .85rem; background: color-mix(in srgb, var(--danger) 12%, transparent); border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); color: var(--danger); }
+.gr-rsvp { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-bottom: .6rem; }
+.gr-rsvp button { padding: .6rem .3rem; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-weight: 700; font-size: .82rem; cursor: pointer; }
+.gr-rsvp button.active { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); }
+.gr-rsvp button:disabled { opacity: .6; }
+.gr-people { display: grid; gap: .35rem; }
+.gr-person { display: grid; grid-template-columns: 30px 1fr auto; gap: .6rem; align-items: center; font-size: .88rem; }
+.gr-person.maybe { opacity: .7; }
+.gr-av { width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center; font-weight: 800; font-size: .8rem; background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary); }
+.gr-name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gr-pg { font-size: .75rem; color: var(--text-muted); }
+.gr-share { display: flex; flex-wrap: wrap; gap: .4rem; }
+.btn-wa { background: #25D366; color: #fff; }
+.btn-wa:hover { background: #1fb457; }
+.btn-viber { background: #7360F2; color: #fff; }
+.btn-viber:hover { background: #5f4ce0; }
+
 .section-label { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; color: var(--text-faint); display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .section { display: grid; gap: .75rem; }
 .section + .section { padding-top: 1rem; border-top: 1px solid var(--border); }
@@ -861,6 +896,12 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
 
     <!-- Side -->
     <aside class="side">
+      <section class="card card-pad" id="groupRunsCard" data-tab="today">
+        <div class="card-head"><div><h3 class="card-title"><svg class="icon" style="color:var(--primary)"><use href="#i-users"/></svg>Group runs</h3><p class="card-sub">Run together. Share on WhatsApp or Viber.</p></div>
+          <button class="btn btn-sm btn-soft hidden" id="newGroupRunBtn"><svg class="icon" style="width:14px;height:14px"><use href="#i-plus"/></svg>New</button></div>
+        <div id="groupRunsList" data-i18n-skip></div>
+      </section>
+
       <section class="card card-pad" id="analyticsBox" data-tab="today">
         <div class="card-head">
           <div>
@@ -922,6 +963,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     <div class="card menu-list">
       <button class="menu-row" data-action="plan"><span class="mi"><svg class="icon"><use href="#i-plan"/></svg></span><span class="ml">Training plan</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-action="coach"><span class="mi"><svg class="icon"><use href="#i-clipboard"/></svg></span><span class="ml">Coach</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
+      <button class="menu-row" data-action="groupruns"><span class="mi"><svg class="icon"><use href="#i-run"/></svg></span><span class="ml">Group runs</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-action="friends"><span class="mi"><svg class="icon"><use href="#i-users"/></svg></span><span class="ml">Friends</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-action="search"><span class="mi"><svg class="icon"><use href="#i-search"/></svg></span><span class="ml">Search runs</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
     </div>
@@ -1067,6 +1109,47 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
       <div class="right">
         <button class="btn btn-ghost" id="closeBtn">Cancel</button>
         <button class="btn btn-primary" id="saveBtn">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Group run details ===== -->
+<div class="modal-backdrop" id="groupRunModal" role="dialog" aria-modal="true" aria-labelledby="groupRunTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div data-i18n-skip><h2 id="groupRunTitle">Group run</h2><p id="groupRunHost"></p></div>
+      <button class="icon-btn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body" id="groupRunBody" data-i18n-skip></div>
+    <div class="modal-foot" id="groupRunFoot" data-i18n-skip></div>
+  </div>
+</div>
+
+<!-- ===== Group run editor ===== -->
+<div class="modal-backdrop" id="groupRunEditModal" role="dialog" aria-modal="true" aria-labelledby="groupRunEditTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h2 id="groupRunEditTitle" data-i18n-skip>New group run</h2><p>Your friends RSVP from a link. No app install needed.</p></div>
+      <button class="icon-btn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label for="grTitle">Name</label><input class="input" id="grTitle" maxlength="80" placeholder="e.g. Sunday long run" autocomplete="off" /></div>
+      <div class="field-row">
+        <div class="field"><label for="grDate">Date</label><input class="input" id="grDate" type="date" /></div>
+        <div class="field"><label for="grTime">Start time</label><input class="input" id="grTime" type="time" /></div>
+      </div>
+      <div class="field"><label for="grPlace">Meeting point</label><input class="input" id="grPlace" maxlength="120" placeholder="e.g. Patras Marina, lighthouse" autocomplete="off" /></div>
+      <div class="field-row">
+        <div class="field"><label for="grDistance">Distance (km)</label><input class="input" id="grDistance" inputmode="decimal" placeholder="e.g. 12" /></div>
+        <div class="field"><label for="grPaces">Pace groups</label><input class="input" id="grPaces" maxlength="80" placeholder="e.g. 5:00, 5:45, 6:30" /></div>
+      </div>
+      <div class="field"><label for="grNotes">Notes</label><textarea class="input" id="grNotes" rows="3" maxlength="1000" placeholder="Route, coffee after, what to bring…"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <div class="right">
+        <button class="btn btn-ghost" data-close>Cancel</button>
+        <button class="btn btn-primary" id="grSaveBtn">Save</button>
       </div>
     </div>
   </div>
@@ -1751,6 +1834,14 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
           c.textContent = '📋';
           c.title = tf('From your coach: {name}', { name: run.assignedBy });
           icons.appendChild(c);
+        }
+        const grun = groupRunOn(key);
+        if (grun) {
+          const g = document.createElement('span');
+          g.textContent = '👥';
+          g.title = `${grun.title} · ${new Date(grun.starts_at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', hour12: false })}`;
+          icons.appendChild(g);
+          label += ', ' + t('Group run') + ': ' + grun.title;
         }
         if (run && run.source === 'polar') {
           const w = document.createElement('span');
@@ -3874,6 +3965,79 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     'Imported from Polar': 'Από Polar',
     'Your Polar workouts from the last 30 days are imported automatically. Runs you logged yourself are never overwritten.': 'Οι προπονήσεις Polar των τελευταίων 30 ημερών εισάγονται αυτόματα. Ό,τι κατέγραψες μόνος σου δεν αλλάζει ποτέ.',
 
+    // --- group runs
+    "Group runs": "Ομαδικά τρεξίματα",
+    "Group run": "Ομαδικό τρέξιμο",
+    "Run together. Share on WhatsApp or Viber.": "Τρέξτε μαζί. Μοιράσου το σε WhatsApp ή Viber.",
+    "New": "Νέο",
+    "Can't make it": "Δεν μπορώ",
+    "Can't": "Όχι",
+    "OK, we'll miss you.": "Εντάξει, θα μας λείψεις.",
+    "Who's coming ({n})": "Ποιοι έρχονται ({n})",
+    "Who's coming": "Ποιοι έρχονται",
+    "You're in! See you there.": "Είσαι μέσα! Τα λέμε εκεί.",
+    "You're offline. Open the link again when you're back online.": "Είσαι εκτός σύνδεσης. Άνοιξε ξανά τον σύνδεσμο όταν συνδεθείς.",
+    "You're offline. Try again when you're back online.": "Είσαι εκτός σύνδεσης. Δοκίμασε ξανά όταν συνδεθείς.",
+    "Are you coming?": "Θα έρθεις;",
+    "Cancel run": "Ακύρωση τρεξίματος",
+    "Cancel this group run? Everyone who opens it will see that it is cancelled.": "Να ακυρωθεί το ομαδικό τρέξιμο; Όποιος το ανοίξει θα δει ότι ακυρώθηκε.",
+    "Cancelled": "Ακυρώθηκε",
+    "Copy link": "Αντιγραφή συνδέσμου",
+    "Copy this link:": "Αντίγραψε τον σύνδεσμο:",
+    "Could not delete. Try again.": "Δεν διαγράφηκε. Δοκίμασε ξανά.",
+    "Could not open the group run.": "Δεν άνοιξε το ομαδικό τρέξιμο.",
+    "Could not save your answer. Try again.": "Δεν αποθηκεύτηκε η απάντησή σου. Δοκίμασε ξανά.",
+    "Delete this group run for everyone? This cannot be undone.": "Διαγραφή του ομαδικού τρεξίματος για όλους; Δεν αναιρείται.",
+    "Delete": "Διαγραφή",
+    "Distance must be between 0 and 200 km.": "Η απόσταση πρέπει να είναι από 0 έως 200 km.",
+    "Edit group run": "Επεξεργασία ομαδικού τρεξίματος",
+    "Edit": "Επεξεργασία",
+    "Give the run a name.": "Δώσε ένα όνομα στο τρέξιμο.",
+    "Going": "Έρχομαι",
+    "Group run cancelled.": "Το ομαδικό τρέξιμο ακυρώθηκε.",
+    "Group run created. Now invite your friends!": "Δημιουργήθηκε! Τώρα κάλεσε τους φίλους σου!",
+    "Group run deleted.": "Το ομαδικό τρέξιμο διαγράφηκε.",
+    "Group run restored.": "Το ομαδικό τρέξιμο επανήλθε.",
+    "Group run updated.": "Το ομαδικό τρέξιμο ενημερώθηκε.",
+    "Host": "Διοργανωτής",
+    "Invite runners": "Κάλεσε δρομείς",
+    "Join on RunCalendar:": "Δήλωσε συμμετοχή στο RunCalendar:",
+    "Link copied. Paste it in any chat.": "Ο σύνδεσμος αντιγράφηκε. Επικόλλησέ τον σε όποια συνομιλία θες.",
+    "Log in or create a free account to join. The link will open again after you log in.": "Συνδέσου ή φτιάξε δωρεάν λογαριασμό για να δηλώσεις συμμετοχή. Ο σύνδεσμος θα ανοίξει ξανά μετά τη σύνδεση.",
+    "Log in to create or join group runs.": "Συνδέσου για να φτιάξεις ή να μπεις σε ομαδικά τρεξίματα.",
+    "Log in to join": "Σύνδεση για συμμετοχή",
+    "Maybe": "Ίσως",
+    "New group run": "Νέο ομαδικό τρέξιμο",
+    "No group runs yet. Create one and share the link on WhatsApp or Viber.": "Δεν υπάρχουν ακόμα ομαδικά τρεξίματα. Φτιάξε ένα και στείλε τον σύνδεσμο σε WhatsApp ή Viber.",
+    "Nobody yet. Share the link!": "Κανείς ακόμα. Στείλε τον σύνδεσμο!",
+    "Organised by {name}": "Διοργάνωση: {name}",
+    "Pace groups: {p}": "Ομάδες ρυθμού: {p}",
+    "Pick a date.": "Διάλεξε ημερομηνία.",
+    "Restore": "Επαναφορά",
+    "Runner": "Δρομέας",
+    "Saved as maybe.": "Αποθηκεύτηκε ως «ίσως».",
+    "Share…": "Κοινοποίηση…",
+    "That time has already passed.": "Αυτή η ώρα έχει ήδη περάσει.",
+    "This group run has finished.": "Αυτό το ομαδικό τρέξιμο έχει τελειώσει.",
+    "This group run is not available any more.": "Αυτό το ομαδικό τρέξιμο δεν είναι πια διαθέσιμο.",
+    "This group run link is not valid any more.": "Αυτός ο σύνδεσμος δεν ισχύει πια.",
+    "This group run was cancelled.": "Αυτό το ομαδικό τρέξιμο ακυρώθηκε.",
+    "Your pace group (optional)": "Η ομάδα ρυθμού σου (προαιρετικό)",
+    "e.g. 5:30/km": "π.χ. 5:30/km",
+    "you": "εσύ",
+    "{n} going so far. Join to see who.": "{n} έρχονται μέχρι στιγμής. Δήλωσε συμμετοχή για να δεις ποιοι.",
+    "Your friends RSVP from a link. No app install needed.": "Οι φίλοι σου απαντούν από έναν σύνδεσμο. Δεν χρειάζεται εγκατάσταση.",
+    "Name": "Όνομα",
+    "Date": "Ημερομηνία",
+    "Start time": "Ώρα έναρξης",
+    "Meeting point": "Σημείο συνάντησης",
+    "Pace groups": "Ομάδες ρυθμού",
+    "e.g. Sunday long run": "π.χ. Κυριακάτικο μεγάλο τρέξιμο",
+    "e.g. Patras Marina, lighthouse": "π.χ. Μαρίνα Πάτρας, φάρος",
+    "e.g. 12": "π.χ. 12",
+    "e.g. 5:00, 5:45, 6:30": "π.χ. 5:00, 5:45, 6:30",
+    "Route, coffee after, what to bring…": "Διαδρομή, καφές μετά, τι να φέρεις…",
+
     // --- misc (orig code)
     'PDF library not loaded.': 'Η βιβλιοθήκη PDF δεν φόρτωσε.',
     'Log in to start logging runs.': 'Συνδέσου για να καταγράφεις προπονήσεις.'
@@ -4074,6 +4238,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     }
     rememberUser();
     afterAuthWearables();
+    afterAuthGroupRuns();
     myKudos.ts = 0; myKudos.byDate = {}; myKudos.missing = false;
     lbCache = null;
     syncFeatureSettings();
@@ -6178,6 +6343,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     ics: () => $('exportICSBtn').click(),
     pdf: () => $('pdfBtn').click(),
     settings: () => $('openSettingsBtn').click(),
+    groupruns: () => { setTab('today'); setTimeout(() => $('groupRunsCard').scrollIntoView({ block: 'start', behavior: 'smooth' }), 80); },
     watches: () => { $('openSettingsBtn').click(); setTimeout(() => $('watchesSection').scrollIntoView({ block: 'start', behavior: 'smooth' }), 120); },
     account: () => { if (currentUser) accountChipEl.click(); else { setTab('today'); loginEmailEl.focus(); toast(t('Log in or create an account to start logging runs.')); } }
   };
@@ -6244,6 +6410,8 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     const ttl = add('div', 'th-title' + (r && isDone(r) ? ' th-done' : ''), title);
     if (sub) add('div', 'th-sub', sub);
     if (run && run.assignedBy) add('div', 'th-sub', '📋 ' + tf('From your coach: {name}', { name: run.assignedBy }));
+    const grLine = nextGroupRunLine();
+    if (grLine) add('div', 'th-sub', grLine);
     if (note) add('div', 'th-note', note);
     if (btnText && (currentUser || friendMode)) {
       const acts = add('div', 'th-actions');
@@ -6487,6 +6655,460 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     });
   }
 
+
+  // =====================================================================
+  //  Group runs: create, RSVP, share on WhatsApp / Viber / link
+  // =====================================================================
+  // A shared link looks like  …/runcalendar/?run=CODE . Read it once and clean the address bar.
+  var pendingRunCode = null;
+  try {
+    const qp = new URLSearchParams(location.search);
+    const c = qp.get('run');
+    if (c && /^[a-z0-9]{6,20}$/i.test(c)) pendingRunCode = c;
+    if (c) history.replaceState(null, '', location.pathname + location.hash);
+    if (!pendingRunCode) pendingRunCode = sessionStorage.getItem('runCalendarPendingRun') || null;
+  } catch (e) {}
+
+  var grState = { sig: '', runs: [], rsvps: {}, loaded: false, loading: false, lastLoad: 0, open: null, editing: null };
+  const GR_APP_URL = 'https://giorgosanas.github.io/runcalendar/';
+
+  function myRunName() {
+    if (!currentUser) return '';
+    return (getSettings().displayName || (currentUser.email || '').split('@')[0] || '').slice(0, 40);
+  }
+  function grLocalKey(iso) { return formatDateKey(new Date(iso)); }
+  function grWhen(iso, long) {
+    const d = new Date(iso);
+    const date = d.toLocaleDateString(locale(), long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' });
+    const time = d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', hour12: false });
+    return `${date} · ${time}`;
+  }
+  function grLink(run) { return GR_APP_URL + '?run=' + encodeURIComponent(run.share_code); }
+  function grMine(run) { return !!(currentUser && run.owner === currentUser.id); }
+  function grMyStatus(run) {
+    if (!currentUser) return null;
+    const r = (grState.rsvps[run.id] || []).find(x => x.user_id === currentUser.id);
+    return r ? r.status : null;
+  }
+  function grCount(run, status) {
+    if (run.going != null && !grState.rsvps[run.id]) return status === 'going' ? Number(run.going) : 0;
+    return (grState.rsvps[run.id] || []).filter(x => x.status === status).length;
+  }
+
+  async function loadGroupRuns() {
+    if (!currentUser || !navigator.onLine) { if (!currentUser) { grState.runs = []; grState.rsvps = {}; } grState.loaded = true; renderGroupRuns(); return; }
+    if (grState.loading) return;
+    grState.loading = true;
+    try {
+      const since = new Date(Date.now() - 6 * 3600 * 1000).toISOString();
+      const { data, error } = await supabase.from('group_runs').select('*').gte('starts_at', since);
+      if (error) throw error;
+      const runs = (data || []).sort((a, b) => String(a.starts_at).localeCompare(String(b.starts_at)));
+      const rsvps = {};
+      if (runs.length) {
+        const { data: rs, error: e2 } = await supabase.from('group_run_rsvps').select('*').in('run_id', runs.map(r => r.id));
+        if (e2) throw e2;
+        (rs || []).forEach(r => { (rsvps[r.run_id] = rsvps[r.run_id] || []).push(r); });
+      }
+      // Runs you said "can't make it" to stay reachable from the card, but only your own and active ones show on the calendar.
+      grState.runs = runs;
+      grState.rsvps = rsvps;
+      grState.lastLoad = Date.now();
+    } catch (e) {
+      console.warn('Group runs not available:', e.message || e);
+    }
+    grState.loading = false;
+    grState.loaded = true;
+    renderGroupRuns();
+    // Only redraw the calendar/Today screen when the group-run days actually changed.
+    const sig = grState.runs.filter(r => !r.cancelled && (grMine(r) || ['going', 'maybe'].includes(grMyStatus(r)))).map(r => r.id + r.starts_at + r.title).join('|');
+    if (sig !== grState.sig) { grState.sig = sig; try { renderCalendar(); } catch (e) {} }
+  }
+
+  function afterAuthGroupRuns() {
+    if (typeof grState === 'undefined' || !grState) return;
+    const uid = currentUser ? currentUser.id : null;
+    if (grState.uid === uid && grState.loaded && uid) { renderGroupRuns(); return; }
+    grState.uid = uid;
+    grState.runs = []; grState.rsvps = {}; grState.loaded = false;
+    loadGroupRuns().then(() => {
+      if (pendingRunCode && currentUser) { const c = pendingRunCode; openGroupRunByCode(c); }
+    });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && currentUser && Date.now() - grState.lastLoad > 60000) loadGroupRuns();
+  });
+
+  // Days with a group run you're part of (owner, going or maybe) → 👥 in the calendar.
+  function groupRunOn(key) {
+    if (typeof grState === 'undefined' || !grState || friendMode) return null;
+    return grState.runs.find(r => !r.cancelled && grLocalKey(r.starts_at) === key && (grMine(r) || ['going', 'maybe'].includes(grMyStatus(r)))) || null;
+  }
+  function nextGroupRunLine() {
+    if (typeof grState === 'undefined' || !grState || friendMode) return '';
+    const now = Date.now(), week = now + 7 * 86400000;
+    const r = grState.runs.find(x => !x.cancelled && Date.parse(x.starts_at) > now - 3600000 && Date.parse(x.starts_at) < week && (grMine(x) || grMyStatus(x) === 'going'));
+    return r ? `👥 ${r.title} · ${grWhen(r.starts_at)}` : '';
+  }
+
+  function renderGroupRuns() {
+    const card = $('groupRunsCard');
+    if (!card) return;
+    card.classList.toggle('hidden', !!friendMode);
+    const list = $('groupRunsList');
+    const newBtn = $('newGroupRunBtn');
+    newBtn.classList.toggle('hidden', !currentUser);
+    list.innerHTML = '';
+    const msg = (text) => { const m = document.createElement('div'); m.className = 'muted gr-empty'; m.textContent = text; list.appendChild(m); };
+    if (!currentUser) { msg(t('Log in to create or join group runs.')); return; }
+    if (!grState.loaded) { msg(t('Loading…')); return; }
+    const visible = grState.runs.slice(0, 6);
+    if (!visible.length) { msg(t('No group runs yet. Create one and share the link on WhatsApp or Viber.')); return; }
+    visible.forEach(r => {
+      const d = new Date(r.starts_at);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'gr-item' + (r.cancelled ? ' gr-cancelled' : '');
+      const dt = document.createElement('span'); dt.className = 'up-date';
+      const n = document.createElement('b'); n.textContent = d.getDate();
+      const w = document.createElement('span'); w.textContent = d.toLocaleDateString(locale(), { weekday: 'short' });
+      dt.append(n, w);
+      const main = document.createElement('span'); main.className = 'gr-main';
+      const ttl = document.createElement('span'); ttl.className = 'gr-title'; ttl.textContent = r.title;
+      const sub = document.createElement('span'); sub.className = 'gr-sub';
+      const time = d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', hour12: false });
+      sub.textContent = r.cancelled ? t('Cancelled') : [time, r.place, r.distance_km ? `${Number(r.distance_km)} km` : ''].filter(Boolean).join(' · ');
+      main.append(ttl, sub);
+      const side = document.createElement('span'); side.className = 'gr-side';
+      const cnt = document.createElement('span'); cnt.className = 'gr-count'; cnt.textContent = '👥 ' + grCount(r, 'going');
+      side.appendChild(cnt);
+      const st = grMyStatus(r);
+      if (grMine(r) || st) {
+        const chip = document.createElement('span');
+        chip.className = 'gr-chip gr-' + (grMine(r) ? 'host' : st);
+        chip.textContent = grMine(r) ? t('Host') : st === 'going' ? t('Going') : st === 'maybe' ? t('Maybe') : t("Can't");
+        side.appendChild(chip);
+      }
+      b.append(dt, main, side);
+      b.addEventListener('click', () => openGroupRun(r.id));
+      list.appendChild(b);
+    });
+  }
+
+  // ---------- details ----------
+  function openGroupRun(id) {
+    const run = grState.runs.find(r => r.id === id);
+    if (!run) return;
+    grState.open = { run, code: null, preview: false };
+    renderGroupRunDetail();
+    openDialog('groupRunModal');
+  }
+
+  async function openGroupRunByCode(code) {
+    pendingRunCode = null;
+    try { sessionStorage.removeItem('runCalendarPendingRun'); } catch (e) {}
+    const known = grState.runs.find(r => r.share_code === code);
+    if (known && currentUser) { openGroupRun(known.id); return; }
+    try {
+      const { data, error } = await supabase.rpc('get_group_run_by_code', { p_code: code });
+      if (error) throw error;
+      const run = Array.isArray(data) ? data[0] : data;
+      if (!run) { toast(t('This group run link is not valid any more.'), 'error'); return; }
+      run.share_code = code;
+      grState.open = { run, code, preview: true };
+      renderGroupRunDetail();
+      openDialog('groupRunModal');
+    } catch (e) {
+      toast(navigator.onLine ? t('Could not open the group run.') : t("You're offline. Open the link again when you're back online."), 'error');
+    }
+  }
+
+  function renderGroupRunDetail() {
+    const o = grState.open;
+    if (!o) return;
+    const run = o.run;
+    const body = $('groupRunBody');
+    body.innerHTML = '';
+    $('groupRunTitle').textContent = run.title;
+    $('groupRunHost').textContent = run.owner_name ? tf('Organised by {name}', { name: run.owner_name }) : t('Group run');
+    const row = (icon, text, href) => {
+      const d = document.createElement('div'); d.className = 'gr-row';
+      const i = document.createElement('span'); i.className = 'gr-ic'; i.textContent = icon;
+      d.appendChild(i);
+      if (href) { const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = text; d.appendChild(a); }
+      else { const s = document.createElement('span'); s.textContent = text; d.appendChild(s); }
+      body.appendChild(d);
+    };
+    if (run.cancelled) { const c = document.createElement('div'); c.className = 'gr-banner'; c.textContent = t('This group run was cancelled.'); body.appendChild(c); }
+    row('📅', grWhen(run.starts_at, true));
+    if (run.place) row('📍', run.place, 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(run.place));
+    const det = [run.distance_km ? `${Number(run.distance_km)} km` : '', run.pace_groups ? tf('Pace groups: {p}', { p: run.pace_groups }) : ''].filter(Boolean).join(' · ');
+    if (det) row('🏃', det);
+    if (run.notes) { const n = document.createElement('div'); n.className = 'gr-notes'; n.textContent = run.notes; body.appendChild(n); }
+
+    // Heat warning for a run in the next few days
+    try {
+      const key = grLocalKey(run.starts_at);
+      const h = heatAdviceText(key, { type: 'Easy', plannedDistance: Number(run.distance_km) || 8 });
+      if (h) { const w = document.createElement('div'); w.className = 'gr-notes'; w.textContent = h; body.appendChild(w); }
+    } catch (e) {}
+
+    // RSVP
+    const sec = document.createElement('div'); sec.className = 'section';
+    const lbl = document.createElement('div'); lbl.className = 'section-label'; lbl.textContent = t('Are you coming?');
+    sec.appendChild(lbl);
+    const past = Date.parse(run.starts_at) < Date.now() - 3 * 3600000;
+    if (!currentUser) {
+      const p = document.createElement('p'); p.className = 'hint'; p.textContent = t('Log in or create a free account to join. The link will open again after you log in.');
+      const b = document.createElement('button'); b.className = 'btn btn-primary'; b.textContent = t('Log in to join');
+      b.addEventListener('click', () => {
+        try { sessionStorage.setItem('runCalendarPendingRun', run.share_code); } catch (e) {}
+        pendingRunCode = run.share_code;
+        closeDialog($('groupRunModal'));
+        setTab('today');
+        loginEmailEl.focus();
+      });
+      sec.append(p, b);
+    } else if (run.cancelled || past) {
+      const p = document.createElement('p'); p.className = 'hint'; p.textContent = run.cancelled ? t('This group run was cancelled.') : t('This group run has finished.');
+      sec.appendChild(p);
+    } else {
+      const mine = (grState.rsvps[run.id] || []).find(x => x.user_id === currentUser.id);
+      const seg = document.createElement('div'); seg.className = 'gr-rsvp';
+      [['going', '✅ ' + t('Going')], ['maybe', '🤔 ' + t('Maybe')], ['no', '❌ ' + t("Can't make it")]].forEach(([st, label]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.status = st; b.textContent = label;
+        if (mine && mine.status === st) b.classList.add('active');
+        b.addEventListener('click', () => sendRsvp(st));
+        seg.appendChild(b);
+      });
+      sec.appendChild(seg);
+      const groups = String(run.pace_groups || '').split(/[,/|]/).map(s => s.trim()).filter(Boolean);
+      const f = document.createElement('div'); f.className = 'field';
+      const l = document.createElement('label'); l.htmlFor = 'grPaceInput'; l.textContent = t('Your pace group (optional)');
+      let inp;
+      if (groups.length > 1) {
+        inp = document.createElement('select'); inp.className = 'input';
+        ['', ...groups].forEach(g => { const op = document.createElement('option'); op.value = g; op.textContent = g || '—'; inp.appendChild(op); });
+      } else {
+        inp = document.createElement('input'); inp.className = 'input'; inp.maxLength = 40; inp.placeholder = t('e.g. 5:30/km');
+      }
+      inp.id = 'grPaceInput';
+      inp.value = mine && mine.pace_group ? mine.pace_group : '';
+      inp.addEventListener('change', () => { if (mine) sendRsvp(mine.status); });
+      f.append(l, inp);
+      sec.appendChild(f);
+    }
+    body.appendChild(sec);
+
+    // Who's coming
+    const ws = document.createElement('div'); ws.className = 'section';
+    const wl = document.createElement('div'); wl.className = 'section-label';
+    ws.appendChild(wl);
+    const list = grState.rsvps[run.id];
+    if (o.preview || !list) {
+      wl.textContent = t("Who's coming");
+      const p = document.createElement('p'); p.className = 'hint';
+      p.textContent = tf('{n} going so far. Join to see who.', { n: Number(run.going) || 0 });
+      ws.appendChild(p);
+    } else {
+      const going = list.filter(x => x.status === 'going'), maybe = list.filter(x => x.status === 'maybe');
+      wl.textContent = tf("Who's coming ({n})", { n: going.length });
+      if (!going.length && !maybe.length) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = t('Nobody yet. Share the link!'); ws.appendChild(p); }
+      const people = document.createElement('div'); people.className = 'gr-people';
+      [...going, ...maybe].forEach(x => {
+        const pr = document.createElement('div'); pr.className = 'gr-person' + (x.status === 'maybe' ? ' maybe' : '');
+        const av = document.createElement('span'); av.className = 'gr-av'; av.textContent = (x.name || '?').trim().charAt(0).toUpperCase() || '?';
+        const nm = document.createElement('span'); nm.className = 'gr-name';
+        nm.textContent = (x.name || t('Runner')) + (currentUser && x.user_id === currentUser.id ? ` (${t('you')})` : '') + (x.user_id === run.owner ? ' · ' + t('Host') : '');
+        const pg = document.createElement('span'); pg.className = 'gr-pg';
+        pg.textContent = [x.status === 'maybe' ? t('Maybe') : '', x.pace_group || ''].filter(Boolean).join(' · ');
+        pr.append(av, nm, pg);
+        people.appendChild(pr);
+      });
+      ws.appendChild(people);
+    }
+    body.appendChild(ws);
+
+    // Share + owner actions
+    const sh = document.createElement('div'); sh.className = 'section';
+    const sl = document.createElement('div'); sl.className = 'section-label'; sl.textContent = t('Invite runners');
+    const btns = document.createElement('div'); btns.className = 'gr-share';
+    const mk = (cls, text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm ' + cls; b.textContent = text; b.addEventListener('click', fn); btns.appendChild(b); return b; };
+    if (navigator.share) mk('btn-primary', t('Share…'), () => shareGroupRun('native'));
+    mk('btn-wa', 'WhatsApp', () => shareGroupRun('whatsapp'));
+    mk('btn-viber', 'Viber', () => shareGroupRun('viber'));
+    mk('btn-ghost', t('Copy link'), () => shareGroupRun('copy'));
+    sh.append(sl, btns);
+    if (!run.cancelled) body.appendChild(sh);
+
+    const foot = $('groupRunFoot');
+    foot.innerHTML = '';
+    if (grMine(run) && !o.preview) {
+      const del = document.createElement('button'); del.className = 'btn btn-danger'; del.textContent = t('Delete');
+      del.addEventListener('click', deleteGroupRun);
+      const can = document.createElement('button'); can.className = 'btn btn-ghost'; can.textContent = run.cancelled ? t('Restore') : t('Cancel run');
+      can.addEventListener('click', () => setCancelled(!run.cancelled));
+      const ed = document.createElement('button'); ed.className = 'btn btn-primary'; ed.textContent = t('Edit');
+      ed.addEventListener('click', () => openGroupRunEditor(run));
+      const right = document.createElement('div'); right.className = 'right';
+      right.append(can, ed);
+      foot.append(del, right);
+    } else {
+      const c = document.createElement('button'); c.className = 'btn btn-ghost'; c.textContent = t('Close');
+      c.addEventListener('click', () => closeDialog($('groupRunModal')));
+      const right = document.createElement('div'); right.className = 'right';
+      right.appendChild(c);
+      foot.appendChild(right);
+    }
+  }
+
+  function groupRunShareText(run) {
+    const lines = ['🏃 ' + run.title, '📅 ' + grWhen(run.starts_at, true)];
+    if (run.place) lines.push('📍 ' + run.place);
+    const det = [run.distance_km ? `${Number(run.distance_km)} km` : '', run.pace_groups ? tf('Pace groups: {p}', { p: run.pace_groups }) : ''].filter(Boolean).join(' · ');
+    if (det) lines.push(det);
+    lines.push('', t('Join on RunCalendar:'));
+    return lines.join('\n');
+  }
+
+  async function shareGroupRun(how) {
+    const run = grState.open && grState.open.run;
+    if (!run) return;
+    const link = grLink(run);
+    const text = groupRunShareText(run);
+    const full = text + '\n' + link;
+    if (how === 'native') {
+      try { await navigator.share({ title: run.title, text, url: link }); } catch (e) {}
+      return;
+    }
+    if (how === 'whatsapp') { window.open('https://wa.me/?text=' + encodeURIComponent(full), '_blank', 'noopener'); return; }
+    if (how === 'viber') { location.href = 'viber://forward?text=' + encodeURIComponent(full); return; }
+    try { await navigator.clipboard.writeText(full); toast(t('Link copied. Paste it in any chat.'), 'success'); }
+    catch (e) { window.prompt(t('Copy this link:'), link); }
+  }
+
+  async function sendRsvp(status) {
+    const o = grState.open;
+    if (!o || !currentUser) return;
+    if (!navigator.onLine) { toast(t("You're offline. Try again when you're back online."), 'error'); return; }
+    const paceEl = $('grPaceInput');
+    const args = { p_run: o.preview ? null : o.run.id, p_code: o.preview ? o.run.share_code : null, p_status: status, p_pace: paceEl ? paceEl.value.trim() : null, p_name: myRunName() };
+    $('groupRunBody').querySelectorAll('.gr-rsvp button').forEach(b => { b.disabled = true; });
+    try {
+      const { data, error } = await supabase.rpc('rsvp_group_run', args);
+      if (error) throw error;
+      const id = data || o.run.id;
+      toast(status === 'going' ? t("You're in! See you there.") : status === 'maybe' ? t('Saved as maybe.') : t("OK, we'll miss you."), 'success');
+      await loadGroupRuns();
+      const run = grState.runs.find(r => r.id === id);
+      if (run) { grState.open = { run, code: null, preview: false }; renderGroupRunDetail(); }
+    } catch (e) {
+      toast(/not found/i.test(e.message || '') ? t('This group run is not available any more.') : t('Could not save your answer. Try again.'), 'error');
+      renderGroupRunDetail();
+    }
+  }
+
+  async function setCancelled(flag) {
+    const run = grState.open && grState.open.run;
+    if (!run) return;
+    if (flag && !window.confirm(t('Cancel this group run? Everyone who opens it will see that it is cancelled.'))) return;
+    const { error } = await supabase.from('group_runs').update({ cancelled: flag }).eq('id', run.id);
+    if (error) { toast(t('Could not save. Try again.'), 'error'); return; }
+    toast(flag ? t('Group run cancelled.') : t('Group run restored.'), 'success');
+    await loadGroupRuns();
+    const r = grState.runs.find(x => x.id === run.id);
+    if (r) { grState.open.run = r; renderGroupRunDetail(); }
+  }
+
+  async function deleteGroupRun() {
+    const run = grState.open && grState.open.run;
+    if (!run) return;
+    if (!window.confirm(t('Delete this group run for everyone? This cannot be undone.'))) return;
+    const { error } = await supabase.from('group_runs').delete().eq('id', run.id);
+    if (error) { toast(t('Could not delete. Try again.'), 'error'); return; }
+    closeDialog($('groupRunModal'));
+    toast(t('Group run deleted.'), 'success');
+    loadGroupRuns();
+  }
+
+  // ---------- create / edit ----------
+  function openGroupRunEditor(run) {
+    if (!currentUser) { toast(t('Log in to create or join group runs.')); return; }
+    grState.editing = run || null;
+    $('groupRunEditTitle').textContent = run ? t('Edit group run') : t('New group run');
+    let d;
+    if (run) d = new Date(run.starts_at);
+    else {
+      // Default: next Sunday 08:00
+      d = new Date(); d.setDate(d.getDate() + ((7 - d.getDay()) % 7 || 7)); d.setHours(8, 0, 0, 0);
+    }
+    $('grTitle').value = run ? run.title : '';
+    $('grDate').value = formatDateKey(d);
+    $('grTime').value = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    $('grPlace').value = run ? (run.place || '') : '';
+    $('grDistance').value = run && run.distance_km ? String(Number(run.distance_km)) : '';
+    $('grPaces').value = run ? (run.pace_groups || '') : '';
+    $('grNotes').value = run ? (run.notes || '') : '';
+    closeDialog($('groupRunModal'));
+    openDialog('groupRunEditModal');
+    setTimeout(() => $('grTitle').focus(), 50);
+  }
+
+  async function saveGroupRun() {
+    const title = $('grTitle').value.trim().slice(0, 80);
+    const date = $('grDate').value, time = $('grTime').value || '08:00';
+    if (!title) { toast(t('Give the run a name.'), 'error'); $('grTitle').focus(); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast(t('Pick a date.'), 'error'); return; }
+    const [y, m, dd] = date.split('-').map(Number), [hh, mm] = time.split(':').map(Number);
+    const starts = new Date(y, m - 1, dd, hh || 0, mm || 0);
+    if (!grState.editing && starts.getTime() < Date.now() - 3600000) { toast(t('That time has already passed.'), 'error'); return; }
+    const distRaw = $('grDistance').value.replace(',', '.').trim();
+    const dist = distRaw ? Number(distRaw) : null;
+    if (dist != null && !(dist > 0 && dist < 200)) { toast(t('Distance must be between 0 and 200 km.'), 'error'); return; }
+    if (!navigator.onLine) { toast(t("You're offline. Try again when you're back online."), 'error'); return; }
+    const row = {
+      title,
+      starts_at: starts.toISOString(),
+      place: $('grPlace').value.trim().slice(0, 120) || null,
+      distance_km: dist,
+      pace_groups: $('grPaces').value.trim().slice(0, 80) || null,
+      notes: $('grNotes').value.trim().slice(0, 1000) || null,
+      owner_name: myRunName() || null
+    };
+    const btn = $('grSaveBtn');
+    btn.disabled = true;
+    try {
+      let id;
+      if (grState.editing) {
+        const { error } = await supabase.from('group_runs').update(row).eq('id', grState.editing.id);
+        if (error) throw error;
+        id = grState.editing.id;
+      } else {
+        const { data, error } = await supabase.from('group_runs').insert(Object.assign({ owner: currentUser.id }, row)).select().single();
+        if (error) throw error;
+        id = data.id;
+        await supabase.rpc('rsvp_group_run', { p_run: id, p_code: null, p_status: 'going', p_pace: null, p_name: myRunName() });
+      }
+      closeDialog($('groupRunEditModal'));
+      toast(grState.editing ? t('Group run updated.') : t('Group run created. Now invite your friends!'), 'success');
+      grState.editing = null;
+      await loadGroupRuns();
+      openGroupRun(id);
+    } catch (e) {
+      console.error('group run save', e);
+      toast(t('Could not save. Try again.'), 'error');
+    }
+    btn.disabled = false;
+  }
+
+  $('newGroupRunBtn').addEventListener('click', () => openGroupRunEditor(null));
+  $('grSaveBtn').addEventListener('click', saveGroupRun);
+  renderGroupRuns();
+
+  // Called once the start-up session check has finished.
+  function onStartupDone() {
+    if (pendingRunCode && !currentUser) openGroupRunByCode(pendingRunCode).then(() => { try { if (grState.open) sessionStorage.setItem('runCalendarPendingRun', grState.open.run.share_code); } catch (e) {} });
+  }
   // ---------- start-up ----------
   syncSettingsUI();
   updateAuthUI();
@@ -6507,6 +7129,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     } else {
       renderCalendar();
     }
+    onStartupDone();
   })();
 
 })();
