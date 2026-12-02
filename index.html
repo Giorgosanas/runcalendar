@@ -361,6 +361,28 @@ kbd { font-family: var(--font); font-size: .7rem; padding: .05rem .35rem; border
 .day.drag-over { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--surface-2)); }
 .day[draggable="true"] { cursor: grab; }
 
+/* Coach */
+.modal .cross-only { display: none; }
+.modal.is-cross .cross-only { display: flex; }
+.coach-table { display: grid; gap: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.coach-row { display: grid; grid-template-columns: 1.6fr 1.2fr .8fr .8fr .9fr auto; gap: .6rem; align-items: center; padding: .6rem .8rem; font-size: .84rem; }
+.coach-row + .coach-row { border-top: 1px solid var(--border); }
+.coach-head { background: var(--surface-2); font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--text-faint); }
+.coach-name { display: flex; flex-wrap: wrap; gap: .25rem .4rem; align-items: center; min-width: 0; }
+.coach-flag { font-size: .7rem; padding: .1rem .4rem; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
+.coach-acts { display: flex; gap: .35rem; justify-content: flex-end; }
+.coach-who { display: flex; flex-wrap: wrap; gap: .4rem .9rem; }
+.coach-check { display: inline-flex; align-items: center; gap: .3rem; font-size: .85rem; }
+@media (max-width: 760px) {
+  .coach-head { display: none; }
+  .coach-row { grid-template-columns: 1fr 1fr; }
+  .coach-acts { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+/* Heat advice */
+.heat-box { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; padding: .6rem .75rem; border-radius: var(--radius-sm); font-size: .8rem; line-height: 1.45;
+  background: color-mix(in srgb, var(--warning) 12%, transparent); border: 1px solid color-mix(in srgb, var(--warning) 32%, transparent); }
+
 /* Training load */
 .load-meter { position: relative; height: 10px; border-radius: 999px; margin: .6rem 0 .35rem;
   background: linear-gradient(90deg, #64748b 0 26%, #22c55e 26% 63%, #f59e0b 63% 77%, #f43f5e 77% 100%); opacity: .9; }
@@ -578,6 +600,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="15" r="6"/><path d="M8.2 10.4L6 2h4l2 5 2-5h4l-2.2 8.4"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
   </defs>
 </svg>
@@ -593,6 +616,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     <div class="appbar-actions">
       <button class="icon-btn" id="openHistoryBtn" title="Search runs" aria-label="Search runs"><svg class="icon"><use href="#i-search"/></svg></button>
       <button class="icon-btn" id="openPlanBtn" title="Training plan" aria-label="Training plan"><svg class="icon"><use href="#i-plan"/></svg></button>
+      <button class="icon-btn" id="openCoachBtn" title="Coach" aria-label="Coach"><svg class="icon"><use href="#i-clipboard"/></svg></button>
       <button class="icon-btn" id="openFriendsBtn" title="Friends" aria-label="Friends"><svg class="icon"><use href="#i-users"/></svg></button>
       <button class="icon-btn" id="openSettingsBtn" title="Settings" aria-label="Settings"><svg class="icon"><use href="#i-sliders"/></svg></button>
       <button class="account-chip hidden" id="accountChip" title="Account" aria-label="Account">
@@ -625,7 +649,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
 
   <!-- Friend view banner -->
   <div class="friend-banner hidden" id="friendBanner">
-    <span>👀 Viewing a friend's calendar (read-only)</span>
+    <span id="friendBannerText" data-i18n-skip>👀 Viewing a friend's calendar (read-only)</span>
     <button class="btn btn-sm btn-primary" id="backToMeBtn">Back to my calendar</button>
   </div>
 
@@ -812,6 +836,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
           <div class="field"><label for="plannedPace">Pace (min/km)</label><input class="input" type="text" id="plannedPace" placeholder="6:00 or 5:30–5:40" /></div>
         </div>
         <div class="hint" id="plannedDuration"></div>
+        <div class="heat-box hidden" id="heatBox"><span id="heatText"></span><button type="button" class="btn btn-sm btn-soft" id="useHeatPaceBtn">Use this pace</button></div>
       </div>
 
       <div class="section">
@@ -863,6 +888,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
 
       <div class="section">
         <div class="field"><label for="notes">Notes</label><textarea class="input" id="notes" rows="3" placeholder="Route, weather, splits…"></textarea></div>
+        <div class="kudos-line hidden" id="coachLine"></div>
         <div class="kudos-line hidden" id="kudosLine"></div>
         <div class="field" id="moveField">
           <label for="moveDate">Move this workout to another day</label>
@@ -971,6 +997,15 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
       <div class="section">
         <div class="section-label">Your friends</div>
         <div id="friendList"></div>
+      </div>
+      <div class="section">
+        <div class="section-label">My coach</div>
+        <div id="myCoachList" data-i18n-skip></div>
+        <div style="display:flex;gap:.5rem;">
+          <input class="input" id="coachCodeInput" type="text" placeholder="Coach's invite code" autocomplete="off" />
+          <button class="btn btn-primary" id="joinCoachBtn">Join</button>
+        </div>
+        <div class="hint">Your coach will see your runs and can send you workouts. You can leave any time.</div>
       </div>
     </div>
   </div>
@@ -1092,6 +1127,48 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
       <div class="stat-list" id="friendRunBody"></div>
       <button class="btn btn-primary btn-block" id="kudosBtn">👏 Give kudos</button>
       <div class="hint" id="kudosHint"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Coach dashboard ===== -->
+<div class="modal-backdrop" id="coachModal" role="dialog" aria-modal="true" aria-labelledby="coachModalTitle">
+  <div class="modal" style="max-width:900px;">
+    <div class="modal-head">
+      <div><h2 id="coachModalTitle">Coach</h2><p>Your athletes at a glance.</p></div>
+      <button class="icon-btn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body" id="coachBody" data-i18n-skip></div>
+    <div class="modal-foot hidden" id="coachFoot"></div>
+  </div>
+</div>
+
+<!-- ===== Coach: assign a workout ===== -->
+<div class="modal-backdrop" id="assignModal" role="dialog" aria-modal="true" aria-labelledby="assignModalTitle">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-head">
+      <div><h2 id="assignModalTitle">Send a workout</h2><p id="assignDate" data-i18n-skip></p></div>
+      <button class="icon-btn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="assignType">Workout</label>
+        <select class="input" id="assignType">
+          <option value="Easy">Easy</option><option value="Tempo">Tempo</option><option value="Intervals">Intervals</option>
+          <option value="Long">Long</option><option value="Race">Race</option><option value="Strength">Strength</option><option value="Cross">Cross-training</option>
+        </select>
+      </div>
+      <div class="field-row run-only">
+        <div class="field"><label for="assignDist">Distance (km)</label><input class="input" type="number" inputmode="decimal" step="0.1" min="0" id="assignDist" /></div>
+        <div class="field"><label for="assignPace">Pace (min/km)</label><input class="input" type="text" id="assignPace" placeholder="6:00 or 5:30–5:40" /></div>
+      </div>
+      <div class="field cross-only"><label for="assignMin">Minutes</label><input class="input" type="number" min="0" step="5" id="assignMin" /></div>
+      <div class="field"><label for="assignNotes">Notes for your athlete</label><textarea class="input" id="assignNotes" rows="3" placeholder="e.g. 10 min warm-up, 6×800 m at 5K pace, 2 min jog between"></textarea></div>
+      <div class="hint">Days your athlete has already logged can't be changed.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger hidden" id="assignRemoveBtn">Remove</button>
+      <div class="right"><button class="btn btn-primary" id="assignSaveBtn">Send</button></div>
     </div>
   </div>
 </div>
@@ -1421,6 +1498,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
 
     monthLabel.textContent = monthLabelText(currentMonth);
     friendBannerEl.classList.toggle('hidden', !friendMode);
+    coachBanner();
     if (friendMode) closeDialog($('friendsModal'));
 
     for (let row = 0; row < rows; row++) {
@@ -1490,6 +1568,12 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
           k.title = tf('{n} kudos', { n: kn });
           icons.appendChild(k);
         }
+        if (run && run.assignedBy) {
+          const c = document.createElement('span');
+          c.textContent = '📋';
+          c.title = tf('From your coach: {name}', { name: run.assignedBy });
+          icons.appendChild(c);
+        }
         if (run && run.painLevel >= 4) {
           const p = document.createElement('span');
           p.textContent = '🩹';
@@ -1542,6 +1626,8 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
             dist.appendChild(doneSpan);
           } else if (plan > 0) {
             dist.textContent = `${plan.toFixed(1)} km`;
+          } else if (isCrossType(type) && Number(run.plannedDuration) > 0) {
+            dist.textContent = `${Math.round(run.plannedDuration)} min`;
           }
           if (dist.childNodes.length) cell.appendChild(dist);
           label += `, ${typeLabel(type)}` + (act > 0 ? `, ${act.toFixed(1)} km ${t('done')}` : plan > 0 ? `, ${plan.toFixed(1)} km ${t('planned')}` : '');
@@ -1549,6 +1635,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
         cell.setAttribute('aria-label', label);
 
         const open = () => {
+          if (friendMode && coachState.viewing) { if (run && isDone(run)) openFriendRun(key); else openAssign(key); return; }
           if (friendMode) { if (run) openFriendRun(key); else toast(t("You're viewing a friend's calendar (read-only).")); return; }
           openModal(key);
         };
@@ -2402,6 +2489,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
       }
       friendMode = true;
       friendId = code;
+      coachState.viewing = null;
       friendRunsCache = {};
       data.forEach(row => { friendRunsCache[String(row.date).slice(0, 10)] = row.data; });
       if (shareCodeEl) shareCodeEl.textContent = '';
@@ -3111,7 +3199,6 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     'Cross': 'Εναλλακτική',
 
     // --- legend & cards
-    'Coach': 'Προπονητής',
     'Based on your last 4 weeks': 'Με βάση τις τελευταίες 4 εβδομάδες',
     'Training load': 'Προπονητικό φορτίο',
     'Last 7 days vs your 4-week average': 'Τελευταίες 7 μέρες σε σχέση με τον μέσο όρο 4 εβδομάδων',
@@ -3476,6 +3563,80 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     'My {y} in running': 'Το {y} μου στο τρέξιμο',
     'Log some runs first, then come back for your year in review.': 'Κατέγραψε πρώτα μερικές προπονήσεις και έλα ξανά.',
     'Could not create the image.': 'Δεν ήταν δυνατή η δημιουργία της εικόνας.',
+
+    // --- heat-adjusted paces
+    'Dangerous heat all day: run easy by feel, on a treadmill, or skip it.': 'Επικίνδυνη ζέστη όλη μέρα: τρέξε χαλαρά με αίσθηση, σε διάδρομο ή άφησέ το.',
+    'Best at {h} ({t}°C)': 'Καλύτερα στις {h} ({t}°C)',
+    'aim for {p} (+{n}%)': 'στόχος {p} (+{n}%)',
+    'expect about {n}% slower': 'περίπου {n}% πιο αργά',
+    'midday would be +{n}%': 'το μεσημέρι +{n}%',
+    'Use this pace': 'Χρήση αυτού του ρυθμού',
+    'Planned pace adjusted for the heat. Save to keep it.': 'Ο ρυθμός προσαρμόστηκε στη ζέστη. Πάτα Αποθήκευση για να μείνει.',
+    '+{n}% for heat': '+{n}% λόγω ζέστης',
+
+    // --- coach
+    'Coach': 'Προπονητής',
+    'Your athletes at a glance.': 'Οι αθλητές σου με μια ματιά.',
+    'Coaching {name}: tap a day to assign or change a workout.': 'Προπονείς: {name}. Πάτα μια μέρα για να ορίσεις ή να αλλάξεις προπόνηση.',
+    "Viewing a friend's calendar (read-only)": 'Βλέπεις το ημερολόγιο φίλου (μόνο ανάγνωση)',
+    'Athlete': 'Αθλητής',
+    'Log in to use the coach tools.': 'Συνδέσου για να χρησιμοποιήσεις τα εργαλεία προπονητή.',
+    'Coach tools need the new Supabase setup. Ask the app owner to run it.': 'Τα εργαλεία προπονητή χρειάζονται τη νέα ρύθμιση Supabase.',
+    'Coach your athletes from one screen: see who trained, who is overloaded or hurting, and send them workouts or whole plans.': 'Προπόνησε τους αθλητές σου από μία οθόνη: δες ποιος προπονήθηκε, ποιος είναι υπερφορτωμένος ή πονάει, και στείλε προπονήσεις ή ολόκληρα προγράμματα.',
+    'Your coach name (athletes will see it)': 'Το όνομά σου ως προπονητής (το βλέπουν οι αθλητές)',
+    'e.g. Coach Nikos': 'π.χ. Coach Νίκος',
+    'Start coaching': 'Ξεκίνα ως προπονητής',
+    'Enter your coach name.': 'Γράψε το όνομά σου.',
+    'Could not create your coach profile. Try again.': 'Δεν δημιουργήθηκε το προφίλ προπονητή. Δοκίμασε ξανά.',
+    'You are now a coach! Share your invite code with your athletes.': 'Είσαι πλέον προπονητής! Στείλε τον κωδικό πρόσκλησης στους αθλητές σου.',
+    'Invite code for your athletes': 'Κωδικός πρόσκλησης για τους αθλητές σου',
+    'Invite code copied': 'Ο κωδικός αντιγράφηκε',
+    'Athletes enter it in Friends → My coach. You can then see their calendar and send them workouts.': 'Οι αθλητές τον βάζουν στο Φίλοι → Ο προπονητής μου. Μετά βλέπεις το ημερολόγιό τους και τους στέλνεις προπονήσεις.',
+    'Your athletes': 'Οι αθλητές σου',
+    'Could not load your athletes.': 'Δεν φόρτωσαν οι αθλητές σου.',
+    'No athletes yet. Share your invite code to get started.': 'Δεν έχεις αθλητές ακόμα. Στείλε τον κωδικό πρόσκλησης για να ξεκινήσεις.',
+    'Done (4 wks)': 'Ολοκλήρωση (4 εβδ.)',
+    'Load': 'Φορτίο',
+    'Last run': 'Τελευταίο',
+    'inactive': 'ανενεργός',
+    'Calendar': 'Ημερολόγιο',
+    'Remove {name} from your athletes? Their runs stay theirs.': 'Αφαίρεση του/της {name} από τους αθλητές σου; Οι προπονήσεις μένουν δικές του/της.',
+    'Could not remove the athlete. Try again.': 'Δεν έγινε η αφαίρεση. Δοκίμασε ξανά.',
+    'Send a training plan': 'Αποστολή προγράμματος',
+    'Send to:': 'Αποστολή σε:',
+    'Send plan to selected athletes': 'Αποστολή στους επιλεγμένους αθλητές',
+    'Select at least one athlete.': 'Διάλεξε τουλάχιστον έναν αθλητή.',
+    'Plan sent, but {n} athlete(s) failed. Try again.': 'Το πρόγραμμα στάλθηκε, αλλά απέτυχε για {n} αθλητή/ές. Δοκίμασε ξανά.',
+    'Plan sent: {n} workouts added. Days your athletes already logged were not changed.': 'Το πρόγραμμα στάλθηκε: {n} προπονήσεις. Οι μέρες που έχουν ήδη καταγράψει οι αθλητές δεν άλλαξαν.',
+    'Coaching {name}': 'Προπονείς: {name}',
+    "Could not open this athlete's calendar.": 'Δεν άνοιξε το ημερολόγιο του αθλητή.',
+    'Send a workout': 'Αποστολή προπόνησης',
+    'Minutes': 'Λεπτά',
+    'Notes for your athlete': 'Σημειώσεις για τον αθλητή',
+    'e.g. 10 min warm-up, 6×800 m at 5K pace, 2 min jog between': 'π.χ. 10΄ προθέρμανση, 6×800 μ. σε ρυθμό 5K, 2΄ τροχάδην ανάμεσα',
+    "Days your athlete has already logged can't be changed.": 'Οι μέρες που έχει ήδη καταγράψει ο αθλητής δεν αλλάζουν.',
+    'Send': 'Αποστολή',
+    'Pace should look like 5:30 or 5:30–5:45.': 'Ο ρυθμός πρέπει να είναι σαν 5:30 ή 5:30–5:45.',
+    'Enter how many minutes.': 'Γράψε πόσα λεπτά.',
+    'Could not save. Try again.': 'Δεν αποθηκεύτηκε. Δοκίμασε ξανά.',
+    'Not changed: your athlete already logged this day.': 'Δεν άλλαξε: ο αθλητής έχει ήδη καταγράψει αυτή τη μέρα.',
+    'Workout removed': 'Η προπόνηση αφαιρέθηκε',
+    'Workout sent': 'Η προπόνηση στάλθηκε',
+    'My coach': 'Ο προπονητής μου',
+    "Coach's invite code": 'Κωδικός προπονητή',
+    'Join': 'Σύνδεση',
+    'Your coach will see your runs and can send you workouts. You can leave any time.': 'Ο προπονητής θα βλέπει τις προπονήσεις σου και θα μπορεί να σου στέλνει. Μπορείς να αποχωρήσεις όποτε θέλεις.',
+    'Log in to join a coach.': 'Συνδέσου για να συνδεθείς με προπονητή.',
+    'You are not linked to a coach yet.': 'Δεν είσαι συνδεδεμένος με προπονητή ακόμα.',
+    'Leave': 'Αποχώρηση',
+    'Stop sharing your training with {name}?': 'Να σταματήσει η κοινοποίηση της προπόνησής σου στον/στην {name};',
+    'Could not leave. Try again.': 'Δεν έγινε η αποχώρηση. Δοκίμασε ξανά.',
+    "Enter your coach's invite code.": 'Γράψε τον κωδικό του προπονητή σου.',
+    'No coach found with that code.': 'Δεν βρέθηκε προπονητής με αυτόν τον κωδικό.',
+    'That is your own coach code.': 'Αυτός είναι ο δικός σου κωδικός προπονητή.',
+    'Could not join. Try again.': 'Δεν έγινε η σύνδεση. Δοκίμασε ξανά.',
+    'You joined {name}. They can now see your training and send you workouts.': 'Συνδέθηκες με: {name}. Μπορεί πλέον να βλέπει την προπόνησή σου και να σου στέλνει προπονήσεις.',
+    'From your coach: {name}': 'Από τον προπονητή σου: {name}',
 
     // --- misc (orig code)
     'PDF library not loaded.': 'Η βιβλιοθήκη PDF δεν φόρτωσε.',
@@ -4032,8 +4193,9 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     const logBtn = $('nextRunLogBtn');
     if (nextKey) {
       const r = runs[nextKey];
-      $('nextRunTitle').textContent = `${typeLabel(r.type)}${r.plannedDistance ? ' · ' + Number(r.plannedDistance).toFixed(1) + ' km' : (r.duration ? ' · ' + Math.round(r.duration) + ' min' : '')}`;
-      const wxw = wxFor(nextKey) ? wxWarning(nextKey) : '';
+      $('nextRunTitle').textContent = `${typeLabel(r.type)}${r.plannedDistance ? ' · ' + Number(r.plannedDistance).toFixed(1) + ' km' : ((r.duration || r.plannedDuration) ? ' · ' + Math.round(r.duration || r.plannedDuration) + ' min' : '')}`;
+      const heatTxt = heatAdviceText(nextKey, r);
+      const wxw = heatTxt || (wxFor(nextKey) ? wxWarning(nextKey) : '');
       $('nextRunMeta').textContent = (r.plannedPace ? `${t('Target')} ${r.plannedPace}${PACE_RE.test(r.plannedPace) ? ' min/km' : ''}` : (r.notes ? r.notes.slice(0, 60) : t('No target pace'))) + (wxw ? ' · ' + wxw : '');
       $('nextRunWhen').textContent = relDay(nextKey);
       logBtn.dataset.key = nextKey;
@@ -4071,7 +4233,10 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
       predEl.textContent = '';
       if (best) {
         const bb = document.createElement('b'); bb.textContent = formatDuration(best.t);
-        predEl.append(t('Predicted:') + ' ', bb, ` (${formatDuration(best.t / raceDist)}/km)`);
+        const raceHeat = heatAdvice(raceKey, race);
+        const heatPct = raceHeat && raceHeat.pct >= 1 ? raceHeat.pct : 0;
+        if (heatPct) bb.textContent = formatDuration(best.t * (1 + heatPct / 100));
+        predEl.append(t('Predicted:') + ' ', bb, ` (${formatDuration(best.t * (1 + heatPct / 100) / raceDist)}/km)` + (heatPct ? ' · ' + tf('+{n}% for heat', { n: heatPct }) : ''));
         predEl.title = tf('Riegel formula from your best recent run ({km} km). Longer recent runs give better predictions.', { km: best.from.toFixed(1) });
       } else if (raceDist) {
         predEl.textContent = t('Log runs with pace to get a finish-time prediction');
@@ -4231,7 +4396,10 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     const hr = parseInt(avgHREl.value, 10);
     const area = painAreaEl.value;
     const lvl = parseInt(painLevelEl.value, 10);
+    const existing = getStorage()[selectedDateKey] || {};
     return {
+      assignedBy: existing.assignedBy || null,
+      plannedDuration: existing.plannedDuration || null,
       duration: dur > 0 ? Math.round(dur * 10) / 10 : null,
       avgHR: hr >= 30 && hr <= 230 ? hr : null,
       painArea: area || null,
@@ -4277,8 +4445,33 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
   }
   avgHREl.addEventListener('input', updateHRHint);
 
+  // Heat advice inside the run editor
+  let heatAppliedFor = null;
+  function updateHeatBox() {
+    const box = $('heatBox');
+    if (!selectedDateKey || friendMode || heatAppliedFor === selectedDateKey) { box.classList.add('hidden'); return; }
+    const run = { type: runTypeEl.value, plannedPace: plannedPaceEl.value };
+    const txt = heatAdviceText(selectedDateKey, run);
+    const a = heatAdvice(selectedDateKey, run);
+    box.classList.toggle('hidden', !txt);
+    $('heatText').textContent = txt;
+    $('useHeatPaceBtn').classList.toggle('hidden', !(a && a.adjusted && a.pct >= 1 && !a.tooHot));
+  }
+  $('useHeatPaceBtn').addEventListener('click', () => {
+    const a = heatAdvice(selectedDateKey, { type: runTypeEl.value, plannedPace: plannedPaceEl.value });
+    if (!a || !a.adjusted) return;
+    plannedPaceEl.value = a.adjusted;
+    heatAppliedFor = selectedDateKey;
+    updateDurations();
+    updateHeatBox();
+    toast(t('Planned pace adjusted for the heat. Save to keep it.'), 'success');
+  });
+  plannedPaceEl.addEventListener('input', updateHeatBox);
+  typePickerEl.addEventListener('click', updateHeatBox);
+
   // Fill the new fields when the editor opens (called from syncModalControls).
   function syncExtraFields() {
+    heatAppliedFor = null;
     const r = getStorage()[selectedDateKey] || {};
     durationEl.value = r.duration ?? '';
     avgHREl.value = r.avgHR ?? '';
@@ -4288,11 +4481,20 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     syncScales();
     updateCrossMode();
     updateHRHint();
+    updateHeatBox();
 
     // Move
     const exists = !!getStorage()[selectedDateKey];
     $('moveField').classList.toggle('hidden', !exists || friendMode);
     $('moveDate').value = selectedDateKey;
+
+    // Workout sent by a coach
+    const cl = $('coachLine');
+    const cur = getStorage()[selectedDateKey];
+    if (cur && cur.assignedBy) {
+      cl.textContent = '📋 ' + tf('From your coach: {name}', { name: cur.assignedBy }) + (cur.plannedDuration ? ` · ${Math.round(cur.plannedDuration)} min` : '');
+      cl.classList.remove('hidden');
+    } else cl.classList.add('hidden');
 
     // Kudos on my own runs
     const kl = $('kudosLine');
@@ -4741,7 +4943,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     if (!loc) { wxDays = {}; return null; }
     try {
       const c = JSON.parse(localStorage.getItem(WX_CACHE_KEY) || 'null');
-      if (c && c.lat === loc.lat && c.lon === loc.lon) { wxDays = c.days || {}; return c; }
+      if (c && c.v === 2 && c.lat === loc.lat && c.lon === loc.lon) { wxDays = c.days || {}; return c; }
     } catch (e) {}
     wxDays = {};
     return null;
@@ -4754,15 +4956,24 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     if (!navigator.onLine) return;
     wxFetching = true;
     try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=8`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,dew_point_2m&timezone=auto&forecast_days=8`;
       const res = await fetch(url);
       if (!res.ok) throw new Error('weather ' + res.status);
       const j = await res.json();
       const days = {};
       (j.daily.time || []).forEach((d, i) => {
-        days[d] = { code: j.daily.weather_code[i], tmax: j.daily.temperature_2m_max[i], tmin: j.daily.temperature_2m_min[i], rain: j.daily.precipitation_probability_max ? j.daily.precipitation_probability_max[i] : null };
+        days[d] = { code: j.daily.weather_code[i], tmax: j.daily.temperature_2m_max[i], tmin: j.daily.temperature_2m_min[i], rain: j.daily.precipitation_probability_max ? j.daily.precipitation_probability_max[i] : null, hours: [] };
       });
-      localStorage.setItem(WX_CACHE_KEY, JSON.stringify({ lat: loc.lat, lon: loc.lon, ts: Date.now(), days }));
+      // Keep daylight hours 06:00–21:00 for the heat model.
+      const H = j.hourly || {};
+      (H.time || []).forEach((ts, i) => {
+        const day = ts.slice(0, 10), hour = parseInt(ts.slice(11, 13), 10);
+        if (!days[day] || hour < 6 || hour > 21) return;
+        const temp = H.temperature_2m ? H.temperature_2m[i] : null, dew = H.dew_point_2m ? H.dew_point_2m[i] : null;
+        if (temp == null || dew == null) return;
+        days[day].hours.push({ h: hour, temp, dew });
+      });
+      localStorage.setItem(WX_CACHE_KEY, JSON.stringify({ v: 2, lat: loc.lat, lon: loc.lon, ts: Date.now(), days }));
       wxDays = days;
       renderCalendar();
     } catch (e) {
@@ -4772,6 +4983,74 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     }
   }
   function wxFor(key) { return wxDays[key] || null; }
+  // ---------- heat-adjusted paces ----------
+  // Runners' rule of thumb: add air temperature and dew point (both °F).
+  // The sum maps to how much slower the same effort runs (0% up to 100, ~10% at 180).
+  const HEAT_TABLE = [[100, 0], [110, 0.5], [120, 1], [130, 2], [140, 3], [150, 4.5], [160, 6], [170, 8], [180, 10]];
+  const toF = (c) => c * 9 / 5 + 32;
+  function heatPercent(tempC, dewC) {
+    const sum = toF(tempC) + toF(dewC);
+    if (sum <= HEAT_TABLE[0][0]) return 0;
+    for (let i = 1; i < HEAT_TABLE.length; i++) {
+      const [x1, y1] = HEAT_TABLE[i - 1], [x2, y2] = HEAT_TABLE[i];
+      if (sum <= x2) return y1 + (sum - x1) / (x2 - x1) * (y2 - y1);
+    }
+    return 10 + (sum - 180) * 0.2; // beyond the table: hard running not advised
+  }
+  // Best (coolest-feeling) hour to run that day, with the pace adjustment then and at midday.
+  function heatForDay(key) {
+    const w = wxFor(key);
+    if (!w || !w.hours || !w.hours.length) return null;
+    let best = null, mid = null;
+    w.hours.forEach(x => {
+      const pct = heatPercent(x.temp, x.dew);
+      const item = { h: x.h, temp: x.temp, dew: x.dew, pct, sumF: toF(x.temp) + toF(x.dew) };
+      if (!best || pct < best.pct || (pct === best.pct && x.temp < best.temp)) best = item;
+      if (x.h === 13) mid = item;
+    });
+    return { best, mid };
+  }
+  // Intervals are short reps: use half the adjustment. Rest/strength/cross: none.
+  function heatFactorFor(type, pct) {
+    if (!pct || isCrossType(type) || type === 'Rest') return 0;
+    return type === 'Intervals' ? pct / 2 : pct;
+  }
+  function adjustPaceText(paceStr, pct) {
+    if (!paceStr || !pct) return paceStr;
+    const parts = String(paceStr).split(/\s*[–-]\s*/);
+    const secs = parts.map(p => { const m = p.trim().match(/^(\d{1,2}):(\d{2})$/); return m ? (+m[1]) * 60 + (+m[2]) : null; });
+    if (secs.some(s => s == null)) return paceStr;
+    return secs.map(s => paceText(s * (1 + pct / 100))).join('–');
+  }
+  const hh = (h) => String(h).padStart(2, '0') + ':00';
+  // e.g. "Run at 07:00 (24°C): aim for 6:13–6:42 (+3%)"
+  function heatAdvice(key, run) {
+    const hd = heatForDay(key);
+    if (!hd || !run) return null;
+    const pct = heatFactorFor(run.type, hd.best.pct);
+    const midPct = hd.mid ? heatFactorFor(run.type, hd.mid.pct) : 0;
+    if (pct < 1 && midPct < 2) return null;
+    const adjusted = run.plannedPace && PACE_RE.test(run.plannedPace) ? adjustPaceText(run.plannedPace, pct) : null;
+    return {
+      pct: Math.round(pct * 10) / 10,
+      midPct: Math.round(midPct * 10) / 10,
+      hour: hd.best.h,
+      temp: Math.round(hd.best.temp),
+      adjusted,
+      tooHot: hd.best.sumF > 180
+    };
+  }
+  function heatAdviceText(key, run) {
+    const a = heatAdvice(key, run);
+    if (!a) return '';
+    if (a.tooHot) return '🔥 ' + t('Dangerous heat all day: run easy by feel, on a treadmill, or skip it.');
+    let txt = '🌡️ ' + tf('Best at {h} ({t}°C)', { h: hh(a.hour), t: a.temp });
+    if (a.adjusted && a.pct >= 1) txt += ': ' + tf('aim for {p} (+{n}%)', { p: a.adjusted, n: a.pct });
+    else if (a.pct >= 1) txt += ': ' + tf('expect about {n}% slower', { n: a.pct });
+    if (a.midPct >= a.pct + 2) txt += ' · ' + tf('midday would be +{n}%', { n: a.midPct });
+    return txt;
+  }
+
   function wxWarning(key) {
     const w = wxFor(key);
     if (!w) return '';
@@ -5211,7 +5490,7 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
     const btn = $('kudosBtn');
     const done = isDone(r);
     const sent = friendKudos.mine.has(friendId + '|' + key);
-    btn.classList.toggle('hidden', !done);
+    btn.classList.toggle('hidden', !done || !!coachState.viewing);
     btn.disabled = sent;
     btn.textContent = sent ? t('👏 Kudos sent!') : t('👏 Give kudos');
     btn.dataset.key = key;
@@ -5275,6 +5554,359 @@ mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: i
   }
 
   loadWxCache();
+
+
+
+  // =====================================================================
+  //  Coach dashboard: athletes, compliance, load, pain flags,
+  //  assign single workouts or whole plans. Athletes join with a code.
+  // =====================================================================
+  const coachState = { profile: null, loaded: false, athletes: [], runsBy: {}, viewing: null };
+
+  function coachBanner() {
+    const txt = $('friendBannerText');
+    if (coachState.viewing) txt.textContent = '📋 ' + tf('Coaching {name}: tap a day to assign or change a workout.', { name: coachState.viewing.name });
+    else txt.textContent = '👀 ' + t("Viewing a friend's calendar (read-only)");
+  }
+
+  async function loadCoachProfile() {
+    if (!currentUser) return null;
+    const { data, error } = await supabase.from('coaches').select('owner, name, invite_code').eq('owner', currentUser.id).maybeSingle();
+    if (error) throw error;
+    coachState.profile = data || null;
+    coachState.loaded = true;
+    return coachState.profile;
+  }
+
+  async function loadAthletes() {
+    const { data, error } = await supabase.from('coach_links').select('athlete, athlete_name, created_at').eq('coach', currentUser.id);
+    if (error) throw error;
+    coachState.athletes = (data || []).map(r => ({ id: r.athlete, name: r.athlete_name || t('Athlete') }));
+    coachState.runsBy = {};
+    if (!coachState.athletes.length) return;
+    const from = new Date(); from.setDate(from.getDate() - 63);
+    const res = await supabase.from('runs').select('sync_id, date, data').in('sync_id', coachState.athletes.map(a => a.id)).gte('date', formatDateKey(from));
+    if (res.error) throw res.error;
+    (res.data || []).forEach(r => { (coachState.runsBy[r.sync_id] = coachState.runsBy[r.sync_id] || {})[String(r.date).slice(0, 10)] = r.data; });
+  }
+
+  function computeLoadRatio(runs) {
+    const today = new Date();
+    let acute = 0, chronic = 0, oldest = null;
+    for (let i = 0; i < 28; i++) {
+      const d = new Date(today); d.setDate(today.getDate() - i);
+      const l = sessionLoad(runs[formatDateKey(d)]);
+      if (l > 0) { chronic += l; if (i < 7) acute += l; oldest = i; }
+    }
+    if (!chronic || oldest < 14) return null;
+    return acute / (chronic / 4);
+  }
+
+  function athleteStats(runs) {
+    const today = formatDateKey(new Date());
+    const now = new Date();
+    const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    const monKey = formatDateKey(mon);
+    const from28 = new Date(now); from28.setDate(now.getDate() - 28);
+    const f28 = formatDateKey(from28);
+    const from14 = new Date(now); from14.setDate(now.getDate() - 14);
+    const f14 = formatDateKey(from14);
+    let weekDone = 0, weekPlan = 0, planned = 0, completed = 0, lastRun = null, pain = null;
+    Object.keys(runs).forEach(k => {
+      const r = runs[k];
+      if (!r) return;
+      if (k >= monKey && k <= today) weekDone += Number(r.actualDistance) || 0;
+      if (k >= monKey) weekPlan += Number(r.plannedDistance) || 0;
+      if (k >= f28 && k < today && r.type && r.type !== 'Rest' && (Number(r.plannedDistance) > 0 || r.plannedDuration || r.assignedBy)) {
+        planned++;
+        if (isDone(r)) completed++;
+      }
+      if (isDone(r) && k <= today && (!lastRun || k > lastRun)) lastRun = k;
+      if (k >= f14 && r.painArea && r.painLevel >= 4 && (!pain || r.painLevel > pain.level)) pain = { area: r.painArea, level: r.painLevel };
+    });
+    return { weekDone, weekPlan, compliance: planned ? Math.round(completed / planned * 100) : null, lastRun, pain, ratio: computeLoadRatio(runs) };
+  }
+
+  function loadLabel(ratio) {
+    if (ratio == null) return { txt: '—', color: 'var(--text-faint)' };
+    if (ratio < 0.8) return { txt: t('Low'), color: 'var(--text-muted)' };
+    if (ratio <= 1.3) return { txt: t('Optimal'), color: 'var(--success)' };
+    if (ratio <= 1.5) return { txt: t('Caution'), color: 'var(--warning)' };
+    return { txt: t('High risk'), color: 'var(--danger)' };
+  }
+
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  async function renderCoach() {
+    const body = $('coachBody');
+    body.innerHTML = '';
+    $('coachFoot').classList.add('hidden');
+    if (!currentUser) { body.appendChild(el('div', 'muted', t('Log in to use the coach tools.'))); return; }
+    body.appendChild(el('div', 'muted', t('Loading…')));
+    try {
+      await loadCoachProfile();
+    } catch (e) {
+      console.warn('coach', e);
+      body.innerHTML = '';
+      body.appendChild(el('div', 'alert-box', t('Coach tools need the new Supabase setup. Ask the app owner to run it.')));
+      return;
+    }
+    body.innerHTML = '';
+
+    // Not a coach yet
+    if (!coachState.profile) {
+      const intro = el('div', 'section');
+      intro.appendChild(el('div', '', t('Coach your athletes from one screen: see who trained, who is overloaded or hurting, and send them workouts or whole plans.')));
+      const f = el('div', 'field');
+      const lb = el('label', '', t('Your coach name (athletes will see it)'));
+      lb.setAttribute('for', 'coachNameInput');
+      const inp = el('input', 'input'); inp.id = 'coachNameInput'; inp.maxLength = 40; inp.placeholder = t('e.g. Coach Nikos');
+      inp.value = getSettings().displayName || '';
+      f.append(lb, inp);
+      const go = el('button', 'btn btn-primary', t('Start coaching'));
+      go.addEventListener('click', async () => {
+        const name = inp.value.trim().slice(0, 40);
+        if (!name) { toast(t('Enter your coach name.')); inp.focus(); return; }
+        go.disabled = true;
+        const { error } = await supabase.from('coaches').insert({ owner: currentUser.id, name });
+        if (error) { go.disabled = false; toast(t('Could not create your coach profile. Try again.'), 'error'); console.error(error); return; }
+        toast(t('You are now a coach! Share your invite code with your athletes.'), 'success');
+        renderCoach();
+      });
+      intro.append(f, go);
+      body.appendChild(intro);
+      return;
+    }
+
+    // Invite code
+    const inv = el('div', 'section');
+    inv.appendChild(el('div', 'section-label', t('Invite code for your athletes')));
+    const box = el('div', 'code-box');
+    const code = el('code', '', coachState.profile.invite_code);
+    const cp = el('button', 'btn btn-sm btn-soft', t('Copy'));
+    cp.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(coachState.profile.invite_code); toast(t('Invite code copied'), 'success'); }
+      catch (e) { toast(t('Could not copy automatically — select the code and copy it manually.')); }
+    });
+    box.append(code, cp);
+    inv.append(box, el('div', 'hint', t('Athletes enter it in Friends → My coach. You can then see their calendar and send them workouts.')));
+    body.appendChild(inv);
+
+    // Athletes
+    const sec = el('div', 'section');
+    sec.appendChild(el('div', 'section-label', t('Your athletes')));
+    body.appendChild(sec);
+    const loading = el('div', 'muted', t('Loading…'));
+    sec.appendChild(loading);
+    try { await loadAthletes(); } catch (e) { console.error(e); loading.textContent = t('Could not load your athletes.'); return; }
+    loading.remove();
+    if (!coachState.athletes.length) {
+      sec.appendChild(el('div', 'muted', t('No athletes yet. Share your invite code to get started.')));
+      return;
+    }
+    const table = el('div', 'coach-table');
+    const head = el('div', 'coach-row coach-head');
+    [t('Athlete'), t('This week'), t('Done (4 wks)'), t('Load'), t('Last run'), ''].forEach(h => head.appendChild(el('span', '', h)));
+    table.appendChild(head);
+    coachState.athletes.forEach(a => {
+      const st = athleteStats(coachState.runsBy[a.id] || {});
+      const row = el('div', 'coach-row');
+      const nm = el('span', 'coach-name');
+      nm.appendChild(el('b', '', a.name));
+      if (st.pain) { const p = el('span', 'coach-flag', `🩹 ${t(st.pain.area)} ${st.pain.level}/10`); nm.appendChild(p); }
+      const daysSince = st.lastRun ? Math.round((parseKey(formatDateKey(new Date())) - parseKey(st.lastRun)) / 86400000) : null;
+      if (daysSince == null || daysSince >= 7) nm.appendChild(el('span', 'coach-flag', '💤 ' + t('inactive')));
+      const wk = el('span');
+      wk.appendChild(el('span', '', `${st.weekDone.toFixed(1)} / ${st.weekPlan.toFixed(0)} km`));
+      const bar = el('div', 'lb-bar'); const fill = el('span'); fill.style.width = (st.weekPlan ? Math.min(100, st.weekDone / st.weekPlan * 100) : 0) + '%'; bar.appendChild(fill); wk.appendChild(bar);
+      const comp = el('span', '', st.compliance == null ? '—' : st.compliance + '%');
+      if (st.compliance != null) comp.style.color = st.compliance >= 80 ? 'var(--success)' : st.compliance >= 50 ? 'var(--warning)' : 'var(--danger)';
+      const ll = loadLabel(st.ratio);
+      const load = el('span', '', ll.txt); load.style.color = ll.color; load.style.fontWeight = '700';
+      const last = el('span', 'muted', st.lastRun ? relDay(st.lastRun) : '—');
+      const acts = el('span', 'coach-acts');
+      const open = el('button', 'btn btn-sm btn-soft', t('Calendar'));
+      open.addEventListener('click', () => openAthleteCalendar(a));
+      const rm = el('button', 'btn btn-sm btn-ghost', t('Remove'));
+      rm.addEventListener('click', async () => {
+        if (!window.confirm(tf('Remove {name} from your athletes? Their runs stay theirs.', { name: a.name }))) return;
+        const { error } = await supabase.from('coach_links').delete().eq('coach', currentUser.id).eq('athlete', a.id);
+        if (error) { toast(t('Could not remove the athlete. Try again.'), 'error'); return; }
+        renderCoach();
+      });
+      acts.append(open, rm);
+      row.append(nm, wk, comp, load, last, acts);
+      table.appendChild(row);
+    });
+    sec.appendChild(table);
+
+    // Assign a plan to several athletes
+    const ap = el('div', 'section');
+    ap.appendChild(el('div', 'section-label', t('Send a training plan')));
+    const fr = el('div', 'field-row');
+    const mk = (label, node) => { const f = el('div', 'field'); f.append(el('label', '', label), node); return f; };
+    const sel = el('select', 'input'); sel.id = 'coachPlan';
+    Object.entries(TRAINING_PLANS).forEach(([id, pl]) => { const o = el('option', '', t(pl.name)); o.value = id; sel.appendChild(o); });
+    const days = el('select', 'input'); days.id = 'coachDays';
+    [3, 4, 5, 6].forEach(n => { const o = el('option', '', tf('{n} days', { n })); o.value = String(n); if (n === 4) o.selected = true; days.appendChild(o); });
+    fr.append(mk(t('Plan'), sel), mk(t('Runs per week'), days));
+    const fr2 = el('div', 'field-row');
+    const sd = el('input', 'input'); sd.type = 'date'; sd.id = 'coachStart'; sd.value = formatDateKey(new Date());
+    const rd = el('input', 'input'); rd.type = 'date'; rd.id = 'coachRace';
+    fr2.append(mk(t('Start date'), sd), mk(t('Race date'), rd));
+    const who = el('div', 'coach-who');
+    coachState.athletes.forEach(a => {
+      const lab = el('label', 'coach-check');
+      const cb = el('input'); cb.type = 'checkbox'; cb.value = a.id; cb.checked = true;
+      lab.append(cb, document.createTextNode(' ' + a.name));
+      who.appendChild(lab);
+    });
+    const send = el('button', 'btn btn-primary', t('Send plan to selected athletes'));
+    send.addEventListener('click', async () => {
+      const plan = TRAINING_PLANS[sel.value];
+      if (!sd.value || !rd.value) { toast(t('Choose both start date and race date.')); return; }
+      const start = parseKey(sd.value), race = parseKey(rd.value);
+      if (race < start) { toast(t('Race date must be after the start date.')); return; }
+      const ids = [...who.querySelectorAll('input:checked')].map(c => c.value);
+      if (!ids.length) { toast(t('Select at least one athlete.')); return; }
+      const built = buildPlanDays(plan, start, race, parseInt(days.value, 10) || 4, null);
+      const items = built.days.map(d => ({ date: d.key, data: { type: d.type, plannedDistance: d.dist, plannedPace: d.pace, actualDistance: null, actualPace: null, rpe: null, notes: d.notes, planId: sel.value } }));
+      items.push({ date: built.raceKey, data: { type: 'Race', plannedDistance: plan.raceDistance || null, plannedPace: null, actualDistance: null, notes: '🏁 ' + tf('RACE DAY: {plan}. Good luck!', { plan: t(plan.name) }), planId: sel.value } });
+      send.disabled = true;
+      let total = 0, failed = 0;
+      for (const id of ids) {
+        try {
+          const { data, error } = await supabase.rpc('coach_set_workouts', { p_athlete: id, p_items: items });
+          if (error) throw error;
+          total += Number(data) || 0;
+        } catch (e) { console.error(e); failed++; }
+      }
+      send.disabled = false;
+      if (failed) toast(tf('Plan sent, but {n} athlete(s) failed. Try again.', { n: failed }), 'error');
+      else toast(tf('Plan sent: {n} workouts added. Days your athletes already logged were not changed.', { n: total }), 'success');
+      renderCoach();
+    });
+    ap.append(fr, fr2, el('div', 'muted', t('Send to:')), who, send);
+    body.appendChild(ap);
+  }
+
+  $('openCoachBtn').addEventListener('click', () => { openDialog('coachModal'); renderCoach(); });
+
+  // ---- one athlete's calendar ----
+  async function openAthleteCalendar(a) {
+    try {
+      const { data, error } = await supabase.from('runs').select('date, data').eq('sync_id', a.id);
+      if (error) throw error;
+      friendMode = true;
+      friendId = null;
+      coachState.viewing = a;
+      friendRunsCache = {};
+      (data || []).forEach(r => { friendRunsCache[String(r.date).slice(0, 10)] = r.data; });
+      closeDialog($('coachModal'));
+      if (shareCodeEl) shareCodeEl.textContent = '';
+      authStatus.textContent = tf('Coaching {name}', { name: a.name });
+      renderCalendar();
+    } catch (e) {
+      console.error(e);
+      toast(t('Could not open this athlete\'s calendar.'), 'error');
+    }
+  }
+  backToMeBtn.addEventListener('click', () => { coachState.viewing = null; coachBanner(); });
+
+  // ---- assign one workout ----
+  let assignKey = null;
+  function openAssign(key) {
+    assignKey = key;
+    const r = friendRunsCache[key] || {};
+    $('assignDate').textContent = coachState.viewing.name + ' · ' + niceDate(key, { weekday: 'long', day: 'numeric', month: 'long' });
+    $('assignType').value = r.type && r.type !== 'Rest' ? r.type : 'Easy';
+    $('assignDist').value = r.plannedDistance ?? '';
+    $('assignPace').value = r.plannedPace ?? '';
+    $('assignMin').value = r.plannedDuration ?? '';
+    $('assignNotes').value = r.notes ?? '';
+    $('assignRemoveBtn').classList.toggle('hidden', !friendRunsCache[key]);
+    updateAssignMode();
+    openDialog('assignModal');
+  }
+  function updateAssignMode() { $('assignModal').querySelector('.modal').classList.toggle('is-cross', isCrossType($('assignType').value)); }
+  $('assignType').addEventListener('change', updateAssignMode);
+
+  async function sendAssign(remove) {
+    const a = coachState.viewing;
+    if (!a || !assignKey) return;
+    let item;
+    if (remove) item = { date: assignKey, delete: true };
+    else {
+      const type = $('assignType').value;
+      const cross = isCrossType(type);
+      const dist = parseFloat($('assignDist').value);
+      const pace = $('assignPace').value.trim();
+      const mins = parseFloat($('assignMin').value);
+      if (!cross && pace && !PACE_RE.test(pace)) { toast(t('Pace should look like 5:30 or 5:30–5:45.'), 'error'); return; }
+      if (cross && !(mins > 0)) { toast(t('Enter how many minutes.'), 'error'); return; }
+      item = { date: assignKey, data: {
+        type,
+        plannedDistance: !cross && dist > 0 ? Math.round(dist * 10) / 10 : null,
+        plannedPace: !cross && pace ? pace : null,
+        plannedDuration: cross ? Math.round(mins) : null,
+        actualDistance: null, actualPace: null, rpe: null,
+        notes: $('assignNotes').value.trim(),
+        planId: null
+      } };
+    }
+    const { data, error } = await supabase.rpc('coach_set_workouts', { p_athlete: a.id, p_items: [item] });
+    if (error) { console.error(error); toast(t('Could not save. Try again.'), 'error'); return; }
+    if (!Number(data)) { toast(t('Not changed: your athlete already logged this day.')); }
+    else toast(remove ? t('Workout removed') : t('Workout sent'), 'success');
+    closeDialog($('assignModal'));
+    await openAthleteCalendar(a);
+  }
+  $('assignSaveBtn').addEventListener('click', () => sendAssign(false));
+  $('assignRemoveBtn').addEventListener('click', () => sendAssign(true));
+
+  // ---- athlete side: my coach ----
+  async function renderMyCoach() {
+    const box = $('myCoachList');
+    box.innerHTML = '';
+    if (!currentUser) { box.appendChild(el('div', 'muted', t('Log in to join a coach.'))); return; }
+    try {
+      const { data, error } = await supabase.rpc('my_coaches');
+      if (error) throw error;
+      if (!data || !data.length) { box.appendChild(el('div', 'muted', t('You are not linked to a coach yet.'))); return; }
+      data.forEach(c => {
+        const row = el('div', 'friend-item');
+        row.appendChild(el('span', 'nm', '📋 ' + c.name));
+        const leave = el('button', 'btn btn-sm btn-ghost', t('Leave'));
+        leave.addEventListener('click', async () => {
+          if (!window.confirm(tf('Stop sharing your training with {name}?', { name: c.name }))) return;
+          const r = await supabase.from('coach_links').delete().eq('coach', c.coach).eq('athlete', currentUser.id);
+          if (r.error) { toast(t('Could not leave. Try again.'), 'error'); return; }
+          renderMyCoach();
+        });
+        row.appendChild(leave);
+        box.appendChild(row);
+      });
+    } catch (e) {
+      console.warn('my coach', e);
+      box.appendChild(el('div', 'muted', t('Coach tools need the new Supabase setup. Ask the app owner to run it.')));
+    }
+  }
+  $('joinCoachBtn').addEventListener('click', async () => {
+    if (!currentUser) { toast(t('Log in to join a coach.')); return; }
+    const code = $('coachCodeInput').value.trim();
+    if (!code) { toast(t('Enter your coach\'s invite code.')); return; }
+    const name = getSettings().displayName || (currentUser.email || '').split('@')[0];
+    const { data, error } = await supabase.rpc('join_coach', { p_code: code, p_name: name });
+    if (error) {
+      toast(/unknown/i.test(error.message || '') ? t('No coach found with that code.') : /yourself/i.test(error.message || '') ? t('That is your own coach code.') : t('Could not join. Try again.'), 'error');
+      return;
+    }
+    $('coachCodeInput').value = '';
+    toast(tf('You joined {name}. They can now see your training and send you workouts.', { name: data }), 'success');
+    renderMyCoach();
+  });
+  $('openFriendsBtn').addEventListener('click', renderMyCoach);
+  $('manageFriendsBtn').addEventListener('click', renderMyCoach);
 
   // ---------- start-up ----------
   syncSettingsUI();
